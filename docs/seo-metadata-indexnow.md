@@ -12,7 +12,7 @@ Le quattro landing servizio hanno un BreadcrumbList Home → servizio con riferi
 
 ## Notifiche IndexNow
 
-`Notify search engines after publication` parte dopo il successo di `pages build and deployment` su main. Verifica prima test, metadati e corrispondenza dei documenti pubblicati. Confronta il registro attuale con il primo genitore del commit pubblicato; al primo avvio, quando il genitore non ha la configurazione IndexNow, segnala tutte le URL canoniche del registro. Successivamente segnala nuove pagine, cambiamenti e rimozioni. Un deploy privo di cambiamenti non invia notifiche.
+`Notify search engines after publication` parte dopo il successo di `Complete site audit` su main, che comprende il confronto dei documenti pubblicati e le prove dei tre browser. Il workflow automatico Pages è di tipo `dynamic` e il suo completamento non ha avviato la prima notifica; il collegamento al controllo esplicito evita questa dipendenza. Verifica prima test, metadati e corrispondenza dei documenti pubblicati. Confronta il registro attuale con il primo genitore del commit pubblicato; al primo avvio, quando il genitore non ha la configurazione IndexNow, segnala tutte le URL canoniche del registro. Successivamente segnala nuove pagine, cambiamenti e rimozioni. Un deploy privo di cambiamenti non invia notifiche.
 
 La chiave in `scripts/indexnow-config.json` e nel corrispondente TXT alla radice è pubblica per protocollo: prova il controllo del dominio e non è una password. Lo script controlla la chiave pubblicata e, per ogni pagina, risposta HTTP 200, canonical corretto e assenza di noindex prima di inviare al solo endpoint ufficiale `https://api.indexnow.org/indexnow`. Sono esclusi altri domini, parametri e frammenti. Le rimozioni richiedono 301/308/404/410.
 
