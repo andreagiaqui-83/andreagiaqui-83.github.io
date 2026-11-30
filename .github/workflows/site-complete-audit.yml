@@ -9,6 +9,7 @@ on:
       - 'scripts/qa-edge-telemetry.cjs'
       - 'scripts/test-edge-telemetry.cjs'
       - 'scripts/check-mobile-menu.cjs'
+      - 'scripts/check-content-layout.cjs'
       - 'scripts/qa-preventivo-flow.cjs'
       - 'scripts/test-public-integrity.cjs'
       - 'scripts/site-pages.json'
