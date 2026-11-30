@@ -285,3 +285,9 @@ Disegnatore online include indice, approfondimento IA sempre visibile e quattro 
 - I collegamenti tra categorie del Portfolio e servizi rispettano il contenitore e i margini comuni. Verificare entrambi i bordi del testo, anche quando il browser non mostra una barra di scorrimento orizzontale.
 - Le quattro pagine servizio hanno una sintesi visibile: destinatari, materiali, consegna, limiti e avvio. Conservare dati strutturati coerenti e riferimenti a casi autentici. Non confondere il prezzo dei render per elaborato con le tariffe CAD/BIM per superficie.
 - La pulizia riguarda risorse prive di riferimenti attuali e procedure una tantum ormai superate. Conservare installer, URL storici concordati, guide, risorse social e materiali sorgente utili; nessuna riscrittura della cronologia Git.
+
+### 30 novembre 2026 — date coerenti e notifiche ai motori
+- `scripts/sitemap-content.json` conserva le date effettive: lo script sitemap allinea anche il `dateModified` della pagina principale, senza modificare le date delle opere incluse. I checksum versione 2 escludono questo solo campo derivato. Non aggiornare date al semplice deploy.
+- Le quattro landing hanno breadcrumb JSON-LD con due livelli reali, Andrea Giaquinto → servizio. Non inventare una pagina `/servizi/` e non duplicare la navigazione visibile.
+- IndexNow notifica soltanto URL canonici pubblici dopo il deploy Pages e il confronto dei documenti online. La chiave nel file pubblico è una prova di proprietà, non una credenziale privata. Una risposta accettata non dimostra indicizzazione, posizionamento o citazioni IA.
+- Conservare i testi delle nuove landing e i metadati Lezioni mentre si raccolgono dati successivi all'aggiornamento. Per le istruzioni operative vedere `docs/seo-metadata-indexnow.md`.

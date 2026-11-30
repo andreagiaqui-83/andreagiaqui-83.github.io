@@ -3,72 +3,84 @@
     "url": "https://andreagiaquinto.it/",
     "file": "index.html",
     "lastmod": "2026-11-30",
-    "contentHash": "10f9d761d24a07234a8ee7bdddb5397cc1a68b27ae09115384bd423f2bc9d0a7"
+    "contentHash": "804da785560b86b3d4942e9b2edfa9a30bc77323aacc8a87a1d07f3cfc6d248b",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/lezioni-autocad/",
     "file": "lezioni-autocad/index.html",
     "lastmod": "2026-11-12",
-    "contentHash": "81e8c44bca0bd12521c511ac4ae374934623b05423bfe09cafd96147be79ba1c"
+    "contentHash": "bd3338f8e8efc802dc145770456ce571e32e9640ce912b752e52a39273f3c2b8",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/preventivo/",
     "file": "preventivo/index.html",
     "lastmod": "2026-11-12",
-    "contentHash": "cb09036a2b2bf91dd1ec36c58e4246d3f71dd43333f115ba9513b77c0e1b72ce"
+    "contentHash": "b32e6ed7a029b8ceb9c56e41477d6729bec74b5bfab966454cf66e48d762e31d",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/privacy/",
     "file": "privacy/index.html",
     "lastmod": "2026-10-29",
-    "contentHash": "e1d37bc9a481ce21d27209714beaa2854a1a2625cf71110bcdfdad783fe654e0"
+    "contentHash": "e1d37bc9a481ce21d27209714beaa2854a1a2625cf71110bcdfdad783fe654e0",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/ag-cad-tools/",
     "file": "ag-cad-tools/index.html",
     "lastmod": "2026-11-12",
-    "contentHash": "c52a426ca1bb4dab789d2829cdc9bc3446b73ffb8f8294501345f0edbaa47fa7"
+    "contentHash": "ba67c6ae5115365c788b2353cdef7145edbd3e66860950d2905385c9e54b2165",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/contatti/",
     "file": "contatti/index.html",
     "lastmod": "2026-11-12",
-    "contentHash": "5f2d29ade782e3240e0e61d7e7c1c823bf5277c6945c6115a8564593096b3fee"
+    "contentHash": "67fe79008ebf810dbdbcd1b2df0d1c74ca2d5377d36b43200993200478cb507a",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/portfolio/",
     "file": "portfolio/index.html",
     "lastmod": "2026-11-30",
-    "contentHash": "b1a440df916248312ae647235ae6f7d874c385897b8c282919169055cb1d4855"
+    "contentHash": "9c23b15b3feb0d4a526d09e9f026a9c5209b823c405730e3474df9764f4b7274",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/disegnatore-online/",
     "file": "disegnatore-online/index.html",
     "lastmod": "2026-11-12",
-    "contentHash": "1d43eea818fe5a839935c09dbc62c8eccabb836930d0eed93c94237089e57b8c"
+    "contentHash": "544fcf69229543287cc93c6ca75cb1146e4bfb5b713d8ca1aaac54e1100505f7",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/pdf-in-dwg/",
     "file": "pdf-in-dwg/index.html",
     "lastmod": "2026-11-30",
-    "contentHash": "b8f445c456954999bf4015acafad32aca390a726a0a9da34b0779c8827db9ef7"
+    "contentHash": "d7152e7b7281e44be274e1f30ca423c2ea46695e83c9b81a8a8b535269b52c06",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/pdf-in-revit-bim/",
     "file": "pdf-in-revit-bim/index.html",
     "lastmod": "2026-11-30",
-    "contentHash": "6c406caa291bee19fb6b0426d7f921004a4e9985b879921427a232be9665045a"
+    "contentHash": "44dc8f99308d958fa0bc3bb600206d344564a9e73039b23fb45586ceea860e25",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/nuvole-di-punti-cad-bim/",
     "file": "nuvole-di-punti-cad-bim/index.html",
     "lastmod": "2026-11-30",
-    "contentHash": "64add0babdba8a104f2e57b04f8ef878be71495d9f86cb42515ae8a1b8b16a89"
+    "contentHash": "f5707df5a7aee570e859d158a46dc5756dc8c1001ce7838b8a8632ac7caf60f3",
+    "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/render-planimetrie-commerciali/",
     "file": "render-planimetrie-commerciali/index.html",
     "lastmod": "2026-11-30",
-    "contentHash": "89706d46a2711e4f5bc0312751e5115e5baa695e8673b2844c541a31de5f8ece"
+    "contentHash": "5e81631fc77afe1c45deeaf37981a0fa080e66e7f0c6ce8ea40599ceb4110f38",
+    "contentHashVersion": 2
   }
 ]

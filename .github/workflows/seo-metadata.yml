@@ -1,0 +1,20 @@
+name: SEO metadata consistency
+on:
+  push:
+    branches: [main, 'release/site-*']
+    paths: ['**/*.html', 'scripts/**', 'sitemap.xml', '.github/workflows/seo-metadata.yml', '.github/workflows/indexnow.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: node scripts/update-sitemap.cjs --check
