@@ -1,0 +1,41 @@
+name: Notify search engines after publication
+on:
+  workflow_run:
+    workflows: ['pages build and deployment']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: indexnow-publication
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Validate metadata and simulated notification tests
+        run: |
+          node scripts/update-sitemap.cjs --check
+          node --test scripts/test-seo-metadata.cjs scripts/test-indexnow.cjs
+      - name: Verify that the exact documents are public
+        run: python3 .github/scripts/publication_http.py --all
+      - name: Notify only changed public canonical pages
+        env:
+          INDEXNOW_REPORT: ${{ runner.temp }}/indexnow/report.json
+        run: node scripts/submit-indexnow.cjs --submit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: indexnow-${{ github.event.workflow_run.head_sha }}
+          path: ${{ runner.temp }}/indexnow/
+          retention-days: 30
