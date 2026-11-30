@@ -278,3 +278,10 @@ Disegnatore online include indice, approfondimento IA sempre visibile e quattro 
 ### 13 novembre 2026 — immagini Revit/BIM e note nelle tavole
 - La hero PDF in Revit/BIM usa il render esterno della casa già presente nel portfolio, con proporzioni integrali 3:2 e varianti responsive.
 - Nelle immagini del portfolio eliminare le piccole note operative sotto titolo e scala, come unità/misure dedotte e riferimenti alla veranda prima della rimozione. Conservare titoli, scala, geometrie, quote e firma professionale. La planimetria `dwg-scansione.webp` è ripulita nell’asset condiviso: anteprima servizio, portfolio e ingrandimento utilizzano la stessa versione.
+
+## 30 novembre 2026 — revisione sito, leggibilità e scoperta dei servizi
+- La richiesta dell’autore autorizza collegamenti contestuali dalla Home alle quattro pagine servizio, oltre al menu comune; supera il precedente congelamento del corpo principale per questi inserimenti mirati. Conservare le CTA, i moduli e i tracciamenti esistenti.
+- I richiami editoriali all’IA e al controllo umano usano azzurro petrolio e salvia desaturati, sostituendo i precedenti fondi caldi. Questa indicazione prevale sulla richiesta del 12 novembre di evidenziare l’IA con fondo caldo. L’approfondimento resta sempre visibile; la pagina PDF in DWG vi rimanda con un pulsante descrittivo.
+- I collegamenti tra categorie del Portfolio e servizi rispettano il contenitore e i margini comuni. Verificare entrambi i bordi del testo, anche quando il browser non mostra una barra di scorrimento orizzontale.
+- Le quattro pagine servizio hanno una sintesi visibile: destinatari, materiali, consegna, limiti e avvio. Conservare dati strutturati coerenti e riferimenti a casi autentici. Non confondere il prezzo dei render per elaborato con le tariffe CAD/BIM per superficie.
+- La pulizia riguarda risorse prive di riferimenti attuali e procedure una tantum ormai superate. Conservare installer, URL storici concordati, guide, risorse social e materiali sorgente utili; nessuna riscrittura della cronologia Git.

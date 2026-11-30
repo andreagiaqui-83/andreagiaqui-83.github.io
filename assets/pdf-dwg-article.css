@@ -16,7 +16,7 @@
 .dwg-insight summary{cursor:pointer;padding:16px 0;line-height:1.5;font-weight:700;color:#173f49;min-height:52px}
 .dwg-insight details p{font-size:15px;margin:0 0 18px}
 .dwg-insight .di-checks>p{font-size:14px;margin:18px 0 0}
-.dwg-insight .di-human{padding:24px 28px;margin-top:28px;border-left:4px solid #a66a2c;border-radius:0 12px 12px 0;background:#f7eddd}
+.dwg-insight .di-human{padding:24px 28px;margin-top:28px;border-left:4px solid #387682;border-radius:0 12px 12px 0;background:#e9f2f3}
 .dwg-insight .di-human h3{font-size:23px;margin:0 0 12px}
 .dwg-insight .di-human p{margin:0}
 .dwg-insight .di-value{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:34px;padding:30px;margin-top:28px;background:white;border:1px solid #c7d9d5;border-radius:18px}
@@ -30,9 +30,11 @@
 .dwg-insight .di-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:18px}
 .dwg-insight .di-actions .button{font-size:14px}
 .dwg-insight .di-actions .service-text-link{margin:0;font-size:14px;padding:10px 0}
-.work-method .wm-ai-example{margin-top:24px;border-top:1px solid #d9c4a5;padding-top:22px}
+.work-method .wm-ai-example{margin-top:24px;border-top:1px solid #b9d3d6;padding-top:22px}
 .work-method .wm-ai-example p{max-width:840px;margin-bottom:16px}
-.work-method .wm-ai-example .button{white-space:normal;text-align:center;background:#87521f;border-color:#87521f}
-.work-method .wm-ai-example .button:hover{background:#633b16}
+.work-method .wm-ai-example .button{white-space:normal;text-align:center;background:#1c6170;border-color:#1c6170}
+.work-method .wm-ai-example .button:hover{background:#124653}
 @media(max-width:900px){.dwg-insight .di-layout{grid-template-columns:1fr;gap:26px}.dwg-insight figure{max-width:690px;width:100%;margin-inline:auto}.dwg-insight .di-value{gap:24px;padding:24px}.dwg-insight .di-delivery{padding-left:24px}}
 @media(max-width:600px){.dwg-insight .di-value{grid-template-columns:1fr;gap:20px;padding:22px}.dwg-insight .di-delivery{border-left:0;border-top:1px solid #d0dfdb;padding:20px 0 0}.dwg-insight .di-human{padding:22px}.dwg-insight .di-actions{align-items:stretch;flex-direction:column;gap:10px}.dwg-insight .di-actions .service-text-link{text-align:center}.dwg-insight .di-enlarge,.dwg-insight figcaption{padding:14px 16px}}
+
+.dwg-insight .di-human .di-ai-link{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;max-width:100%;margin-top:22px;padding:15px 22px;background:#1c6170;border:1px solid #1c6170;border-radius:10px;color:#fff;font-size:16px;font-weight:700;line-height:1.5;text-decoration:none;box-shadow:0 5px 14px #163d4a18}.dwg-insight .di-human .di-ai-link:hover{background:#124653;border-color:#124653}.dwg-insight .di-ai-link span{flex:none}.dwg-insight .di-ai-link:focus-visible{outline:3px solid #246d7c;outline-offset:4px}@media(max-width:600px){.dwg-insight .di-human .di-ai-link{width:100%;text-align:left;padding:14px 18px;gap:14px}}

@@ -175,3 +175,7 @@ body[data-page-type="services"] .hero h1{font-size:clamp(34px,3.8vw,53px);line-h
 @media(max-width:760px){#formazione-autocad.home-promo-section{padding-top:40px}#portfolio.home-promo-follow{padding-bottom:44px}.home-promo{grid-template-columns:minmax(0,1fr);gap:22px;padding:24px;border-radius:20px;border-left-width:5px}.home-promo-visual{grid-row:1;max-width:520px;width:100%;justify-self:center}.home-promo-visual img{aspect-ratio:16/9;object-position:center}.home-promo-visual--software img{aspect-ratio:3/2}.home-promo h2{font-size:clamp(27px,5vw,34px);max-width:25ch}.home-promo-copy>p:not(.home-promo-eyebrow){font-size:15px}.home-promo .home-promo-eyebrow{font-size:10px}.home-promo-copy>.home-promo-highlight{margin-bottom:20px}}
 @media(max-width:440px){.home-promo{padding:18px;gap:20px}.home-promo-actions{display:grid;grid-template-columns:minmax(0,1fr)}.home-promo .home-promo-button{width:100%;justify-content:space-between}.home-promo h2{font-size:28px}.home-promo-visual figcaption{font-size:9px;padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.home-promo .home-promo-button{transition:none}}
+
+.service-detail-link{margin:20px 0 0;line-height:1.7}.service-detail-link a{display:inline-block;max-width:100%;padding-block:8px;font-weight:700;color:#1c6170;text-underline-offset:4px;overflow-wrap:anywhere}.service-detail-link a:focus-visible{outline:3px solid #246d7c;outline-offset:4px}
+
+.property-offer .service-detail-link a{color:#c9e9ef}
