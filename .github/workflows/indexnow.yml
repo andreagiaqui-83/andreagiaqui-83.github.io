@@ -1,7 +1,7 @@
 name: Notify search engines after publication
 on:
   workflow_run:
-    workflows: ['pages build and deployment']
+    workflows: ['Complete site audit']
     types: [completed]
     branches: [main]
 permissions:
