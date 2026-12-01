@@ -291,3 +291,8 @@ Disegnatore online include indice, approfondimento IA sempre visibile e quattro 
 - Le quattro landing hanno breadcrumb JSON-LD con due livelli reali, Andrea Giaquinto → servizio. Non inventare una pagina `/servizi/` e non duplicare la navigazione visibile.
 - IndexNow notifica soltanto URL canonici pubblici dopo il successo di `Complete site audit` su main, che verifica il deploy Pages e il confronto dei documenti online. La chiave nel file pubblico è una prova di proprietà, non una credenziale privata. Una risposta accettata non dimostra indicizzazione, posizionamento o citazioni IA.
 - Conservare i testi delle nuove landing e i metadati Lezioni mentre si raccolgono dati successivi all'aggiornamento. Per le istruzioni operative vedere `docs/seo-metadata-indexnow.md`.
+
+### 1 dicembre 2026 — immagini e prestazioni
+- Home e quattro landing servizio usano varianti AVIF responsive con fallback WebP. Conservare fonti, proporzioni, contenuti e ingrandimenti autentici; la ricodifica non autorizza modifiche delle geometrie.
+- `sizes` segue colonne e limiti di larghezza reali: non ripristinare valori desktop senza limite in `vw`. Preservare priorità alta delle hero e caricamento differito delle altre immagini.
+- Generatore facoltativo e verifiche in `docs/mobile-performance-20261201.md`. Non confondere risparmio di byte, misurazioni Lighthouse, dati reali e indicizzazione. Nessuna modifica al consenso, al tracking o agli account Cloudflare/Bing come effetto implicito dell'ottimizzazione immagini.
