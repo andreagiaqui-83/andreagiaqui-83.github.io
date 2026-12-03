@@ -217,3 +217,11 @@ Per le verifiche manuali aprire il sito con `?ag_test=1` nella scheda di collaud
 Fonti tecniche: [Search Analytics](https://developers.google.com/webmaster-tools/v1/searchanalytics/query), [metadati GA4](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/ResponseMetaData).
 
 `GSC_Indexing` registra una volta per esecuzione lo stato Google delle quattro landing servizio: esito, copertura, ultima scansione e canonical scelta. Sono quattro interrogazioni di sola lettura tramite [URL Inspection API](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect), usando il permesso `webmasters.readonly` già presente. La data del controllo è distinta dalla data della scansione. Non invia richieste di indicizzazione, non testa la pagina in tempo reale e non assegna automaticamente lo stato «indicizzata» alle URL in sitemap. Un errore mantiene lo storico e compare in `Reporting_Status`.
+
+### Verifica nell'account del 3 dicembre 2026
+
+La nuova versione è stata salvata nel progetto Apps Script già attivo e `runDailyGoogleReporting` è stata eseguita: tutte le 12 raccolte hanno registrato `OK` in `Reporting_Status`. Nessuna modifica al manifest, nessun nuovo permesso né trigger duplicato. Lo stato Google Ads nel dashboard descrive la presenza dell'export nel foglio per la data richiesta, senza lasciare la vecchia nota di connessione del 16 settembre o affermare che le campagne siano attive.
+
+Il controllo URL del 3 dicembre restituisce `PASS` per Nuvole di punti e Render/planimetrie (canonical coerenti); PDF in DWG e PDF in Revit/BIM sono ancora «Rilevata, ma attualmente non indicizzata». È una fotografia datata: per i report successivi leggere le righe aggiornate.
+
+Resta da verificare nell'amministrazione GA4 la configurazione degli eventi chiave e registrare le dimensioni personalizzate opzionali. Il pannello Analytics ha restituito «Errore interno. Riprova più tardi»; il collegamento GSC è stato completato dalla schermata Associazioni di Search Console. Non dichiarare quindi tutte le impostazioni amministrative GA4 verificate.

@@ -477,6 +477,7 @@ function buildDailyReport_(date, cfg) {
   const generatedAt = Utilities.formatDate(new Date(), cfg.TIMEZONE || 'Europe/Rome', 'yyyy-MM-dd HH:mm:ss');
 
   const ads = rowsForDate_('Ads_Daily', date);
+  setDashboardStatus_('Google Ads', ads.length ? 'DATI PRESENTI' : 'NON DISPONIBILI', 'Export nel foglio per ' + date + ': ' + (ads.length ? 'presente; non verifica lo stato attuale delle campagne.' : 'assente; verificare lo script Ads.')) ;
   if (ads.length) {
     const r = ads[0];
     addReportRow_(rows, generatedAt, date, 'Google Ads', 'Impressioni', r[3], '');
