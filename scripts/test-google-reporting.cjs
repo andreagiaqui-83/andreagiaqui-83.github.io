@@ -53,6 +53,37 @@ test('Installer reporting uses a dedicated event and writes one zero-safe row pe
  assert.deepEqual(writes[0].rows,[['2026-10-21','AG CAD Tools',2],['2026-10-22','AG CAD Tools',0]]);
 });
 
+test('Installer detail uses native fileName and preserves unattributed clicks without exporting unsafe filenames',()=>{
+ const fileRow=(name,count)=>({dimensionValues:[{value:'20261202'},{value:name}],metricValues:[{value:String(count)}]});
+ const {ctx,writes,calls}=setup({rowCount:6,rows:[
+  fileRow('AG_CAD_Tools_2.3_Setup.exe',2),fileRow('/downloads/ag-cad-tools/AG_CAD_Tools_2.3_Setup.exe',3),
+  fileRow('AG_CAD_Tools_2.4.1_Setup.exe',1),fileRow('(not set)',4),
+  fileRow('https://unrelated.example/private.exe?email=private@example.test',2),fileRow('=IMPORTXML("https://unrelated.example")',1)
+ ]});
+ ctx.collectGa4DownloadsByFileRange_('2026-12-01','2026-12-02',['2026-12-01','2026-12-02'],cfg);
+ const request=JSON.parse(JSON.stringify(calls[0].request));
+ assert.deepEqual(request.dimensions,[{name:'date'},{name:'fileName'}]);assert.match(JSON.stringify(request),/plugin_installer_download/);assert.match(JSON.stringify(request),/hostName/);assert.doesNotMatch(JSON.stringify(request),/customEvent:/);
+ assert.deepEqual(writes[0].rows,[['2026-12-02','AG_CAD_Tools_2.3_Setup.exe','2.3',5],['2026-12-02','AG_CAD_Tools_2.4.1_Setup.exe','2.4.1',1],['2026-12-02','Non disponibile','Non disponibile',7]]);
+ assert.equal(writes[0].rows.reduce((n,r)=>n+r[3],0),13);assert.doesNotMatch(JSON.stringify(writes),/private@|IMPORTXML|unrelated/);
+});
+
+test('A failed or truncated file breakdown cannot replace history or invalidate separately collected totals',()=>{
+ const {ctx,writes}=setup({rows:[{dimensionValues:[{value:'20261202'}],metricValues:[{value:'5'}]}]});
+ ctx.ensureSiteSheet_=()=>{};ctx.collectGa4DownloadsRange_('2026-12-02','2026-12-02',['2026-12-02'],cfg);
+ ctx.AnalyticsData.Properties.runReport=()=>{throw new Error('fileName unavailable');};
+ assert.equal(ctx.runReportingJob_('GA4_Downloads_ByFile','2026-12-02','2026-12-02',()=>ctx.collectGa4DownloadsByFileRange_('2026-12-02','2026-12-02',['2026-12-02'],cfg)),'ERRORE');
+ assert.equal(writes.filter(w=>w.sheet==='GA4_Downloads').length,1);assert.equal(writes.filter(w=>w.sheet==='GA4_Downloads_ByFile').length,0);
+ const partial=setup({rowCount:2,rows:[]});assert.throws(()=>partial.ctx.collectGa4DownloadsByFileRange_('2026-12-02','2026-12-02',['2026-12-02'],cfg),/incompleta/);assert.equal(partial.writes.length,0);
+});
+
+test('Summary labels version rows as parts of the total and never guesses missing historic versions',()=>{
+ const {ctx}=setup({});ctx.reportState_=()=>['checked'];
+ ctx.rowsForDate_=(sheet)=>sheet==='GA4_Downloads'?[['2026-12-02','AG CAD Tools',8]]:sheet==='GA4_Downloads_ByFile'?[['2026-12-02','AG_CAD_Tools_2.3_Setup.exe','2.3',3],['2026-12-02','Non disponibile','Non disponibile',5]]:[];
+ const rows=[];ctx.addSiteWideSummary_(rows,'now','2026-12-02');
+ assert.equal(rows.find(r=>r[2]==='AG CAD Tools')[4],8);
+ const details=rows.filter(r=>r[2]==='AG CAD Tools · dettaglio');assert.equal(details.length,2);assert.equal(details[1][4],5);assert.match(details[1][5],/nessuna versione dedotta/);assert.ok(details.every(r=>r[5].includes('da non sommare nuovamente')));
+});
+
 test('Collector failure persists an error and does not overwrite historic metrics',()=>{
  const {ctx,writes}=setup({});ctx.ensureSiteSheet_=()=>{};
  assert.equal(ctx.runReportingJob_('GA4_Downloads','2026-12-01','2026-12-02',()=>{throw new Error('quota');}),'ERRORE');

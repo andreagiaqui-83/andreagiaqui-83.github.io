@@ -206,7 +206,7 @@ La revisione aggiunge `Reporting_Status`, `GSC_Site_Daily` e `GSC_Landing_Daily`
 | Visite provenienti da IA | Sorgenti/referral GA4 | Clic ricevuti quando identificabili; non prova di citazioni complessive |
 | Citazioni IA | Evidenze della risposta / strumenti ufficiali disponibili | Nessun totale stimato dalle visite dei bot |
 
-Il riepilogo download conserva lo schema del tab esistente (`Downloads`) per compatibilità, ma lo presenta come **clic installer**. Le dimensioni personalizzate `plugin_version` e `file_name` richiedono registrazione nell'amministrazione GA4 per analisi per versione nei report standard; non attivare query API su dimensioni non ancora registrate. Nessuna raccolta di installazioni nel software.
+Il riepilogo download conserva lo schema del tab esistente (`Downloads`) per compatibilità, ma lo presenta come **clic installer**. Correzione verificata nella documentazione Google: `file_name` alimenta la dimensione **predefinita** `fileName`; non crearne una copia personalizzata. L'eventuale dimensione `plugin_version` rimane facoltativa per le analisi direttamente nell'interfaccia GA4. Il foglio può ricavare la versione dal nome dell'installer e non dipende da tale registrazione. Nessuna raccolta di installazioni nel software.
 
 ### Regola gratuita e collaudi
 
@@ -225,3 +225,13 @@ La nuova versione è stata salvata nel progetto Apps Script già attivo e `runDa
 Il controllo URL del 3 dicembre restituisce `PASS` per Nuvole di punti e Render/planimetrie (canonical coerenti); PDF in DWG e PDF in Revit/BIM sono ancora «Rilevata, ma attualmente non indicizzata». È una fotografia datata: per i report successivi leggere le righe aggiornate.
 
 Resta da verificare nell'amministrazione GA4 la configurazione degli eventi chiave e registrare le dimensioni personalizzate opzionali. Il pannello Analytics ha restituito «Errore interno. Riprova più tardi»; il collegamento GSC è stato completato dalla schermata Associazioni di Search Console. Non dichiarare quindi tutte le impostazioni amministrative GA4 verificate.
+
+### Dettaglio gratuito dei clic per file e versione
+
+`GA4_Downloads_ByFile` usa soltanto le dimensioni native `date` e `fileName`, con filtro sull'evento `plugin_installer_download` e sui due host del sito. La versione è estratta esclusivamente dai nomi pubblici validi `AG_CAD_Tools_<versione>_Setup.exe`. Il dettaglio conserva i clic storici senza nome file sotto **Non disponibile**; non li assegna alla versione attualmente pubblicata e non esporta nomi arbitrari, URL, query string o formule.
+
+La raccolta è indipendente da `GA4_Downloads`: un errore del dettaglio conserva lo storico e non altera il totale. Nel riepilogo giornaliero le versioni sono parti del totale, da non sommare nuovamente. Il trigger esistente rilegge gli ultimi sette giorni; nessuna modifica a permessi, manifest o servizi a pagamento. L'assenza del parametro nei vecchi eventi non è recuperabile retroattivamente; anche gli eventi recenti possono richiedere elaborazione GA4.
+
+Fonte: [dimensione nativa fileName nella Google Analytics Data API](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema). Google raccomanda di [non duplicare dimensioni predefinite](https://support.google.com/analytics/answer/14239696?hl=it).
+
+Tutti i controlli estesi delle PR #49 e #50 sono terminati con successo, compresi quelli sul sito pubblico; il precedente errore di installazione Playwright è risolto dal runner Ubuntu 24.04. Nel nuovo tentativo del 3 dicembre l'amministrazione GA4 restituisce ancora errore interno. Quando accessibile, verificare gli eventi chiave `generate_lead` e `service_quote_success` già emessi dopo conferma del backend; non creare copie degli eventi, non classificare i clic installer come richieste commerciali e non assegnare valori monetari arbitrari. Nessuna modifica alle campagne Ads.

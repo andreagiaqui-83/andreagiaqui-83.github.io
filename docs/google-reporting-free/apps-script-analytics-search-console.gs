@@ -286,6 +286,7 @@ function ensureSiteWideSheets_() {
   ensureSiteSheet_('GA4_Site_Devices', ['Date', 'DeviceCategory', 'OperatingSystem', 'Browser', 'Language', 'ActiveUsers', 'NewUsers', 'Sessions', 'Views', 'EngagedSessions', 'EngagementRate', 'AvgEngagementSec', 'KeyEvents']);
   ensureSiteSheet_('GA4_Site_Geo', ['Date', 'Country', 'Region', 'City', 'ActiveUsers', 'NewUsers', 'Sessions', 'Views', 'EngagedSessions', 'EngagementRate', 'AvgEngagementSec']);
   ensureSiteSheet_('GA4_Downloads', ['Date', 'Installer', 'Downloads']);
+  ensureSiteSheet_('GA4_Downloads_ByFile', ['Date', 'FileName', 'Version', 'Clicks']);
   ensureSiteSheet_('GSC_All_Queries', ['Date', 'Query', 'Clicks', 'Impressions', 'CTR', 'Position']);
   ensureSiteSheet_('GSC_All_Pages', ['Date', 'Page', 'Clicks', 'Impressions', 'CTR', 'Position']);
 }
@@ -303,7 +304,8 @@ function collectSiteWideReporting_(days, cfg) {
     ['GA4_Site_Sources', collectGa4SiteSourcesRange_],
     ['GA4_Site_Devices', collectGa4SiteDevicesRange_],
     ['GA4_Site_Geo', collectGa4SiteGeoRange_],
-    ['GA4_Downloads', collectGa4DownloadsRange_]
+    ['GA4_Downloads', collectGa4DownloadsRange_],
+    ['GA4_Downloads_ByFile', collectGa4DownloadsByFileRange_]
   ];
   return jobs.map(job => runReportingJob_(job[0], startDate, endDate, () => job[1](startDate, endDate, dates, cfg)));
 }
@@ -396,6 +398,31 @@ function collectGa4DownloadsRange_(startDate, endDate, dates, cfg) {
   replaceRowsForDates_('GA4_Downloads', dates, dates.map(d => [d, 'AG CAD Tools', byDate[d] || 0]));
 }
 
+// fileName is a standard GA4 dimension, populated by the existing file_name parameter.
+// Keep unattributed clicks: historic events may predate that parameter.
+function collectGa4DownloadsByFileRange_(startDate, endDate, dates, cfg) {
+  const filter = {andGroup: {expressions: [
+    {filter: {fieldName: 'eventName', stringFilter: {matchType: 'EXACT', value: 'plugin_installer_download', caseSensitive: true}}},
+    siteHostFilter_(cfg)
+  ]}};
+  const data = ga4Run_(['date', 'fileName'], ['eventCount'], startDate, endDate, filter, cfg);
+  assertGa4Complete_(data, 'GA4_Downloads_ByFile');
+  const grouped = new Map();
+  (data.rows || []).forEach(r => {
+    const date = ga4DateIso_(r.dimensionValues[0].value);
+    const match = /^(?:\/downloads\/ag-cad-tools\/)?(AG_CAD_Tools_(\d+(?:\.\d+){1,3})_Setup\.exe)$/.exec(r.dimensionValues[1].value || '');
+    const clicks = Number(r.metricValues[0].value);
+    if (!dates.includes(date) || !Number.isSafeInteger(clicks) || clicks < 0) throw new Error('Dettaglio installer non valido; dati precedenti conservati.');
+    const file = match ? match[1] : 'Non disponibile', version = match ? match[2] : 'Non disponibile';
+    const key = date + '|' + file;
+    if (!grouped.has(key)) grouped.set(key, [date, file, version, 0]);
+    grouped.get(key)[3] += clicks;
+  });
+  // Never export arbitrary filenames, URLs, query strings or spreadsheet formulas.
+  const rows = Array.from(grouped.values()).sort((a,b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+  replaceRowsForDates_('GA4_Downloads_ByFile', dates, rows);
+}
+
 function collectSearchConsoleSiteWideRolling_(days, cfg) {
   ensureSiteWideSheets_();
   const tz = cfg.TIMEZONE || 'Europe/Rome';
@@ -432,6 +459,12 @@ function addSiteWideSummary_(rows, generatedAt, date) {
     const downloads = downloadRows.reduce((sum, r) => sum + Number(r[2] || 0), 0);
     addReportRow_(rows, generatedAt, date, 'AG CAD Tools', 'Clic installer · plugin_installer_download', downloads, 'Clic sul download misurati con consenso Analytics; non prova il completamento del trasferimento.');
   } else addReportRow_(rows, generatedAt, date, 'AG CAD Tools', 'Clic installer', 'Non disponibili', 'Consultare Reporting_Status.');
+  if (reportState_('GA4_Downloads_ByFile', date)) {
+    rowsForDate_('GA4_Downloads_ByFile', date).forEach(r => {
+      addReportRow_(rows, generatedAt, date, 'AG CAD Tools · dettaglio', 'Clic installer · versione ' + r[2], r[3],
+        'Dettaglio del totale, da non sommare nuovamente. ' + (r[1] === 'Non disponibile' ? 'Nome file non disponibile in GA4; nessuna versione dedotta.' : 'File pubblico: ' + r[1] + '. Versione ricavata dal nome del file.'));
+    });
+  } else addReportRow_(rows, generatedAt, date, 'AG CAD Tools · dettaglio', 'Clic per versione', 'Non disponibili', 'Consultare Reporting_Status; il totale dei clic resta separato.');
 }
 
 function collectSearchConsoleRolling_(days, cfg) {
