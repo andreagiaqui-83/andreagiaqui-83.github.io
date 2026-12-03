@@ -48,22 +48,67 @@ function testConnections() {
   SpreadsheetApp.getActive().toast('Connessioni Google verificate.', 'Report Google gratuito', 5);
 }
 
+// Each collector reports its own outcome; failed reads retain historic rows.
+let reportWarnings_ = [];
+function runReportingJob_(name, start, end, collect) {
+  ensureSiteSheet_('Reporting_Status', ['Collector', 'CheckedAt', 'StartDate', 'EndDate', 'Status', 'Note']);
+  reportWarnings_ = [];
+  let status = 'OK', note = '';
+  try { collect(); if (reportWarnings_.length) status = 'LIMITATO'; note = reportWarnings_.join(' | '); }
+  catch (e) { status = 'ERRORE'; note = String(e.message || e); console.warn(name + ': ' + note); }
+  replaceRowsForDates_('Reporting_Status', [name], [[name, new Date().toISOString(), start, end, status,
+    note || 'Lettura completata; dati recenti soggetti ad aggiornamento.']]);
+  return status;
+}
+function reportState_(name, date) {
+  const row = rowsForDate_('Reporting_Status', name)[0];
+  if (!row || date < row[2] || date > row[3] || row[4] === 'ERRORE') return null;
+  return row;
+}
 function runDailyGoogleReporting() {
-  const cfg = getConfig_();
-  const tz = cfg.TIMEZONE || 'Europe/Rome';
-  const reportDate = dateOffset_(-1, tz);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return; // Avoid overlap with a manual refresh.
+  try {
+    const cfg = getConfig_(), tz = cfg.TIMEZONE || 'Europe/Rome';
+    const reportDate = dateOffset_(-1, tz), startDate = dateOffset_(-7, tz);
+    const ga = [];
+    ga.push(runReportingJob_('GA4_Site_Events', dateOffset_(-3, tz), reportDate, () => {
+      collectSiteMeasurementRolling_(3, cfg);
+      for (let i=3;i>=1;i--) {
+        const state=rowsForDate_('GA4_Site_Status', dateOffset_(-i,tz))[0];
+        if (!state || state[1]==='ERRORE') throw new Error('Raccolta eventi incompleta: consultare GA4_Site_Status.');
+        if (state[1]==='LIMITATO') reportWarnings_.push(state[2]);
+      }
+    }));
+    ga.push(runReportingJob_('GA4_Daily', reportDate, reportDate, () => collectGa4Daily_(reportDate, cfg)));
+    ga.push(runReportingJob_('GA4_Sources', reportDate, reportDate, () => collectGa4Sources_(reportDate, cfg)));
+    ga.push(...collectSiteWideReporting_(7, cfg));
+    const gsc = [
+      runReportingJob_('GSC_Landing', startDate, reportDate, () => collectSearchConsoleRolling_(7, cfg)),
+      runReportingJob_('GSC_Site', startDate, reportDate, () => collectSearchConsoleSiteWideRolling_(7, cfg)),
+      runReportingJob_('GSC_Indexing', dateOffset_(0,tz), dateOffset_(0,tz), () => collectServiceIndexing_(cfg))
+    ];
+    buildDailyReport_(reportDate, cfg);
+    const status = values => values.includes('ERRORE') ? 'INCOMPLETO' : values.includes('LIMITATO') ? 'LIMITATO' : 'OK';
+    setDashboardStatus_('Google Analytics 4', status(ga), 'Controllo: ' + new Date().toISOString() + '. Dettagli in Reporting_Status.');
+    setDashboardStatus_('Google Search Console', status(gsc), 'Solo dati finalizzati disponibili; date Search Console in America/Los_Angeles. Dettagli in Reporting_Status.');
+    setDashboardStatus_('Report giornaliero', status(ga.concat(gsc)), 'Data report: ' + reportDate + '. Assenza di dati non significa zero.');
+  } finally { lock.releaseLock(); }
+}
 
-  collectSiteMeasurementRolling_(3, cfg);
-  collectGa4Daily_(reportDate, cfg);
-  collectGa4Sources_(reportDate, cfg);
-  collectSiteWideReporting_(7, cfg);
-  collectSearchConsoleRolling_(3, cfg);
-  try { collectSearchConsoleSiteWideRolling_(7, cfg); } catch (e) { console.warn('Search Console sito completo: ' + e); }
-  buildDailyReport_(reportDate, cfg);
-
-  setDashboardStatus_('Google Analytics 4', 'OK', 'Ultimo aggiornamento: ' + new Date());
-  setDashboardStatus_('Google Search Console', 'OK', 'Ultimo aggiornamento: ' + new Date());
-  setDashboardStatus_('Report giornaliero', 'Dati aggiornati', 'Data report: ' + reportDate);
+// Read-only inspection of Google's stored index state, not a live test or indexing request.
+function collectServiceIndexing_(cfg) {
+  const date=dateOffset_(0,cfg.TIMEZONE || 'Europe/Rome'), site=detectSearchConsoleSite_(cfg);
+  ensureSiteSheet_('GSC_Indexing', ['Date','URL','CheckedAt','Verdict','Coverage','LastCrawl','GoogleCanonical','UserCanonical','FetchState']);
+  const paths=['/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/render-planimetrie-commerciali/'];
+  const rows=paths.map(path=>{
+    const url='https://'+cfg.SITE_DOMAIN+path;
+    const data=gscFetch_('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect','post',{inspectionUrl:url,siteUrl:site,languageCode:'it-IT'});
+    const state=data.inspectionResult?.indexStatusResult;
+    if (!state) throw new Error('Controllo URL senza stato: '+url);
+    return [date,url,new Date().toISOString(),state.verdict || 'VERDICT_UNSPECIFIED',state.coverageState || '',state.lastCrawlTime || '',state.googleCanonical || '',state.userCanonical || '',state.pageFetchState || ''];
+  });
+  replaceRowsForDates_('GSC_Indexing',[date],rows);
 }
 
 function collectGa4Daily_(date, cfg) {
@@ -99,7 +144,7 @@ function collectGa4Daily_(date, cfg) {
     const lead = ga4Run_(['eventName'], ['eventCount'], date, date, leadFilter, cfg);
     if (lead.rows && lead.rows.length) generateLead = Number(lead.rows[0].metricValues[0].value || 0);
   } catch (e) {
-    console.warn('generate_lead report warning: ' + e);
+    throw new Error('Lettura generate_lead fallita; dati precedenti conservati. ' + e);
   }
 
   const avgEngagementSec = sessions > 0 ? engagementSeconds / sessions : 0;
@@ -137,7 +182,7 @@ function collectGa4Sources_(date, cfg) {
       leadMap[key] = Number(row.metricValues[0].value || 0);
     });
   } catch (e) {
-    console.warn('Source generate_lead report warning: ' + e);
+    throw new Error('Lettura generate_lead per sorgente fallita; dati precedenti conservati. ' + e);
   }
 
   const rows = (base.rows || []).map(row => {
@@ -168,7 +213,7 @@ function collectSiteMeasurementRolling_(days, cfg) {
 }
 
 function collectSiteMeasurement_(date, cfg) {
-  const names = ['form_view', 'form_start', 'form_submit_attempt', 'form_error',
+  const names = ['form_view', 'form_start', 'form_complete', 'form_submit_attempt', 'form_error',
     'service_quote_success', 'generate_lead', 'contact_click', 'cta_click', 'plugin_installer_download'];
   const filter = {andGroup: {expressions: [
     {filter: {fieldName: 'eventName', inListFilter: {values: names, caseSensitive: true}}},
@@ -228,11 +273,13 @@ function initializeSiteWideReporting() {
   const cfg = getConfig_();
   ensureSiteWideSheets_();
   collectSiteWideReporting_(30, cfg);
-  collectSearchConsoleSiteWideRolling_(30, cfg);
+  runReportingJob_('GSC_Site', dateOffset_(-30, cfg.TIMEZONE || 'Europe/Rome'), dateOffset_(-1, cfg.TIMEZONE || 'Europe/Rome'), () => collectSearchConsoleSiteWideRolling_(30, cfg));
   SpreadsheetApp.getActive().toast('Report completo inizializzato: ultimi 30 giorni richiesti a GA4 e Search Console.', 'Report Google gratuito', 7);
 }
 
 function ensureSiteWideSheets_() {
+  ensureSiteSheet_('GSC_Site_Daily', ['Date','Clicks','Impressions','CTR','Position']);
+  ensureSiteSheet_('GSC_Landing_Daily', ['Date','Clicks','Impressions','CTR','Position']);
   ensureSiteSheet_('GA4_Site_Daily', ['Date', 'ActiveUsers', 'NewUsers', 'Sessions', 'Views', 'EngagedSessions', 'EngagementRate', 'AvgEngagementSec', 'KeyEvents']);
   ensureSiteSheet_('GA4_Site_Pages', ['Date', 'PagePath', 'ActiveUsers', 'NewUsers', 'Sessions', 'Views', 'EngagedSessions', 'EngagementRate', 'AvgEngagementSec', 'KeyEvents']);
   ensureSiteSheet_('GA4_Site_Sources', ['Date', 'Source', 'Medium', 'ChannelGroup', 'ActiveUsers', 'NewUsers', 'Sessions', 'Views', 'EngagedSessions', 'EngagementRate', 'AvgEngagementSec', 'KeyEvents']);
@@ -258,10 +305,7 @@ function collectSiteWideReporting_(days, cfg) {
     ['GA4_Site_Geo', collectGa4SiteGeoRange_],
     ['GA4_Downloads', collectGa4DownloadsRange_]
   ];
-  jobs.forEach(job => {
-    try { job[1](startDate, endDate, dates, cfg); }
-    catch (e) { console.warn(job[0] + ': ' + e); }
-  });
+  return jobs.map(job => runReportingJob_(job[0], startDate, endDate, () => job[1](startDate, endDate, dates, cfg)));
 }
 
 function siteHostFilter_(cfg) {
@@ -358,19 +402,22 @@ function collectSearchConsoleSiteWideRolling_(days, cfg) {
   const endDate = dateOffset_(-1, tz);
   const startDate = dateOffset_(-days, tz);
   const site = detectSearchConsoleSite_(cfg);
-  const queryData = gscQuery_(site, {startDate, endDate, dimensions: ['date', 'query'], rowLimit: 25000, dataState: 'all'});
+  const queryData = gscQuery_(site, {startDate, endDate, dimensions: ['date', 'query'], rowLimit: 25000, dataState: 'final'});
   const queryRows = (queryData.rows || []).map(r => [r.keys[0], r.keys[1], r.clicks || 0, r.impressions || 0, r.ctr || 0, r.position || 0]);
-  const pageData = gscQuery_(site, {startDate, endDate, dimensions: ['date', 'page'], rowLimit: 25000, dataState: 'all'});
+  const pageData = gscQuery_(site, {startDate, endDate, dimensions: ['date', 'page'], rowLimit: 25000, dataState: 'final'});
   const pageRows = (pageData.rows || []).map(r => [r.keys[0], r.keys[1], r.clicks || 0, r.impressions || 0, r.ctr || 0, r.position || 0]);
   const dates = [];
   for (let i = days; i >= 1; i--) dates.push(dateOffset_(-i, tz));
+  const totals = gscQuery_(site, {startDate, endDate, dimensions:['date'], rowLimit:25000, dataState:'final'});
+  ensureSiteSheet_('GSC_Site_Daily', ['Date','Clicks','Impressions','CTR','Position']);
+  replaceRowsForDates_('GSC_Site_Daily', dates, (totals.rows || []).map(r => [r.keys[0],r.clicks,r.impressions,r.ctr,r.position]));
   replaceRowsForDates_('GSC_All_Queries', dates, queryRows);
   replaceRowsForDates_('GSC_All_Pages', dates, pageRows);
 }
 
 function addSiteWideSummary_(rows, generatedAt, date) {
   const site = rowsForDate_('GA4_Site_Daily', date);
-  if (site.length) {
+  if (reportState_('GA4_Site_Daily', date) && site.length) {
     const r = site[0];
     addReportRow_(rows, generatedAt, date, 'GA4 sito completo', 'Utenti attivi', r[1], '');
     addReportRow_(rows, generatedAt, date, 'GA4 sito completo', 'Nuovi utenti', r[2], '');
@@ -379,11 +426,12 @@ function addSiteWideSummary_(rows, generatedAt, date) {
     addReportRow_(rows, generatedAt, date, 'GA4 sito completo', 'Engagement rate', r[6], '');
     addReportRow_(rows, generatedAt, date, 'GA4 sito completo', 'Tempo medio engagement/sessione (s)', r[7], '');
   }
+  if (!reportState_('GA4_Site_Daily', date) || !site.length) addReportRow_(rows, generatedAt, date, 'GA4 sito completo', 'Stato dati', 'Non disponibili', 'Consultare Reporting_Status; righe storiche non confermate non sono dati aggiornati.');
   const downloadRows = rowsForDate_('GA4_Downloads', date);
-  if (downloadRows.length) {
+  if (reportState_('GA4_Downloads', date) && downloadRows.length) {
     const downloads = downloadRows.reduce((sum, r) => sum + Number(r[2] || 0), 0);
-    addReportRow_(rows, generatedAt, date, 'AG CAD Tools', 'Download installer · plugin_installer_download', downloads, 'Clic sul download misurati con consenso Analytics; non prova il completamento del trasferimento.');
-  }
+    addReportRow_(rows, generatedAt, date, 'AG CAD Tools', 'Clic installer · plugin_installer_download', downloads, 'Clic sul download misurati con consenso Analytics; non prova il completamento del trasferimento.');
+  } else addReportRow_(rows, generatedAt, date, 'AG CAD Tools', 'Clic installer', 'Non disponibili', 'Consultare Reporting_Status.');
 }
 
 function collectSearchConsoleRolling_(days, cfg) {
@@ -399,7 +447,7 @@ function collectSearchConsoleRolling_(days, cfg) {
     dimensions: ['date', 'query'],
     dimensionFilterGroups: [{filters: [{dimension: 'page', operator: 'contains', expression: landingUrl}]}],
     rowLimit: 25000,
-    dataState: 'all'
+    dataState: 'final'
   };
   const queryData = gscQuery_(site, queryPayload);
   const queryRows = (queryData.rows || []).map(r => [r.keys[0], r.keys[1], r.clicks || 0, r.impressions || 0, r.ctr || 0, r.position || 0]);
@@ -410,13 +458,16 @@ function collectSearchConsoleRolling_(days, cfg) {
     dimensions: ['date', 'page'],
     dimensionFilterGroups: [{filters: [{dimension: 'page', operator: 'contains', expression: landingUrl}]}],
     rowLimit: 25000,
-    dataState: 'all'
+    dataState: 'final'
   };
   const pageData = gscQuery_(site, pagePayload);
   const pageRows = (pageData.rows || []).map(r => [r.keys[0], r.keys[1], r.clicks || 0, r.impressions || 0, r.ctr || 0, r.position || 0]);
 
   const dates = [];
   for (let i = days; i >= 1; i--) dates.push(dateOffset_(-i, tz));
+  const totals = gscQuery_(site, {...pagePayload, dimensions:['date']});
+  ensureSiteSheet_('GSC_Landing_Daily', ['Date','Clicks','Impressions','CTR','Position']);
+  replaceRowsForDates_('GSC_Landing_Daily', dates, (totals.rows || []).map(r => [r.keys[0],r.clicks,r.impressions,r.ctr,r.position]));
   replaceRowsForDates_('GSC_Queries', dates, queryRows);
   replaceRowsForDates_('GSC_Pages', dates, pageRows);
 }
@@ -440,7 +491,7 @@ function buildDailyReport_(date, cfg) {
   }
 
   const ga4 = rowsForDate_('GA4_Daily', date);
-  if (ga4.length) {
+  if (reportState_('GA4_Daily', date) && ga4.length) {
     const r = ga4[0];
     addReportRow_(rows, generatedAt, date, 'GA4', 'Utenti attivi landing', r[2], '');
     addReportRow_(rows, generatedAt, date, 'GA4', 'Sessioni landing', r[4], '');
@@ -449,22 +500,16 @@ function buildDailyReport_(date, cfg) {
     addReportRow_(rows, generatedAt, date, 'GA4', 'generate_lead', r[10], '');
   }
 
+  if (!reportState_('GA4_Daily', date) || !ga4.length) addReportRow_(rows, generatedAt, date, 'GA4', 'Stato dati', 'Non disponibili', 'Consultare Reporting_Status.');
   addSiteMeasurementSummary_(rows, generatedAt, date);
   addSiteWideSummary_(rows, generatedAt, date);
 
-  const gsc = rowsForDate_('GSC_Queries', date);
-  if (gsc.length) {
-    let clicks = 0, impressions = 0, top = null;
-    gsc.forEach(r => {
-      clicks += Number(r[2] || 0);
-      impressions += Number(r[3] || 0);
-      if (!top || Number(r[3] || 0) > Number(top[3] || 0)) top = r;
-    });
-    addReportRow_(rows, generatedAt, date, 'Search Console', 'Clic organici landing', clicks, '');
-    addReportRow_(rows, generatedAt, date, 'Search Console', 'Impression organiche landing', impressions, '');
-    if (top) addReportRow_(rows, generatedAt, date, 'Search Console', 'Query organica principale', top[1], 'Impression: ' + top[3] + ' | posizione: ' + top[5]);
-  } else {
-    addReportRow_(rows, generatedAt, date, 'Search Console', 'Stato dati', 'Non ancora disponibili', 'Search Console può avere 24-72 ore di ritardo.');
+  for (const [job, sheet, section] of [['GSC_Landing','GSC_Landing_Daily','Search Console lezioni'], ['GSC_Site','GSC_Site_Daily','Search Console sito']]) {
+    const data=rowsForDate_(sheet,date), state=reportState_(job,date);
+    if (state && data.length) {
+      addReportRow_(rows,generatedAt,date,section,'Clic organici',data[0][1],'Dati finalizzati; giorno Search Console in America/Los_Angeles.');
+      addReportRow_(rows,generatedAt,date,section,'Impressioni organiche',data[0][2],'Totale API giornaliero, non somma delle query visibili. Non misura le URL indicizzate.');
+    } else addReportRow_(rows,generatedAt,date,section,'Stato dati','Non disponibili','Nessuna riga finalizzata per il giorno oppure lettura fallita. Consultare Reporting_Status.');
   }
 
   const adsDaily = getSheet_('Ads_Daily').getDataRange().getValues().slice(1);
@@ -489,7 +534,12 @@ function ga4Run_(dimensions, metrics, startDate, endDate, dimensionFilter, cfg) 
     metrics: (metrics || []).map(name => ({name}))
   };
   if (dimensionFilter) request.dimensionFilter = dimensionFilter;
-  return AnalyticsData.Properties.runReport(request, 'properties/' + cfg.GA4_PROPERTY_ID);
+  const data = AnalyticsData.Properties.runReport(request, 'properties/' + cfg.GA4_PROPERTY_ID);
+  assertGa4Complete_(data, 'Report GA4');
+  const meta=data.metadata || {};
+  if (meta.subjectToThresholding || meta.dataLossFromOtherRow || (meta.samplingMetadatas || []).length) reportWarnings_.push('GA4: soglie, campionamento o aggregazioni.');
+  if (meta.timeZone) reportWarnings_.push(...(meta.timeZone !== (cfg.TIMEZONE || 'Europe/Rome') ? ['Fuso GA4: '+meta.timeZone+'; diverso dal fuso del report.'] : []));
+  return data;
 }
 
 function detectSearchConsoleSite_(cfg) {
@@ -506,7 +556,9 @@ function detectSearchConsoleSite_(cfg) {
 
 function gscQuery_(site, payload) {
   const url = 'https://www.googleapis.com/webmasters/v3/sites/' + encodeURIComponent(site) + '/searchAnalytics/query';
-  return gscFetch_(url, 'post', payload);
+  const data = gscFetch_(url, 'post', payload);
+  if ((data.rows || []).length >= payload.rowLimit) throw new Error('Search Console: limite righe raggiunto; dati precedenti conservati.');
+  return data;
 }
 
 function gscFetch_(url, method, payload) {

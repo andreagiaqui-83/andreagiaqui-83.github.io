@@ -47,9 +47,14 @@
   function showStatus(node,text,kind){node.textContent=text;node.className='form-status '+kind;node.hidden=false;node.focus({preventScroll:true});}
   const form=$('#lessonForm'),submit=$('#lessonSubmit'),status=$('#formStatus'),newRequest=$('#newRequest');
   let busy=false,submitted=false,requestId=crypto.randomUUID(),started=false,completed=false;
+  const canMeasure=()=>window.AGTracking?.getConsent?.().analytics===true&&!window.AGTracking?.isTestSession?.();
   const filled=()=>form.elements.name.value.trim().length>=2&&form.elements.email.validity.valid&&form.elements.email.value.trim()&&form.elements.privacy.checked;
-  form.addEventListener('input',event=>{if(event.target.name==='website')return;if(!started){started=true;track('form_start',{form_id:'lesson_request'});}if(!completed&&filled()){completed=true;track('form_complete',{form_id:'lesson_request'});}});
-  if('IntersectionObserver' in window){let viewed=false;const observer=new IntersectionObserver(entries=>{if(!viewed&&entries.some(x=>x.isIntersecting)){viewed=true;track('form_view',{form_id:'lesson_request'});observer.disconnect();}},{threshold:.25});observer.observe(form);}
+  form.addEventListener('input',event=>{if(event.target.name==='website'||!canMeasure())return;if(!started){started=true;track('form_start',{form_id:'lesson_request'});}if(!completed&&filled()){completed=true;track('form_complete',{form_id:'lesson_request'});}});
+  // Measure the current visible form after opt-in; never replay earlier inputs.
+  let viewed=false,formVisible=false;
+  const trackView=()=>{if(formVisible&&!viewed&&canMeasure()){viewed=true;track('form_view',{form_id:'lesson_request'});}};
+  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{formVisible=entries.some(x=>x.isIntersecting&&x.intersectionRatio>=.25);trackView();},{threshold:.25});observer.observe(form);}
+  document.addEventListener('ag:consentchange',trackView);
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(busy||submitted||!form.reportValidity())return;
     if(form.elements.website.value.trim()){showStatus(status,'Invio non disponibile. Contattami via email o WhatsApp.','error');return;}

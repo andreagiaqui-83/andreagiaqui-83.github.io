@@ -296,3 +296,9 @@ Disegnatore online include indice, approfondimento IA sempre visibile e quattro 
 - Home e quattro landing servizio usano varianti AVIF responsive con fallback WebP. Conservare fonti, proporzioni, contenuti e ingrandimenti autentici; la ricodifica non autorizza modifiche delle geometrie.
 - `sizes` segue colonne e limiti di larghezza reali: non ripristinare valori desktop senza limite in `vw`. Preservare priorità alta delle hero e caricamento differito delle altre immagini.
 - Generatore facoltativo e verifiche in `docs/mobile-performance-20261201.md`. Non confondere risparmio di byte, misurazioni Lighthouse, dati reali e indicizzazione. Nessuna modifica al consenso, al tracking o agli account Cloudflare/Bing come effetto implicito dell'ottimizzazione immagini.
+
+## 3 dicembre 2026 — misurazione e report esclusivamente gratuiti
+- Usare soltanto servizi gratuiti già disponibili. Nessun abbonamento, prova a pagamento, BigQuery o upgrade per aggirare limiti dei connettori. Preservare gli account di altri progetti.
+- Lezioni: misurare la visibilità attuale dopo consenso; non consumare i flag prima dell'opt-in né recuperare retroattivamente gli input. I test non inviano email reali.
+- `plugin_installer_download` resta un clic, con soli `file_name` e `plugin_version` ricavati dal nome pubblico validato dell'installer sullo stesso dominio. Nessun dato di allegati clienti, URL completi o telemetria di installazione.
+- I report gratuiti mantengono storico e stato di ogni raccolta. Errori o date senza dati non diventano zeri; totali Search Console da aggregazione giornaliera, distinti da query visibili e URL indicizzate. Conservare fusi, date di disponibilità e distinzione tra bot IA, visite referral e citazioni.
