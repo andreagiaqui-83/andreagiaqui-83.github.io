@@ -52,5 +52,16 @@ test('Contact methods stay distinct secondary interactions and do not contain ad
 test('AG CAD Tools installer click emits a dedicated consent-gated event without the file URL',()=>{
  const {w}=fixture({stored:accepted,type:'plugin-ag-cad-tools',url:'https://andreagiaquinto.it/ag-cad-tools/'});
  const a=w.document.createElement('a');a.setAttribute('href','/downloads/ag-cad-tools/AG_CAD_Tools_2.3_Setup.exe');a.addEventListener('click',e=>e.preventDefault());w.document.body.append(a);a.click();
- const hit=events(w).find(x=>x[1]==='plugin_installer_download');assert.ok(hit);assert.ok(!JSON.stringify(hit).includes('AG_CAD_Tools_2.3_Setup.exe'));w.close();
+ const hit=events(w).find(x=>x[1]==='plugin_installer_download');assert.ok(hit);assert.equal(hit[2].file_name,'AG_CAD_Tools_2.3_Setup.exe');assert.equal(hit[2].plugin_version,'2.3');assert.ok(!JSON.stringify(hit).includes('/downloads/'));w.close();
+});
+
+test('Installer events exclude unapproved origins, arbitrary filenames and private query strings',()=>{
+ for(const stored of [null,accepted]){
+  const {w}=fixture({stored});
+  for(const href of ['https://other.invalid/downloads/ag-cad-tools/AG_CAD_Tools_2.3_Setup.exe','/downloads/ag-cad-tools/AG_CAD_Tools_PRIVATE_Setup.exe','/downloads/ag-cad-tools/AG_CAD_Tools_2.3_Setup.exe?email=PRIVATE']){
+   const a=w.document.createElement('a');a.href=href;a.addEventListener('click',e=>e.preventDefault());w.document.body.append(a);a.click();
+  }
+  assert.equal(count(w,'plugin_installer_download'),stored?1:0);
+  assert.ok(!JSON.stringify(events(w)).includes('PRIVATE'));w.close();
+ }
 });

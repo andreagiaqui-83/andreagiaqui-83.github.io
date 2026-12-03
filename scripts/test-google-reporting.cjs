@@ -52,3 +52,35 @@ test('Installer reporting uses a dedicated event and writes one zero-safe row pe
  const request=JSON.parse(JSON.stringify(calls[0].request));assert.match(JSON.stringify(request),/plugin_installer_download/);assert.ok(!JSON.stringify(request).includes('landingPage'));
  assert.deepEqual(writes[0].rows,[['2026-10-21','AG CAD Tools',2],['2026-10-22','AG CAD Tools',0]]);
 });
+
+test('Collector failure persists an error and does not overwrite historic metrics',()=>{
+ const {ctx,writes}=setup({});ctx.ensureSiteSheet_=()=>{};
+ assert.equal(ctx.runReportingJob_('GA4_Downloads','2026-12-01','2026-12-02',()=>{throw new Error('quota');}),'ERRORE');
+ assert.equal(writes.length,1);assert.equal(writes[0].sheet,'Reporting_Status');assert.equal(writes[0].rows[0][4],'ERRORE');
+ ctx.rowsForDate_=(sheet)=>sheet==='Reporting_Status'?writes[0].rows:[['2026-12-02','AG CAD Tools',8]];
+ const rows=[];ctx.addSiteWideSummary_(rows,'now','2026-12-02');
+ assert.equal(rows.find(r=>r[2]==='AG CAD Tools')[4],'Non disponibili');
+});
+test('A failed lead subquery cannot turn a real unknown count into zero',()=>{
+ const {ctx,writes}=setup({rows:[]});let calls=0;
+ ctx.AnalyticsData.Properties.runReport=()=>{if(calls++)throw new Error('quota');return {rows:[]};};
+ assert.throws(()=>ctx.collectGa4Daily_('2026-12-02',cfg),/generate_lead fallita/);assert.equal(writes.length,0);
+});
+test('GSC daily totals include queries omitted from the query breakdown and request finalized data',()=>{
+ const {ctx,writes}=setup({}),calls=[];ctx.ensureSiteWideSheets_=()=>{};ctx.ensureSiteSheet_=()=>{};ctx.dateOffset_=i=>i===-1?'2026-12-02':'2026-12-01';ctx.detectSearchConsoleSite_=()=> 'https://andreagiaquinto.it/';
+ ctx.gscQuery_=(site,request)=>{calls.push(request);return {rows:[{keys:request.dimensions.length===1?['2026-12-01']:['2026-12-01','example'],clicks:request.dimensions.length===1?5:1,impressions:10,ctr:.5,position:2}]};};
+ ctx.collectSearchConsoleSiteWideRolling_(2,cfg);assert.ok(calls.every(r=>r.dataState==='final'));assert.equal(writes.find(w=>w.sheet==='GSC_Site_Daily').rows[0][1],5);
+});
+test('Thresholding remains visible in collector status; truncated data is rejected',()=>{
+ const {ctx,writes}=setup({metadata:{subjectToThresholding:true},rows:[]});ctx.ensureSiteSheet_=()=>{};
+ assert.equal(ctx.runReportingJob_('GA4_Downloads','2026-12-02','2026-12-02',()=>ctx.collectGa4DownloadsRange_('2026-12-02','2026-12-02',['2026-12-02'],cfg)),'LIMITATO');
+ assert.equal(writes.at(-1).rows[0][4],'LIMITATO');
+ ctx.gscFetch_=()=>({rows:[{},{}]});assert.throws(()=>ctx.gscQuery_('site',{rowLimit:2}),/limite righe/);
+});
+
+test('Index inspection keeps the stored verdict and canonical, and never submits URLs for indexing',()=>{
+ const {ctx,writes}=setup({}),calls=[];ctx.ensureSiteSheet_=()=>{};ctx.dateOffset_=()=> '2026-12-03';ctx.detectSearchConsoleSite_=()=> 'https://andreagiaquinto.it/';
+ ctx.gscFetch_=(url,method,body)=>{calls.push({url,method,body});return {inspectionResult:{indexStatusResult:{verdict:'NEUTRAL',coverageState:'Discovered - currently not indexed',googleCanonical:'https://andreagiaquinto.it/pdf-in-dwg/'}}};};
+ ctx.collectServiceIndexing_(cfg);assert.equal(calls.length,4);assert.ok(calls.every(c=>c.url.endsWith('/urlInspection/index:inspect')));assert.equal(writes[0].rows.length,4);assert.equal(writes[0].rows[0][3],'NEUTRAL');assert.equal(writes[0].rows[0][5],'');
+ ctx.gscFetch_=()=>({});assert.throws(()=>ctx.collectServiceIndexing_(cfg),/senza stato/);assert.equal(writes.length,1);
+});

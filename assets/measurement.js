@@ -103,6 +103,12 @@
     const safe={page_type:document.body.dataset.pageType || 'site',page_location:cleanLocation(),page_referrer:referrerOrigin()};
     // Never pass form values, full URLs, names, email, telephone, or free text to Google.
     for (const field of ['cta_id','contact_method','form_id','error_type']) if (/^[a-z0-9_-]{1,60}$/.test(values[field]||'')) safe[field]=values[field];
+    // Only the known public installer basename/version, never arbitrary filenames or URLs.
+    if (name === 'plugin_installer_download') {
+      const installer = /^AG_CAD_Tools_(\d+(?:\.\d+){1,3})_Setup\.exe$/.exec(values.file_name || '');
+      if (!installer) return;
+      safe.file_name = installer[0]; safe.plugin_version = installer[1];
+    }
     if ([50,90].includes(values.percent_scrolled)) safe.percent_scrolled=values.percent_scrolled;
     const isLead = name === 'generate_lead' || name === 'service_quote_success';
     if (isLead) {
@@ -142,8 +148,11 @@
     const href=anchor.getAttribute('href')||'';
     const method=href.startsWith('tel:')?'phone':href.startsWith('mailto:')?'email':/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)?'whatsapp':'';
     if(method)track('contact_click',{contact_method:method});
-    const downloadPath=href.split(/[?#]/)[0];
-    if(/(?:^|\/)downloads\/ag-cad-tools\/AG_CAD_Tools_[^/]+_Setup\.exe$/i.test(downloadPath)) track('plugin_installer_download',{});
+    try {
+      const url=new URL(href,location.href);
+      const installer=/^\/downloads\/ag-cad-tools\/(AG_CAD_Tools_\d+(?:\.\d+){1,3}_Setup\.exe)$/.exec(url.pathname);
+      if(url.origin===location.origin&&installer)track('plugin_installer_download',{file_name:installer[1]});
+    } catch (_) {}
   });
   const scrolls=new Set();let scheduled=false;
   addEventListener('scroll',()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;const max=document.documentElement.scrollHeight-innerHeight;if(max<=0)return;const depth=scrollY/max*100;for(const percent of [50,90])if(depth>=percent&&!scrolls.has(percent)&&choice.analytics){scrolls.add(percent);track('scroll_depth',{percent_scrolled:percent});}});},{passive:true});

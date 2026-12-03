@@ -10,3 +10,23 @@ test('Lead is deduplicated and clicks never become leads',()=>{const w=fixture({
 test('Form only counts confirmed success, preserves failed fields, retries same ID',async()=>{const w=fixture();const recorded=[];w.AGTracking={track:(e,v)=>recorded.push({e,v})};let attempts=0;const ids=[];w.fetch=async(url,opts)=>{if(!opts)return{ok:true,json:async()=>({ok:true,reviews:[]})};const p=JSON.parse(opts.body);ids.push(p.requestId);if(attempts++===0)return{ok:false,status:503,json:async()=>({ok:false})};return{ok:true,json:async()=>({ok:true,requestId:p.requestId})};};w.eval(fs.readFileSync(root+'lezioni-autocad/assets/landing.js','utf8'));const f=w.document.querySelector('#lessonForm');f.elements.name.value='Test';f.elements.email.value='test@example.invalid';f.elements.privacy.checked=true;f.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,10));assert.equal(recorded.filter(x=>x.e==='generate_lead').length,0);assert.equal(f.elements.name.value,'Test');assert.ok(w.document.querySelector('#formStatus').classList.contains('error'));f.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,10));assert.equal(ids[0],ids[1]);assert.equal(recorded.filter(x=>x.e==='generate_lead').length,1);assert.equal(w.document.querySelector('#lessonSubmit').disabled,true);f.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));assert.equal(ids.length,2);w.close();});
 
 test('Lessons keep prior consent behavior even after a services-page advertising opt-in',()=>{for(const stored of [null,{version:1,expires:Date.now()+100000,analytics:true,marketing:true}]){const w=fixture({ga4Id:'G-TESTFIXTURE'},stored);assert.equal(w.document.querySelector('#ag-marketing').disabled,true);w.document.querySelector('[data-choice=all]').click();assert.equal(w.AGTracking.getConsent().analytics,true);assert.equal(w.AGTracking.getConsent().marketing,false);const consent=w.dataLayer.filter(x=>x[0]==='consent'&&x[1]==='update').at(-1)[2];assert.equal(consent.ad_storage,'denied');assert.equal(consent.ad_user_data,'denied');assert.equal(w.dataLayer.filter(x=>x[1]==='conversion').length,0);w.close();}});
+
+test('Lessons measure current visibility after consent, never replay prior input or hidden views',()=>{
+ for(const leave of [false,true]){
+  const w=fixture({ga4Id:'G-TESTFIXTURE'}),observers=[];
+  w.IntersectionObserver=class{constructor(cb){this.cb=cb}observe(target){observers.push({target,cb:this.cb})}};
+  w.eval(fs.readFileSync(root+'lezioni-autocad/assets/landing.js','utf8'));
+  const form=w.document.querySelector('#lessonForm'),obs=observers.find(x=>x.target===form);
+  const visible=(yes)=>obs.cb([{target:form,isIntersecting:yes,intersectionRatio:yes?.5:0}]);
+  const input=()=>form.elements.name.dispatchEvent(new w.Event('input',{bubbles:true}));
+  visible(true);form.elements.name.value='PRIVATE';form.elements.email.value='private@example.invalid';form.elements.privacy.checked=true;input();
+  assert.equal(events(w).length,0);
+  if(leave)visible(false);
+  w.document.querySelector('[data-choice=all]').click();
+  assert.equal(events(w).filter(x=>x.name==='form_view').length,leave?0:1);
+  assert.equal(events(w).filter(x=>x.name==='form_start'||x.name==='form_complete').length,0);
+  visible(true);visible(true);input();input();
+  for(const name of ['form_view','form_start','form_complete'])assert.equal(events(w).filter(x=>x.name===name).length,1,name);
+  assert.equal(events(w).filter(x=>x.name==='generate_lead').length,0);assert.ok(!JSON.stringify(events(w)).includes('PRIVATE'));w.close();
+ }
+});

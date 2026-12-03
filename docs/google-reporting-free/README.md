@@ -178,3 +178,50 @@ La raccolta giornaliera rilegge gli ultimi 7 giorni per assorbire aggiornamenti 
 Il conteggio download misura il clic sull'installer quando l'utente ha accettato Analytics; non certifica che il trasferimento del file sia terminato e non identifica la persona.
 
 Per attivare questa versione nel progetto Apps Script già collegato al foglio: sostituire `Code.gs` con questo sorgente, salvare, eseguire una volta `testConnections`, poi `initializeSiteWideReporting`. Il trigger esistente continua a usare `runDailyGoogleReporting`; non crearne un duplicato.
+
+## Revisione del 3 dicembre 2026 — affidabilità e costo zero
+
+Il report attivo è stato letto nell'editor Apps Script e confrontato con il sorgente precedente nel repository: coincidono. Il trigger esistente aggiornava il foglio anche il 3 dicembre; nessun nuovo trigger va creato. Il collegamento Search Console → proprietà GA4 `554694086`, stream «Andrea Giaquinto - Sito web», è stato creato e confermato da Search Console.
+
+La revisione aggiunge `Reporting_Status`, `GSC_Site_Daily` e `GSC_Landing_Daily`:
+
+- Ogni raccolta registra intervallo richiesto, momento del controllo, successo, errore o limitazioni. Un errore conserva lo storico, ma il riepilogo non lo presenta come lettura aggiornata e non inventa zeri.
+- Gli errori della sottolettura `generate_lead` interrompono la sostituzione delle righe; il dashboard non dichiara più indiscriminatamente «OK» dopo errori parziali.
+- I totali Search Console arrivano da una richiesta giornaliera senza dimensione query. La somma delle query visibili non comprende necessariamente tutte le ricerche.
+- Search Console usa dati finalizzati e le proprie date `America/Los_Angeles`; un giorno omesso resta «Non disponibili». GA4 usa il fuso della proprietà; il collector segnala differenze rispetto al fuso configurato. Non descrivere le due finestre come identiche al minuto.
+- Le esecuzioni manuali e automatiche non si sovrappongono grazie al lock; budget e campagne non vengono modificati.
+
+### Interpretazione delle misure
+
+| Misura | Fonte gratuita | Cosa significa |
+|---|---|---|
+| Visite e interazioni con consenso | GA4 diretto / Apps Script | Eventi misurabili, non tutte le persone che visitano il sito |
+| Clic installer | `plugin_installer_download` | Clic sull'EXE pubblico; non download completati né installazioni |
+| Versione e file installer | Parametri `plugin_version` e `file_name` | Solo nomi pubblici validati; nessuna query o nome di allegato cliente |
+| Richieste del file | Cloudflare, percorso EXE e status 200/206 separati | Include richieste parziali e tentativi ripetuti; non persone uniche |
+| Lead misurati | `generate_lead` / `service_quote_success` | Conferma del backend e consenso; separati da CTA e contatti cliccati |
+| Richieste realmente ricevute | Ricezione email / archivio backend entro conservazione | Non deducibili dal solo conteggio GA4; nessun invio fittizio durante QA |
+| URL indicizzate | Controllo URL Google / Bing | Stato del motore e data di scansione; non accettazione sitemap o IndexNow |
+| Accessi dei crawler IA | Cloudflare, bot verificati, status e percorsi | Scansioni tecniche; separare dagli utenti e dalle richieste automatiche di QA |
+| Visite provenienti da IA | Sorgenti/referral GA4 | Clic ricevuti quando identificabili; non prova di citazioni complessive |
+| Citazioni IA | Evidenze della risposta / strumenti ufficiali disponibili | Nessun totale stimato dalle visite dei bot |
+
+Il riepilogo download conserva lo schema del tab esistente (`Downloads`) per compatibilità, ma lo presenta come **clic installer**. Le dimensioni personalizzate `plugin_version` e `file_name` richiedono registrazione nell'amministrazione GA4 per analisi per versione nei report standard; non attivare query API su dimensioni non ancora registrate. Nessuna raccolta di installazioni nel software.
+
+### Regola gratuita e collaudi
+
+Usare Google Analytics, Search Console, Apps Script e il connettore Cloudflare già disponibile. Il limite del piano gratuito Windsor non giustifica abbonamenti, prove, nuovi account o la disconnessione degli altri progetti. Nessuna attivazione BigQuery, piano Cloudflare a pagamento o nuovo servizio di log.
+
+Per le verifiche manuali aprire il sito con `?ag_test=1` nella scheda di collaudo; `?ag_test=0` termina l'esclusione dai tag Google. I test automatizzati intercettano anche il beacon Cloudflare tramite `scripts/qa-edge-telemetry.cjs`. Il parametro da solo **non** elimina le richieste HTTP dai log Cloudflare. Non filtrare automaticamente Cosenza, Direct o referral ChatGPT; non escludere indirizzi IP non verificati.
+
+Fonti tecniche: [Search Analytics](https://developers.google.com/webmaster-tools/v1/searchanalytics/query), [metadati GA4](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/ResponseMetaData).
+
+`GSC_Indexing` registra una volta per esecuzione lo stato Google delle quattro landing servizio: esito, copertura, ultima scansione e canonical scelta. Sono quattro interrogazioni di sola lettura tramite [URL Inspection API](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect), usando il permesso `webmasters.readonly` già presente. La data del controllo è distinta dalla data della scansione. Non invia richieste di indicizzazione, non testa la pagina in tempo reale e non assegna automaticamente lo stato «indicizzata» alle URL in sitemap. Un errore mantiene lo storico e compare in `Reporting_Status`.
+
+### Verifica nell'account del 3 dicembre 2026
+
+La nuova versione è stata salvata nel progetto Apps Script già attivo e `runDailyGoogleReporting` è stata eseguita: tutte le 12 raccolte hanno registrato `OK` in `Reporting_Status`. Nessuna modifica al manifest, nessun nuovo permesso né trigger duplicato. Lo stato Google Ads nel dashboard descrive la presenza dell'export nel foglio per la data richiesta, senza lasciare la vecchia nota di connessione del 16 settembre o affermare che le campagne siano attive.
+
+Il controllo URL del 3 dicembre restituisce `PASS` per Nuvole di punti e Render/planimetrie (canonical coerenti); PDF in DWG e PDF in Revit/BIM sono ancora «Rilevata, ma attualmente non indicizzata». È una fotografia datata: per i report successivi leggere le righe aggiornate.
+
+Resta da verificare nell'amministrazione GA4 la configurazione degli eventi chiave e registrare le dimensioni personalizzate opzionali. Il pannello Analytics ha restituito «Errore interno. Riprova più tardi»; il collegamento GSC è stato completato dalla schermata Associazioni di Search Console. Non dichiarare quindi tutte le impostazioni amministrative GA4 verificate.
