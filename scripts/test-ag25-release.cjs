@@ -13,6 +13,11 @@ test('Web guide opens grouped command anchors and searches activity descriptions
  w.HTMLElement.prototype.scrollIntoView=()=>{};for(const s of d.scripts)if(!s.src)w.eval(s.textContent);
  const muro=d.getElementById('AG_MURO_STRATIGRAFICO');for(let p=muro;p;p=p.parentElement)if(p.tagName==='DETAILS')assert.ok(p.open);
  assert.match(muro.textContent,/1–128/);assert.match(muro.textContent,/layer corrente/);
+ const overview=d.querySelector('#AG_MURI_CREA > .entry-instructions').textContent;
+ assert.match(overview,/da 1 a 128 strati/);assert.match(overview,/layer corrente/);
+ assert.doesNotMatch(overview,/tre spessori|percorso completo/);
+ assert.doesNotMatch(d.getElementById('AG_ASSI_IN_MURI').textContent,/comando distinto per i tre strati/);
+ for(const id of ['AGAR_PORTA','AGAR_FINESTRA'])assert.doesNotMatch(d.getElementById(id).textContent,/stratigrafico integro creato con il comando attuale|muri integri creati con il comando attuale/);
  d.getElementById('ag-find').value='DWG disordinato';d.getElementById('ag-find').dispatchEvent(new w.Event('input'));
  const result=d.querySelector('#ag-results a');assert.match(result.textContent,/Appiattisci Z=0/);assert.equal(d.getElementById(result.hash.slice(1)).closest('.ag-entry').id,'AG_APPIATTISCI');result.click();
  for(let p=d.getElementById(result.hash.slice(1));p;p=p.parentElement)if(p.tagName==='DETAILS')assert.ok(p.open);
