@@ -85,3 +85,5 @@
 /* Selected tool examples and temporary comparative case, December 2026. */
 .ag25-tool-options{margin:0;padding-left:1.2em;font-size:16px;line-height:1.65;color:#435565}.ag25-tool-options li+li{margin-top:12px}.ag25-tool-options strong{color:#1c364b}
 .ag25-example-pending{margin-top:32px;padding:clamp(22px,4vw,36px);border:1px solid #c5d8d5;border-left:4px solid #237375;border-radius:14px;background:#edf5f3;color:#193e4b}.ag25-example-pending h3{margin:0 0 12px;color:#193e4b}.ag25-example-pending p{max-width:70ch;margin:0;color:#435b63}
+
+.ag25-page .ag23-command>.ag25-tool-links{display:flex;flex-wrap:wrap;gap:4px 16px}.ag25-tool-links>span{flex-basis:100%}.ag25-page .ag23-command .ag25-tool-links .ag-detail-link{margin:0;font-size:14px}
