@@ -21,6 +21,8 @@ async function run(){
   const browser=await type.launch(opts);
   try{for(const entry of entries){
    const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce',serviceWorkers:'block'}),page=await ctx.newPage();
+   report.current={file:entry.file,engine,stage:'navigation'};
+   page.on('crash',()=>console.error('BROWSER PAGE CRASH',JSON.stringify(report.current)));
    const errors=[],google=[];
    await ctx.route('**/*',async route=>{if(await mockEdgeTelemetry(route))return;
     const req=route.request(),u=req.url();
@@ -55,7 +57,7 @@ async function run(){
     }
     return {total:document.images.length,broken:bad};
    });
-   for(const width of widths){await page.setViewportSize({width,height:900});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const contentLayout=await checkContentLayout(page);if(contentLayout.length)report.issues.push({file:entry.file,engine,width,type:'content-layout',nodes:contentLayout});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);row.widths.push({width,overflow});if(overflow)report.issues.push({file:entry.file,engine,width,type:'overflow',nodes:await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='fixed'}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,class:e.className,rect:e.getBoundingClientRect().toJSON()})))});
+   for(const width of widths){report.current={file:entry.file,engine,stage:'layout',width};await page.setViewportSize({width,height:900});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const contentLayout=await checkContentLayout(page);if(contentLayout.length)report.issues.push({file:entry.file,engine,width,type:'content-layout',nodes:contentLayout});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);row.widths.push({width,overflow});if(overflow)report.issues.push({file:entry.file,engine,width,type:'overflow',nodes:await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='fixed'}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,class:e.className,rect:e.getBoundingClientRect().toJSON()})))});
     if(engine==='chromium'&&[390,1440].includes(width)){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,`${live?'live':'local'}-${entry.file.replace(/[^a-z0-9]/gi,'-')}-${width}.png`)});const modifiedSection=entry.file==='index.html'?'#pdf-dwg-revit':entry.file==='preventivo/index.html'?'.quote-hero':entry.file==='ag-cad-tools/index.html'?'.ag-ribbon-showcase':entry.file==='nuvole-di-punti-cad-bim/index.html'?'#dal-rilievo-al-cad-bim':null;if(modifiedSection)await page.locator(modifiedSection).screenshot({path:path.join(out,`${live?'live':'local'}-updated-${entry.file==='index.html'?'pdf-cad':entry.file==='preventivo/index.html'?'preventivo':entry.file==='nuvole-di-punti-cad-bim/index.html'?'pointcloud-guide':'ag-ribbon'}-${width}.png`)});}
     if(engine==='chromium'&&[390,1440].includes(width)){
       const updated=entry.file==='pdf-in-dwg/index.html'?'.di-human':entry.file==='portfolio/index.html'?'.ag-service-link':entry.file==='disegnatore-online/index.html'?'#intelligenza-artificiale':null;
@@ -68,7 +70,7 @@ async function run(){
    }
    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'){
     for(const width of [390,1440]){await page.setViewportSize({width,height:900});await page.locator('.ag-ribbon-zoom summary').click();await page.locator('.ag-ribbon-showcase').screenshot({path:path.join(out,`${live?'live':'local'}-ag-ribbon-enlarged-${width}.png`)});await page.locator('.ag-ribbon-zoom summary').click();}
-    const imagePage=await ctx.newPage();await imagePage.setViewportSize({width:1916,height:151});await imagePage.goto(base+'/assets/plugins/ag-cad-tools-ribbon-2.3.png',{waitUntil:'networkidle'});await imagePage.screenshot({path:path.join(out,`${live?'live':'local'}-ag-ribbon-direct-image.png`)});await imagePage.close();
+    const imagePage=await ctx.newPage();await imagePage.setViewportSize({width:1916,height:151});await imagePage.goto(base+'/assets/plugins/ag-cad-tools-ribbon-2.5.webp',{waitUntil:'networkidle'});await imagePage.screenshot({path:path.join(out,`${live?'live':'local'}-ag-ribbon-direct-image.png`)});await imagePage.close();
    }
    row.mobileMenu=await checkMobileMenu(page,{extended:['index.html','preventivo/index.html','lezioni-autocad/index.html','disegnatore-online/index.html'].includes(entry.file)});
    await page.setViewportSize({width:320,height:900});
@@ -80,6 +82,7 @@ async function run(){
    if(row.axe.length)report.issues.push({file:entry.file,engine,type:'axe',violations:row.axe});
    if(errors.length||row.images.broken.length||row.structure.h1!==1||row.structure.ids.length||google.length)report.issues.push({file:entry.file,engine,type:'structure-assets-consent',errors,images:row.images,structure:row.structure,google});
    report.pages.push(row);console.log('AUDIT',engine,entry.file,'issues',report.issues.filter(x=>x.file===entry.file&&x.engine===engine).length);
+   delete report.current;
    await ctx.close();
   }
    if(engine!=='firefox'){

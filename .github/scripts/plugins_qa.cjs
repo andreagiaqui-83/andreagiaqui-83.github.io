@@ -1,7 +1,7 @@
 const {chromium,firefox,webkit}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),http=require('node:http'),crypto=require('node:crypto');
 const root=process.cwd(),out=path.join(process.env.RUNNER_TEMP||'/tmp','plugins-proof');fs.mkdirSync(out,{recursive:true});
 const live=process.argv[2]==='live',base=live?'https://andreagiaquinto.it':'http://127.0.0.1:8767';
-const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.png':'image/png','.exe':'application/octet-stream','.txt':'text/plain'};
+const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.exe':'application/octet-stream','.txt':'text/plain'};
 let server;
 if(!live)server=http.createServer((req,res)=>{let name=decodeURIComponent(new URL(req.url,base).pathname);if(name.endsWith('/'))name+='index.html';const target=path.join(root,name);try{const bytes=fs.readFileSync(target);res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(bytes);}catch{res.writeHead(404);res.end('Missing');}}).listen(8767,'127.0.0.1');
 const activeBrowsers=new Set();
@@ -14,8 +14,8 @@ const activeBrowsers=new Set();
   for(const project of ['yqarch','express-tools']){const result=await probePage.evaluate(async project=>{const r=await fetch('https://cad-bim-preventivi.andrea-giaqui.workers.dev/api/plugin-comments?project='+project,{credentials:'omit'});return {status:r.status,ok:(await r.json()).ok};},project);assert.equal(result.status,200);assert.equal(result.ok,true);report.push({api:project,status:'PASS'});}
   await probe.close();
  }
- for(const [engine,type] of Object.entries({chromium,webkit,firefox})){
-  const browser=await type.launch();activeBrowsers.add(browser);
+ for(const [engine,type] of Object.entries({chromium,webkit,firefox}).filter(([name])=>(process.env.QA_ENGINES||'chromium,webkit,firefox').split(',').includes(name))){
+  const browser=await type.launch(engine==='chromium'&&process.env.QA_BROWSER_OPTIONS?JSON.parse(process.env.QA_BROWSER_OPTIONS):{});activeBrowsers.add(browser);
   for(const width of [320,390,768,1440])for(const slug of ['ag-cad-tools']){
    const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1}),page=await context.newPage(),errors=[],google=[],posts=[];
    page.on('pageerror',e=>errors.push(e.message));

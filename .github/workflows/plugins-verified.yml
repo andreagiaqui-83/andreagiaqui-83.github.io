@@ -85,6 +85,8 @@ jobs:
         run: node scripts/qa-moderation-flow.cjs
       - name: Local plugin interactions
         run: node .github/scripts/plugins_qa.cjs local
+      - name: AG CAD Tools 2.5 guide, anchors, offline download and visitor journey
+        run: node scripts/qa-ag25-release.cjs local
       - name: Local cross-page consistency
         run: node .github/scripts/site_consistency_qa.cjs local
       - name: Local landing interactions
@@ -117,6 +119,11 @@ jobs:
       - name: Public downloads, API and browser verification
         if: github.ref == 'refs/heads/main'
         run: node .github/scripts/plugins_qa.cjs live
+      - name: Published AG CAD Tools 2.5 visitor journey and original file hashes
+        if: github.ref == 'refs/heads/main'
+        run: |
+          node scripts/qa-ag25-release.cjs live
+          node scripts/verify-published-downloads.cjs
       - name: Live quote flow with intercepted requests
         if: github.ref == 'refs/heads/main'
         run: node scripts/qa-preventivo-flow.cjs live

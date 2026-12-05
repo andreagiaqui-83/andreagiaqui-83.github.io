@@ -1,3 +1,9 @@
+# Pubblicazione corrente: AG CAD Tools 2.5
+
+La direttiva del 5 dicembre 2026 e `.github/AG25-RELEASE.md` sostituiscono le versioni e i conteggi storici riportati sotto. Installer e ZIP originali, Guida offline byte-identica, schermate autentiche 2.5 e rettifica Muro stratigrafico 1–128 strati sul layer corrente. Per i file correnti fa fede `downloads/releases.json`. Conservare gratuità, moderazione, licenze e limiti di collaudo.
+
+## Specifica storica 2.3 (superata per versione e contenuti)
+
 # Pubblicazione di AG CAD Tools
 
 Stato corrente: 30 ottobre 2026. Questa specifica sostituisce le istruzioni storiche di pubblicazione dei prodotti separati.

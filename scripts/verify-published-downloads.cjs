@@ -6,7 +6,7 @@ const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:a
 const base='https://andreagiaquinto.it';
 const releases=JSON.parse(fs.readFileSync('downloads/releases.json','utf8'));
 const retiredPortfolioFiles=['/downloads/portfolio/Andrea_Giaquinto_Portfolio.pdf','/downloads/portfolio/Portfolio_Riqualificazione_Energetica.pdf'];
-const files=['/downloads/releases.json',...releases.map(r=>r.file),...releases.map(r=>`/downloads/${r.project}/SHA256_AG_CAD_Tools_${r.version}.txt`)];
+const files=['/downloads/releases.json',...releases.map(r=>r.file),...releases.flatMap(r=>(r.assets||[]).map(a=>a.file)),...releases.map(r=>`/downloads/${r.project}/SHA256_AG_CAD_Tools_${r.version}.txt`)];
 (async()=>{
  const browser=await chromium.launch();
  try{
