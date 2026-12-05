@@ -1,0 +1,45 @@
+{
+  "files": [
+    {
+      "file": "downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe",
+      "bytes": 57557504,
+      "sha256": "16c19d7c5afaef6b5a77a231e0192758c2ef789dc6ae31bd5a541edf0642c8a6",
+      "parts": [
+        ".github/release-assets/ag25-0-000.part",
+        ".github/release-assets/ag25-0-001.part",
+        ".github/release-assets/ag25-0-002.part",
+        ".github/release-assets/ag25-0-003.part",
+        ".github/release-assets/ag25-0-004.part",
+        ".github/release-assets/ag25-0-005.part",
+        ".github/release-assets/ag25-0-006.part",
+        ".github/release-assets/ag25-0-007.part",
+        ".github/release-assets/ag25-0-008.part",
+        ".github/release-assets/ag25-0-009.part",
+        ".github/release-assets/ag25-0-010.part",
+        ".github/release-assets/ag25-0-011.part",
+        ".github/release-assets/ag25-0-012.part",
+        ".github/release-assets/ag25-0-013.part"
+      ]
+    },
+    {
+      "file": "downloads/ag-cad-tools/AG_CAD_Tools_2.5_Windows_x64.zip",
+      "bytes": 54312371,
+      "sha256": "21fd5d2e9bc73f262d267e4f95d6a4649f8135311923054982c5181132e76412",
+      "parts": [
+        ".github/release-assets/ag25-1-000.part",
+        ".github/release-assets/ag25-1-001.part",
+        ".github/release-assets/ag25-1-002.part",
+        ".github/release-assets/ag25-1-003.part",
+        ".github/release-assets/ag25-1-004.part",
+        ".github/release-assets/ag25-1-005.part",
+        ".github/release-assets/ag25-1-006.part",
+        ".github/release-assets/ag25-1-007.part",
+        ".github/release-assets/ag25-1-008.part",
+        ".github/release-assets/ag25-1-009.part",
+        ".github/release-assets/ag25-1-010.part",
+        ".github/release-assets/ag25-1-011.part",
+        ".github/release-assets/ag25-1-012.part"
+      ]
+    }
+  ]
+}
