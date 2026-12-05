@@ -1,9 +1,7 @@
-name: Verify AutoCAD 17.5 public release
+# Historical frozen-baseline audit. Current releases are covered by site-complete-audit
+# and plugins-verified; do not compare current pages to the September 17.5 snapshot.
+name: Historical AutoCAD 17.5 verification (manual)
 on:
-  push:
-    paths:
-      - '.github/workflows/verify-autocad-175.yml'
-      - '.github/scripts/verify_autocad_175.py'
   workflow_dispatch:
 permissions:
   contents: read
