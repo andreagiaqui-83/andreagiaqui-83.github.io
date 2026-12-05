@@ -18,3 +18,5 @@ Conservati prezzi, modulo lezioni, conferma backend, consenso, tracciamenti, can
 - Nessun invio reale di richiesta o recensione. Il profilo di lettura esterno è stato verificato; l'indirizzo di scrittura è quello fornito dall'autore, senza compilare o inviare recensioni.
 
 La pagina di anteprima e la cornice di collaudo sono esterne al repository e non vengono pubblicate. I controlli CI e la pubblicazione effettiva sono documentati nella PR associata.
+
+Il vecchio workflow `verify-autocad-175.yml`, congelato sul commit del 17 settembre, resta soltanto manuale: il suo vincolo di identità non è compatibile con le modifiche successive autorizzate. Lo script storico è conservato invariato. Le verifiche automatiche correnti rimangono in `site-complete-audit.yml`, `plugins-verified.yml` e `seo-metadata.yml`; includono responsive, accessibilità, consenso, modulo e documenti effettivamente pubblicati.
