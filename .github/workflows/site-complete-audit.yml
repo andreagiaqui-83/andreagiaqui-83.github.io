@@ -27,7 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.58.2-noble
-      options: --user 1001
+      # The whole-site audit decodes every guide image before 16 viewport changes.
+      # Give browser processes room beyond Docker's default 64 MB shared memory.
+      options: --user 1001 --shm-size=1g
     timeout-minutes: 30
     strategy:
       fail-fast: false
