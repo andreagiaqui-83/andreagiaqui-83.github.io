@@ -7,8 +7,8 @@ const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript'
 let server;if(!live)server=http.createServer((req,res)=>{let file=decodeURIComponent(new URL(req.url,base).pathname);if(file.endsWith('/'))file+='index.html';try{res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(fs.readFileSync(path.join(process.cwd(),file)));}catch{res.writeHead(404);res.end();}}).listen(8768,'127.0.0.1');
 const activeBrowsers=new Set();
 (async()=>{const report=[];try{
-for(const[engine,type]of Object.entries({chromium,webkit,firefox})){
- const browser=await type.launch();activeBrowsers.add(browser);
+for(const[engine,type]of Object.entries({chromium,webkit,firefox}).filter(([name])=>(process.env.QA_ENGINES||'chromium,webkit,firefox').split(',').includes(name))){
+ const browser=await type.launch(engine==='chromium'&&process.env.QA_BROWSER_OPTIONS?JSON.parse(process.env.QA_BROWSER_OPTIONS):{});activeBrowsers.add(browser);
  for(const url of pages){const lesson=url==='/lezioni-autocad/';const widths=lesson&&engine==='chromium'?[320,360,375,390,412,430,600,768,800,1024,1366,1440,1920]:[320,1440];
  for(const width of widths){const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'}),page=await context.newPage(),errors=[],posts=[],google=[];let failReview=true;
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.__copied=value;}}}));
@@ -30,7 +30,7 @@ for(const[engine,type]of Object.entries({chromium,webkit,firefox})){
  assert.equal(await page.locator('#lessonForm').count(),1);assert.equal(posts.length,0);
  if(engine==='chromium'&&[320,768,1440].includes(width))await panel.screenshot({path:path.join(out,`${live?'live':'candidate'}-lesson-reviews-${width}.png`)});
  }
- if(url.endsWith('AG_CAD_Tools_Help.html')){assert.equal(await page.locator('.guide-back').count(),0);assert.equal(await page.locator('.sg-nav a[href="/ag-cad-tools/"]').count(),1);await page.locator('#q').fill('AG_LINEAINTERUZIONE');assert.ok(await page.locator('#AG_LINEAINTERUZIONE').isVisible());const filtered=await page.locator('details.card:not([hidden])').count();assert.ok(filtered>0&&filtered<298);await page.locator('#clear').click();assert.equal(await page.locator('#q').inputValue(),'');assert.equal(await page.locator('details.card:not([hidden])').count(),298);}
+ if(url.endsWith('AG_CAD_Tools_Help.html')){assert.equal(await page.locator('.guide-back').count(),0);assert.equal(await page.locator('.sg-nav a[href="/ag-cad-tools/"]').count(),1);await page.locator('#ag-find').fill('DWG disordinato');await page.locator('#ag-results').getByRole('link',{name:'Appiattisci Z=0 · AG_APPIATTISCI',exact:true}).click();assert.ok(await page.locator('#AG_APPIATTISCI').isVisible());assert.equal(await page.locator('article.ag-entry').count(),131);await page.locator('#ag-find').fill('');assert.equal(await page.locator('#ag-find').inputValue(),'');}
  if(url==='/yqarch-italiano/'||url==='/ag-cad-tools/'){assert.equal(await page.locator('body').getAttribute('data-build'),fs.readFileSync('ag-cad-tools/index.html','utf8').match(/data-build="([^"]+)"/)[1]);for(const value of ['andrea.giaqui@gmail.com','3337240544']){await page.locator(`[data-copy="${value}"]`).click();assert.equal(await page.evaluate(()=>window.__copied),value);}}
  await page.locator('.site-footer [data-consent-open]').click();assert.ok(await page.getByRole('button',{name:'Rifiuta facoltativi'}).isVisible());await page.getByRole('button',{name:'Rifiuta facoltativi'}).click();assert.deepEqual(google,[]);assert.deepEqual(errors,[]);report.push({engine,width,url,status:'PASS'});await context.close();
  }}await browser.close();}

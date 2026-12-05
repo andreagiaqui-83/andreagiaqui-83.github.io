@@ -1,17 +1,30 @@
 {
   "name": "AG CAD Tools",
-  "version": "2.3",
-  "datePublished": "2026-10-30",
-  "downloadUrl": "https://andreagiaquinto.it/downloads/ag-cad-tools/AG_CAD_Tools_2.3_Setup.exe",
-  "sha256": "81c232304e3402adea26f90531e7c77f5c18ffddf993b08eccf8d52fdda719a5",
-  "sizeBytes": 63328768,
+  "version": "2.5",
+  "datePublished": "2026-12-05",
+  "downloadUrl": "https://andreagiaquinto.it/downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe",
+  "sha256": "16c19d7c5afaef6b5a77a231e0192758c2ef789dc6ae31bd5a541edf0642c8a6",
+  "sizeBytes": 57557504,
   "price": 0,
   "priceCurrency": "EUR",
   "language": "it",
   "operatingSystem": "Windows x64",
-  "softwareRequirements": "AutoCAD completo 2024–2027 per Windows x64",
+  "setupRevision": "2.5.0.9",
+  "assets": [
+    {
+      "file": "/downloads/ag-cad-tools/Guida_AG_CAD_Tools_2.5.html.download",
+      "sha256": "48aebfff4dffa2e0e5c9ea21db3d7a483636f510a7939f4081a17fd307433ae0",
+      "bytes": 2443605
+    },
+    {
+      "file": "/downloads/ag-cad-tools/AG_CAD_Tools_2.5_Windows_x64.zip",
+      "sha256": "21fd5d2e9bc73f262d267e4f95d6a4649f8135311923054982c5181132e76412",
+      "bytes": 54312371
+    }
+  ],
+  "softwareRequirements": "AutoCAD completo 2024–2026 su Windows 10/11 x64; AutoCAD 2027 su Windows 11 x64; host italiano o inglese",
   "authorVerifiedEnvironment": "AutoCAD 2027 italiano su Windows 11",
-  "verificationScope": "Pubblicabile: collaudo autore confermato su AutoCAD 2027 italiano",
+  "verificationScope": "Edizione definitiva autorizzata dall’autore; prove native documentate su AutoCAD 2027 italiano / Windows 11, altre configurazioni e importazione DOCFA da verificare.",
   "url": "https://andreagiaquinto.it/ag-cad-tools/",
   "documentationUrl": "https://andreagiaquinto.it/downloads/ag-cad-tools/AG_CAD_Tools_Help.html",
   "compatibilityUrl": "https://andreagiaquinto.it/downloads/ag-cad-tools/AG_CAD_Tools_Compatibilita.html"

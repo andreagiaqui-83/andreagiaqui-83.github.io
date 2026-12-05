@@ -26,7 +26,7 @@ test('Shared footer, clean captions and working cookie controls remain synchroni
  cp.execFileSync(process.execPath,['scripts/sync-site-header.cjs','--check']);cp.execFileSync(process.execPath,['scripts/sync-page-navigation.cjs','--check']);cp.execFileSync(process.execPath,['scripts/sync-site-footer.cjs','--check']);
 });
 test('Plugin installer remains byte-identical to the selected release source',()=>{
- const expected={'downloads/ag-cad-tools/AG_CAD_Tools_2.3_Setup.exe':'81c232304e3402adea26f90531e7c77f5c18ffddf993b08eccf8d52fdda719a5'};
+ const expected={'downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe':'16c19d7c5afaef6b5a77a231e0192758c2ef789dc6ae31bd5a541edf0642c8a6','downloads/ag-cad-tools/AG_CAD_Tools_2.5_Windows_x64.zip':'21fd5d2e9bc73f262d267e4f95d6a4649f8135311923054982c5181132e76412'};
  for(const [file,hash] of Object.entries(expected))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),hash,file);
  const packages=fs.readdirSync('downloads',{recursive:true}).filter(name=>/\.(exe|zip)$/i.test(name)).map(name=>'downloads/'+name).sort();
  assert.deepEqual(packages,Object.keys(expected).sort(),'Only the selected release installer may be present');
