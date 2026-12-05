@@ -20,3 +20,15 @@ Conservati prezzi, modulo lezioni, conferma backend, consenso, tracciamenti, can
 La pagina di anteprima e la cornice di collaudo sono esterne al repository e non vengono pubblicate. I controlli CI e la pubblicazione effettiva sono documentati nella PR associata.
 
 Il vecchio workflow `verify-autocad-175.yml`, congelato sul commit del 17 settembre, resta soltanto manuale: il suo vincolo di identità non è compatibile con le modifiche successive autorizzate. Lo script storico è conservato invariato. Le verifiche automatiche correnti rimangono in `site-complete-audit.yml`, `plugins-verified.yml` e `seo-metadata.yml`; includono responsive, accessibilità, consenso, modulo e documenti effettivamente pubblicati.
+
+## Tracciamento dei due pulsanti
+
+Su richiesta successiva dell'autore, i clic attivano due eventi distinti nella proprietà GA4 già configurata:
+- `review_read_click`: apertura del profilo per leggere le recensioni;
+- `review_write_click`: apertura della pagina per scrivere una recensione.
+
+Il listener delegato riconosce i due collegamenti esatti nella landing Lezioni, anche cliccando sull'icona, con tastiera o tasto centrale. Mantiene l'apertura nativa in una nuova scheda e non invia l'URL esterno o dati dei moduli a GA4. Non produce lead né conversioni Ads. Conta i clic ripetuti come interazioni, non come persone uniche o recensioni effettivamente pubblicate.
+
+Usa il consenso Analytics esistente: nessuna misurazione prima dell'opt-in, nessun recupero retroattivo, nessuna misurazione nelle sessioni `ag_test=1`. I test simulano gli eventi senza caricare Google e controllano consenso, destinazioni, icone, clic ripetuti, tasto centrale, esclusione del tasto destro, inizializzazione duplicata e assenza di dati personali. Fonte API: https://developers.google.com/analytics/devguides/collection/ga4/events.
+
+Il sorgente del report gratuito include i due eventi in `GA4_Site_Events` e aggiunge due righe separate al riepilogo dal 5 dicembre 2026. La modifica al sorgente Apps Script non aggiorna automaticamente l'istanza nell'account Google: la sessione disponibile risulta disconnessa; l'installazione di questa estensione nel foglio non è dichiarata completata. La raccolta sul sito verso GA4 è indipendente da quell'aggiornamento.

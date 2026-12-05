@@ -235,3 +235,9 @@ La raccolta è indipendente da `GA4_Downloads`: un errore del dettaglio conserva
 Fonte: [dimensione nativa fileName nella Google Analytics Data API](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema). Google raccomanda di [non duplicare dimensioni predefinite](https://support.google.com/analytics/answer/14239696?hl=it).
 
 Tutti i controlli estesi delle PR #49 e #50 sono terminati con successo, compresi quelli sul sito pubblico; il precedente errore di installazione Playwright è risolto dal runner Ubuntu 24.04. Nel nuovo tentativo del 3 dicembre l'amministrazione GA4 restituisce ancora errore interno. Quando accessibile, verificare gli eventi chiave `generate_lead` e `service_quote_success` già emessi dopo conferma del backend; non creare copie degli eventi, non classificare i clic installer come richieste commerciali e non assegnare valori monetari arbitrari. Nessuna modifica alle campagne Ads.
+
+### Clic sulle recensioni delle lezioni — 5 dicembre 2026
+
+Il sito emette `review_read_click` e `review_write_click` per i due pulsanti LeTueLezioni.it, soltanto dopo consenso alle statistiche. Sono clic, non recensioni inviate, persone uniche, lead o conversioni pubblicitarie. I due nomi sono direttamente interrogabili come `eventName`, senza dimensioni personalizzate o servizi aggiuntivi.
+
+Il sorgente di questa cartella li include in `GA4_Site_Events` e in due righe separate di `Daily_Report` per le date dal 5 dicembre. Non produce conteggi retroattivi prima dell'attivazione. Restano le segnalazioni di errore/limitazione e la conservazione dello storico. **Estensione preparata e testata, da salvare nel progetto Apps Script esistente:** in questa sessione il browser Google richiede nuovamente accesso. Il tracciamento del sito verso GA4 non dipende dal salvataggio del collector. Non aggiungere trigger o permessi per questa modifica.

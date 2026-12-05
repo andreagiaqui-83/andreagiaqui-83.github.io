@@ -214,7 +214,7 @@ function collectSiteMeasurementRolling_(days, cfg) {
 
 function collectSiteMeasurement_(date, cfg) {
   const names = ['form_view', 'form_start', 'form_complete', 'form_submit_attempt', 'form_error',
-    'service_quote_success', 'generate_lead', 'contact_click', 'cta_click', 'plugin_installer_download'];
+    'service_quote_success', 'generate_lead', 'contact_click', 'cta_click', 'plugin_installer_download', 'review_read_click', 'review_write_click'];
   const filter = {andGroup: {expressions: [
     {filter: {fieldName: 'eventName', inListFilter: {values: names, caseSensitive: true}}},
     {filter: {fieldName: 'hostName', inListFilter: {values: [cfg.SITE_DOMAIN, 'www.' + cfg.SITE_DOMAIN], caseSensitive: false}}}
@@ -265,6 +265,12 @@ function addSiteMeasurementSummary_(rows, generatedAt, date) {
   addReportRow_(rows, generatedAt, date, 'GA4 sito', 'Richieste lezioni · generate_lead', total('generate_lead', ['/lezioni-autocad/']), note);
   for (const event of ['form_view', 'form_start', 'form_submit_attempt', 'form_error']) {
     addReportRow_(rows, generatedAt, date, 'GA4 Preventivo', event, total(event, ['/preventivo/']), 'Interazione o tentativo, non contatto acquisito. ' + state[2]);
+  }
+  if (date >= '2026-12-05') {
+    for (const [event, label] of [['review_read_click', 'Clic per leggere le recensioni'], ['review_write_click', 'Clic per scrivere una recensione']]) {
+      addReportRow_(rows, generatedAt, date, 'Lezioni · LeTueLezioni.it', label + ' · ' + event, total(event, ['/lezioni-autocad/']),
+        'Clic con consenso Analytics dal 5 dicembre 2026; non recensioni inviate né persone uniche. ' + state[2]);
+    }
   }
 }
 

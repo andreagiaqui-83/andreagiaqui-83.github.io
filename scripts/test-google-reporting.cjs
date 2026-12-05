@@ -115,3 +115,16 @@ test('Index inspection keeps the stored verdict and canonical, and never submits
  ctx.collectServiceIndexing_(cfg);assert.equal(calls.length,4);assert.ok(calls.every(c=>c.url.endsWith('/urlInspection/index:inspect')));assert.equal(writes[0].rows.length,4);assert.equal(writes[0].rows[0][3],'NEUTRAL');assert.equal(writes[0].rows[0][5],'');
  ctx.gscFetch_=()=>({});assert.throws(()=>ctx.collectServiceIndexing_(cfg),/senza stato/);assert.equal(writes.length,1);
 });
+
+test('Review report collects both click events and keeps counts distinct from leads and pre-launch dates',()=>{
+ const {ctx,calls,writes}=setup({rows:[row('/lezioni-autocad/','review_read_click',3,0),row('/lezioni-autocad/','review_write_click',1,0)]});
+ ctx.collectSiteMeasurement_('2026-12-05',cfg);
+ const requested=calls[0].request.dimensionFilter.andGroup.expressions[0].filter.inListFilter.values;
+ assert.ok(requested.includes('review_read_click'));assert.ok(requested.includes('review_write_click'));
+ ctx.rowsForDate_=(sheet)=>writes.find(w=>w.sheet===sheet)?.rows||[];
+ const rows=[];ctx.addSiteMeasurementSummary_(rows,'now','2026-12-05');
+ const reviews=rows.filter(r=>r[2]==='Lezioni · LeTueLezioni.it');assert.equal(reviews.length,2);
+ assert.equal(reviews[0][4],3);assert.equal(reviews[1][4],1);assert.ok(reviews.every(r=>r[5].includes('non recensioni inviate')));
+ assert.equal(rows.find(r=>r[3].includes('Richieste lezioni'))[4],0);
+ const earlier=[];ctx.addSiteMeasurementSummary_(earlier,'now','2026-12-04');assert.equal(earlier.filter(r=>r[2]==='Lezioni · LeTueLezioni.it').length,0);
+});
