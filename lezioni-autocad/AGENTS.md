@@ -51,3 +51,6 @@ La richiesta di Andrea di riunire i plugin prevale sul precedente conteggio: ott
 
 ## Direttiva prevalente — 1 novembre 2026
 La pagina Recensioni autonoma è ritirata: navigazione globale con sette destinazioni. Questa landing conserva soltanto le recensioni delle lezioni/ripetizioni e il modulo sempre visibile, con ancora stabile `#lascia-recensione` e pulsante per copiarne il link canonico. Le recensioni dei servizi sono nella Home. Moderazione, privacy e sorgenti API restano invariate.
+
+## 5 dicembre 2026 — recensioni delle lezioni su siti esterni
+La nuova richiesta dell’autore prevale sulle precedenti direttive relative alle recensioni interne delle lezioni. In `/lezioni-autocad/` rimuovere testimonianze, carosello, modulo di invio, copia del link e richieste alle API recensioni. Mostrare soltanto due pulsanti statici e accessibili: lettura su `https://www.letuelezioni.it/insegnanti/andrea-7596204.htm` e scrittura su `https://www.letuelezioni.it/opinion/andrea-7596204`. Conservare le ancore `#recensioni` e `#lascia-recensione` come destinazioni dei collegamenti precedenti. Nessuna recensione o valutazione duplicata localmente; altri siti saranno aggiunti solo su successiva indicazione. Le recensioni dei servizi in Home, i dati storici del backend, il modulo lezioni e i suoi tracciamenti restano invariati.

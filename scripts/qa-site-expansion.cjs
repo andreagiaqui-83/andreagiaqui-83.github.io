@@ -32,7 +32,7 @@ await p.locator('[data-service=scanbim]').uncheck();assert.equal(await p.locator
 await p.goto(base+'/',{waitUntil:'networkidle'});assert.equal(await p.locator('#tariffe .price-card').count(),4);assert.equal(await p.locator('#tariffe a[href="/preventivo/"]').count(),1);assert.equal(await p.locator('#tariffe a[href="/disegnatore-online/#compenso-a-progetto"]').count(),1);
 if([390,1440].includes(width)){await p.locator('#tariffe').screenshot({path:path.join(proof,'home-prices-'+width+'.png')});if(width===1440){await p.evaluate(()=>scrollTo(0,0));await p.locator('.sg-header').screenshot({path:path.join(proof,'uniform-menu-'+width+'.png')});}}
 await p.locator('#tariffe a[href="/disegnatore-online/#compenso-a-progetto"]').click();await p.waitForURL('**/disegnatore-online/#compenso-a-progetto');assert.ok(await p.locator('#projectPriceTitle').isVisible());
-for(const [route,first] of [['/','Stefano B.'],['/lezioni-autocad/','Vincenzo G.']]){
+for(const [route,first] of [['/','Stefano B.']]){
 await p.goto(base+route+'?utm_source=qa#lascia-recensione',{waitUntil:'networkidle'});
 assert.ok((await p.locator('#reviewsCarousel .review-card').first().textContent()).includes(first));
 await p.locator('#reviewsNext').click();await p.waitForFunction(()=>document.querySelector('#reviewsCarousel').scrollLeft>0);

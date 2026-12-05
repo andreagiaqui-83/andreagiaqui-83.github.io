@@ -71,7 +71,7 @@ async def check_width(browser, width, lock):
                 'validAnchors':not detail['missingAnchors'],
                 'allImagesLoaded':all(i['ok'] for i in detail['images']),
                 'threeEnlargeableImages':await page.locator('.program-image-link').count()==3,
-                'formsPreserved':all(f in detail['forms'] for f in ('lessonForm','reviewForm')),
+                'lessonFormPreserved':'lessonForm' in detail['forms'] and 'reviewForm' not in detail['forms'],
                 'trackingNotActive':not detail['googleScripts'],
                 'structuredDataValid':detail['jsonLdValid'],
                 'canonicalCorrect':detail['canonical']==URL,

@@ -4,7 +4,6 @@
   const $=selector=>document.querySelector(selector);
   const track=(event,values)=>window.AGTracking?.track(event,values);
   const backend='https://cad-bim-preventivi.andrea-giaqui.workers.dev';
-  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const toggle=$('.menu-toggle'), nav=$('#navLinks');
   const closeMenu=()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Apri menu');};
   toggle.hidden=false;
@@ -36,13 +35,6 @@
     imageDialog.addEventListener('click',event=>{if(event.target!==imageDialog)return;const r=imageDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)imageDialog.close();});
     imageDialog.addEventListener('close',()=>{resetZoom();document.body.classList.remove('image-viewer-open');document.dispatchEvent(new Event('ag:imageclose'));imageOpener?.focus({preventScroll:true});});
   }
-  const carousel=$('#reviewsCarousel'), grid=carousel.querySelector('.reviews-grid'),prev=$('#reviewsPrev'),next=$('#reviewsNext');
-  function reviewNav(){const cards=[...grid.children],width=cards[0]?.getBoundingClientRect().width+22||1;const index=Math.round(carousel.scrollLeft/width);const visible=Math.max(1,Math.round((carousel.clientWidth+22)/width));prev.disabled=carousel.scrollLeft<4;next.disabled=carousel.scrollLeft>=carousel.scrollWidth-carousel.clientWidth-4;$('#reviewPosition').textContent='Recensioni '+(index+1)+'–'+Math.min(index+visible,cards.length)+' di '+cards.length;}
-  function move(direction){const card=grid.firstElementChild;const step=card.getBoundingClientRect().width+22;const page=Math.max(1,Math.round((carousel.clientWidth+22)/step));carousel.scrollBy({left:direction*step*page,behavior:reduced()?'instant':'smooth'});}
-  prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));carousel.addEventListener('scroll',reviewNav,{passive:true});new ResizeObserver(reviewNav).observe(carousel);reviewNav();
-  carousel.addEventListener('keydown',event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();move(event.key==='ArrowRight'?1:-1);}});
-  // Only approved training reviews. Existing user-supplied testimonials stay in HTML.
-  fetch(backend+'/api/reviews?source=autocad-lessons',{credentials:'omit'}).then(async response=>{if(!response.ok)return;const result=await response.json();if(!result.ok||!Array.isArray(result.reviews))return;window.AGReviews.merge(grid,result.reviews,review=>{if(!/^[^\s]+ [\p{L}]\.$/u.test(review.displayName))return null;const card=document.createElement('article');card.className='review-card';const mark=document.createElement('div');mark.className='review-mark';mark.setAttribute('aria-hidden','true');mark.textContent='“';const p=document.createElement('p');p.textContent=review.text;const who=document.createElement('span');who.textContent=review.displayName+' · '+(review.service||'Lezioni AutoCAD');card.append(mark,p,who);return card;});reviewNav();}).catch(()=>{});
   async function post(path,payload){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);try{const response=await fetch(backend+path,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify(payload),signal:controller.signal});const result=await response.json().catch(()=>({}));if(!response.ok||result.ok!==true){const error=new Error('Invio non confermato');error.status=response.status;throw error;}return result;}finally{clearTimeout(timer);}}
   function showStatus(node,text,kind){node.textContent=text;node.className='form-status '+kind;node.hidden=false;node.focus({preventScroll:true});}
   const form=$('#lessonForm'),submit=$('#lessonSubmit'),status=$('#formStatus'),newRequest=$('#newRequest');
@@ -66,15 +58,12 @@
     finally{busy=false;form.removeAttribute('aria-busy');}
   });
   newRequest.addEventListener('click',()=>{submitted=false;started=false;completed=false;requestId=crypto.randomUUID();submit.disabled=false;submit.textContent='Invia la richiesta ↗';status.hidden=true;newRequest.hidden=true;form.elements.name.focus();});
-  const reviewForm=$('#reviewForm'),reviewSubmit=$('#reviewSubmit'),reviewStatus=$('#reviewStatus');let reviewBusy=false;
-  reviewForm.addEventListener('submit',async event=>{event.preventDefault();if(reviewBusy||!reviewForm.reportValidity())return;const data=new FormData(reviewForm);if(String(data.get('name')).trim().split(/\s+/).length<2){showStatus(reviewStatus,'Inserisci nome e cognome. In pagina comparirà solo il nome con l’iniziale del cognome.','error');return;}reviewBusy=true;reviewSubmit.disabled=true;reviewSubmit.textContent='Invio in corso…';reviewForm.setAttribute('aria-busy','true');try{await post('/api/reviews',{name:String(data.get('name')).trim(),text:String(data.get('text')).trim(),service:String(data.get('service')),website:String(data.get('website')||''),privacy:data.get('privacy')==='1',source:'autocad-lessons'});showStatus(reviewStatus,'Grazie! La recensione è stata ricevuta. Se pubblicata, apparirà nel formato Nome C.','success');reviewForm.reset();reviewSubmit.textContent='Recensione inviata ✓';}catch(error){showStatus(reviewStatus,'Invio non confermato. Riprova oppure scrivimi su WhatsApp.','error');reviewSubmit.disabled=false;reviewSubmit.textContent='Invia recensione';}finally{reviewBusy=false;reviewForm.removeAttribute('aria-busy');}});
-  reviewSubmit.disabled=false;
   const sticky=$('.mobile-cta');let contactVisible=false,servicesVisible=false,reviewsVisible=false,footerVisible=false,dialogOpen=false,imageOpen=false;const visibleCTAs=new Set();
   const updateSticky=()=>{const hidden=contactVisible||servicesVisible||reviewsVisible||footerVisible||dialogOpen||imageOpen||visibleCTAs.size>0||!!document.activeElement?.closest('input,textarea,select');sticky.classList.toggle('is-hidden',hidden);sticky.inert=hidden;};
   if('IntersectionObserver'in window)new IntersectionObserver(entries=>{contactVisible=entries[0].isIntersecting;updateSticky();},{threshold:0}).observe($('#contatti'));
   if('IntersectionObserver'in window&&$('#servizi-progetto'))new IntersectionObserver(entries=>{servicesVisible=entries[0].isIntersecting;updateSticky();},{threshold:0}).observe($('#servizi-progetto'));
   if('IntersectionObserver'in window){const ctaObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting)visibleCTAs.add(entry.target);else visibleCTAs.delete(entry.target);}updateSticky();},{threshold:.6});document.querySelectorAll('main a.btn[href="#contatti"]').forEach(el=>ctaObserver.observe(el));}
-  if('IntersectionObserver'in window)new IntersectionObserver(entries=>{reviewsVisible=entries[0].isIntersecting;updateSticky();},{threshold:0}).observe(reviewForm);
+  if('IntersectionObserver'in window)new IntersectionObserver(entries=>{reviewsVisible=entries[0].isIntersecting;updateSticky();},{threshold:0}).observe($('#recensioni'));
   if('IntersectionObserver'in window)new IntersectionObserver(entries=>{footerVisible=entries[0].isIntersecting;updateSticky();},{threshold:0}).observe(document.querySelector('.site-footer'));
   document.addEventListener('focusin',updateSticky);document.addEventListener('focusout',()=>setTimeout(updateSticky,0));
   document.addEventListener('ag:consentopen',()=>{dialogOpen=true;updateSticky();});document.addEventListener('ag:consentclose',()=>{dialogOpen=false;updateSticky();});
