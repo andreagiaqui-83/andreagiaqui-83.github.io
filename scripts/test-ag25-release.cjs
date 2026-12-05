@@ -13,7 +13,7 @@ test('Web guide opens grouped command anchors and searches activity descriptions
  w.HTMLElement.prototype.scrollIntoView=()=>{};for(const s of d.scripts)if(!s.src)w.eval(s.textContent);
  const muro=d.getElementById('AG_MURO_STRATIGRAFICO');for(let p=muro;p;p=p.parentElement)if(p.tagName==='DETAILS')assert.ok(p.open);
  assert.match(muro.textContent,/1–128/);assert.match(muro.textContent,/layer corrente/);
- const overview=d.querySelector('#AG_MURI_CREA > .entry-instructions').textContent;
+ const overview=d.getElementById('AG_MURI_CREA').textContent;
  assert.match(overview,/da 1 a 128 strati/);assert.match(overview,/layer corrente/);
  assert.doesNotMatch(overview,/tre spessori|percorso completo/);
  assert.doesNotMatch(d.getElementById('AG_ASSI_IN_MURI').textContent,/comando distinto per i tre strati/);
