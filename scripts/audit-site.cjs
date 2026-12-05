@@ -66,6 +66,7 @@ async function run(){
     }
     if(engine==='chromium'&&entry.file==='nuvole-di-punti-cad-bim/index.html'&&[390,1440].includes(width)){const toggle=page.locator('.pc-formats summary');await toggle.click();await page.locator('.pc-formats').screenshot({path:path.join(out,`${live?'live':'local'}-pointcloud-formats-${width}.png`)});await toggle.click();}
     if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){await page.locator('.ag-page-index').screenshot({path:path.join(out,`${live?'live':'local'}-ag-index-${width}.png`)});}
+    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){for(const [selector,name] of [['#comandi-personali','tool-examples'],['.ag25-example-pending','comparison-pending']])await page.locator(selector).screenshot({path:path.join(out,`${live?'live':'local'}-ag25-${name}-${width}.png`)});}
     if(engine==='chromium'&&entry.file==='disegnatore-online/index.html'&&[390,1440].includes(width)){for(const [selector,name] of [['.project-intro','intro'],['.project-example','example'],['.project-compare','comparison'],['.project-scope','administration'],['#metodo-di-lavoro .wm-intro','method-intro'],['#metodo-di-lavoro .wm-process','method-process'],['#metodo-di-lavoro .wm-quality-grid','method-quality']])await page.locator(selector).screenshot({path:path.join(out,`${live?'live':'local'}-collaboration-${name}-${width}.png`)});}
    }
    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'){

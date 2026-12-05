@@ -81,3 +81,7 @@
 .ag25-page .hero .micro a{color:#2454cc}.ag25-page .ag23-command .micro .ag-detail-link{font-size:13px}
 .ag25-page .ag23-roadmap-box{background:linear-gradient(125deg,#e9f2ee,#edf3f8);border-color:#c5d8d5}
 @media(max-width:650px){.ag25-page .hero h1{font-size:clamp(34px,8.5vw,47px)}.ag25-page .ag23-command{padding:20px}.ag25-page .ag25-links{display:grid;gap:12px}.ag25-page .ag25-table{font-size:13px}}
+
+/* Selected tool examples and temporary comparative case, December 2026. */
+.ag25-tool-options{margin:0;padding-left:1.2em;font-size:16px;line-height:1.65;color:#435565}.ag25-tool-options li+li{margin-top:12px}.ag25-tool-options strong{color:#1c364b}
+.ag25-example-pending{margin-top:32px;padding:clamp(22px,4vw,36px);border:1px solid #c5d8d5;border-left:4px solid #237375;border-radius:14px;background:#edf5f3;color:#193e4b}.ag25-example-pending h3{margin:0 0 12px;color:#193e4b}.ag25-example-pending p{max-width:70ch;margin:0;color:#435b63}
