@@ -96,7 +96,7 @@
     configure();
     document.dispatchEvent(new CustomEvent('ag:consentchange',{detail:{...choice}}));
   }
-  const allowedEvents = new Set(['page_view','cta_click','contact_click','form_view','form_start','form_complete','form_submit_attempt','form_error','generate_lead','service_quote_success','plugin_installer_download','scroll_depth']);
+  const allowedEvents = new Set(['page_view','cta_click','contact_click','review_read_click','review_write_click','form_view','form_start','form_complete','form_submit_attempt','form_error','generate_lead','service_quote_success','plugin_installer_download','scroll_depth']);
   function track(name,values={}) {
     if (testSession || !allowedEvents.has(name)) return;
     if (name === 'service_quote_success' && !['services','preventivo'].includes(document.body.dataset.pageType)) return;
@@ -142,8 +142,21 @@
   }
   const previous=readChoice();if(previous){choice=previous;updateConsent();configure();}
   const openConsent=makeDialog();if(!previous&&(ga4||ads))openConsent();
+  function trackReviewClick(anchor) {
+    if (!anchor || document.body.dataset.pageType !== 'autocad_lessons') return;
+    const destinations = {
+      read:'https://www.letuelezioni.it/insegnanti/andrea-7596204.htm',
+      write:'https://www.letuelezioni.it/opinion/andrea-7596204'
+    };
+    const action = anchor.dataset.reviewAction;
+    if ((action === 'read' || action === 'write') && anchor.href === destinations[action]) {
+      // Outbound clicks only: never a submitted review or a commercial conversion.
+      track('review_' + action + '_click');
+    }
+  }
   document.addEventListener('click',event=>{
     const anchor=event.target.closest('a');if(!anchor)return;
+    if(event.button === 0)trackReviewClick(anchor);
     if(anchor.dataset.cta)track('cta_click',{cta_id:anchor.dataset.cta});
     const href=anchor.getAttribute('href')||'';
     const method=href.startsWith('tel:')?'phone':href.startsWith('mailto:')?'email':/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)?'whatsapp':'';
@@ -153,6 +166,9 @@
       const installer=/^\/downloads\/ag-cad-tools\/(AG_CAD_Tools_\d+(?:\.\d+){1,3}_Setup\.exe)$/.exec(url.pathname);
       if(url.origin===location.origin&&installer)track('plugin_installer_download',{file_name:installer[1]});
     } catch (_) {}
+  });
+  document.addEventListener('auxclick',event=>{
+    if(event.button === 1)trackReviewClick(event.target.closest('a'));
   });
   const scrolls=new Set();let scheduled=false;
   addEventListener('scroll',()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;const max=document.documentElement.scrollHeight-innerHeight;if(max<=0)return;const depth=scrollY/max*100;for(const percent of [50,90])if(depth>=percent&&!scrolls.has(percent)&&choice.analytics){scrolls.add(percent);track('scroll_depth',{percent_scrolled:percent});}});},{passive:true});
