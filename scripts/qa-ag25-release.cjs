@@ -67,7 +67,11 @@ if(!live)server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new U
     assert.equal(download.suggestedFilename(),'Guida_AG_CAD_Tools_2.5.html');
     const downloaded=path.join(out,`downloaded-guide-${engine}.html`);await download.saveAs(downloaded);
     assert.deepEqual(fs.readFileSync(downloaded),fs.readFileSync('downloads/ag-cad-tools/AG_CAD_Tools_Help.html'));
-    const offline=await browser.newContext({offline:true,viewport:{width,height:900}}),offlinePage=await offline.newPage();
+    // WebKit's offline emulation rejects file:// itself. Block all HTTP(S)
+    // instead, so the downloaded original still has no network access.
+    const offline=await browser.newContext({offline:engine!=='webkit',viewport:{width,height:900}});
+    await offline.route(/^https?:\/\//,r=>r.abort('internetdisconnected'));
+    const offlinePage=await offline.newPage();
     await checkGuide(offlinePage,pathToFileURL(downloaded).href);await offline.close();
    }
    await checkGuide(page,base+'/downloads/ag-cad-tools/AG_CAD_Tools_Help.html?ag_test=1');
