@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "file": "downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe",
+      "bytes": 57877504,
+      "sha256": "f785a0b391a4225329684045c31382db5036cb8153c87cbcf4dbbb1f1786075c",
+      "previousSha256": "16c19d7c5afaef6b5a77a231e0192758c2ef789dc6ae31bd5a541edf0642c8a6",
+      "parts": [
+        ".github/release-assets/AG_CAD_Tools_2.5_Setup.exe.part00",
+        ".github/release-assets/AG_CAD_Tools_2.5_Setup.exe.part01",
+        ".github/release-assets/AG_CAD_Tools_2.5_Setup.exe.part02",
+        ".github/release-assets/AG_CAD_Tools_2.5_Setup.exe.part03",
+        ".github/release-assets/AG_CAD_Tools_2.5_Setup.exe.part04",
+        ".github/release-assets/AG_CAD_Tools_2.5_Setup.exe.part05",
+        ".github/release-assets/AG_CAD_Tools_2.5_Setup.exe.part06"
+      ]
+    },
+    {
+      "file": "downloads/ag-cad-tools/AG_CAD_Tools_2.5_Windows_x64.zip",
+      "bytes": 54616116,
+      "sha256": "1d041e165e9cd79d98c11aaefefadf5648e146e5ef4db6ffd10a2003ecc23c0d",
+      "previousSha256": "21fd5d2e9bc73f262d267e4f95d6a4649f8135311923054982c5181132e76412",
+      "parts": [
+        ".github/release-assets/AG_CAD_Tools_2.5_Windows_x64.zip.part00",
+        ".github/release-assets/AG_CAD_Tools_2.5_Windows_x64.zip.part01",
+        ".github/release-assets/AG_CAD_Tools_2.5_Windows_x64.zip.part02",
+        ".github/release-assets/AG_CAD_Tools_2.5_Windows_x64.zip.part03",
+        ".github/release-assets/AG_CAD_Tools_2.5_Windows_x64.zip.part04",
+        ".github/release-assets/AG_CAD_Tools_2.5_Windows_x64.zip.part05",
+        ".github/release-assets/AG_CAD_Tools_2.5_Windows_x64.zip.part06"
+      ]
+    }
+  ]
+}

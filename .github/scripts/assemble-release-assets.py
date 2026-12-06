@@ -28,7 +28,8 @@ for item in files:
     assert hashlib.sha256(data).hexdigest() == item['sha256'], item['file'] + ': SHA mismatch'
     assert data[:2] == (b'MZ' if dest.suffix == '.exe' else b'PK')
     if dest.exists():
-        assert dest.read_bytes() == data, 'Refusing to replace a different existing binary'
+        existing = dest.read_bytes()
+        assert existing == data or hashlib.sha256(existing).hexdigest() == item.get('previousSha256'), 'Refusing to replace an unexpected existing binary'
     ready.append((dest, data, parts))
 # Write only after every approved hash has matched.
 for dest, data, parts in ready:
