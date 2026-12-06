@@ -35,6 +35,7 @@ async function run(){
    page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin&&!(entry.file==='404.html'&&r.status()===404))errors.push(r.status()+' '+r.url());});
    const url=entry.file==='index.html'?'/':'/'+entry.file.replace(/\/index\.html$/,'/');
    const response=await page.goto(base+url,{waitUntil:'networkidle'});
+   if(entry.file==='express-tools-italiano/guida/index.html'){if(!page.url().includes('/downloads/ag-cad-tools/AG_CAD_Tools_Help.html')||await page.locator('article.ag-entry').count()!==131)throw Error('Legacy guide redirect failed');report.pages.push({file:entry.file,engine,status:response.status(),redirect:page.url()});await ctx.close();continue;}
    const row={file:entry.file,engine,status:response.status(),widths:[],axe:[],googleBeforeConsent:google.length};
    const reject=page.getByRole('button',{name:'Rifiuta facoltativi'});if(await reject.isVisible())await reject.click();
    row.structure=await page.evaluate(()=>({lang:document.documentElement.lang,title:document.title,h1:document.querySelectorAll('h1').length,main:document.querySelectorAll('main').length,canonical:document.querySelector('link[rel=canonical]')?.href,robots:document.querySelector('meta[name=robots]')?.content,ids:[...document.querySelectorAll('[id]')].map(e=>e.id).filter((x,i,a)=>a.indexOf(x)!==i)}));

@@ -77,6 +77,8 @@ jobs:
           node scripts/sync-page-navigation.cjs --check
           node scripts/sync-site-header.cjs --check
           node scripts/sync-download-checksums.cjs --check
+      - name: AG CAD Tools 2.5 guide, anchors, offline download and visitor journey
+        run: node scripts/qa-ag25-release.cjs local
       - name: New site paths, private contacts and navigation
         run: node scripts/qa-site-expansion.cjs local
       - name: Complete direct quote flow, uploads and retry
@@ -85,8 +87,6 @@ jobs:
         run: node scripts/qa-moderation-flow.cjs
       - name: Local plugin interactions
         run: node .github/scripts/plugins_qa.cjs local
-      - name: AG CAD Tools 2.5 guide, anchors, offline download and visitor journey
-        run: node scripts/qa-ag25-release.cjs local
       - name: Local cross-page consistency
         run: node .github/scripts/site_consistency_qa.cjs local
       - name: Local landing interactions
