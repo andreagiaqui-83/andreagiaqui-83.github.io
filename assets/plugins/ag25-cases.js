@@ -57,6 +57,9 @@
     const image = a.querySelector('img');
     const large = canvas.querySelector('img');
     large.src = a.href; large.alt = image.alt;
+    large.width = Number(image.getAttribute('width')) || 2016;
+    large.height = Number(image.getAttribute('height')) || 1596;
+    canvas.style.setProperty('--plan-width', large.width + 'px');
     dialog.querySelector('h2').textContent = image.alt.split(',')[0].split('.')[0];
     canvas.classList.remove('is-full-size');
     detail.setAttribute('aria-pressed', 'false'); detail.textContent = 'Dimensione originale';

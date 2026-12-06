@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),cp=require('node:child_process'),{JSDOM}=require('jsdom');
 const slugs=['pdf-in-dwg','pdf-in-revit-bim','nuvole-di-punti-cad-bim','render-planimetrie-commerciali'];
 const read=file=>new JSDOM(fs.readFileSync(file,'utf8')).window.document;
-test('The Home content matches the approved content and responsive image variants',()=>{assert.equal(crypto.createHash('sha256').update(read('index.html').querySelector('main').outerHTML).digest('hex'),'bf481fb68f1390995b482a1c2f5bdc2b23598de0d655e4680b9080ccfe5d37fc');});
+test('The Home content matches the approved content and responsive image variants',()=>{assert.equal(crypto.createHash('sha256').update(read('index.html').querySelector('main').outerHTML).digest('hex'),'d09bf292a68f87942961185d1e6160d9a6b8f0d7042ce20a3eb92229b2190e40');});
 test('Each service has distinct metadata, matching visible FAQs and valid contextual destinations',()=>{
  const titles=new Set();
  for(const slug of slugs){const d=read(slug+'/index.html');titles.add(d.title);assert.equal(d.querySelector('link[rel=canonical]').href,'https://andreagiaquinto.it/'+slug+'/');const g=JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent)['@graph'];assert.equal(g.find(n=>n['@type']==='Service').provider['@id'],'https://andreagiaquinto.it/#andrea');

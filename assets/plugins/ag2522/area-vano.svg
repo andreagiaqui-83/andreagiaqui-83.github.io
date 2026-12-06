@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1576" viewBox="0 0 2200 1576">
+<rect x="0" y="0" width="2200" height="1576" fill="#101b29"/>
+<text x="132.000" y="78.000" text-anchor="start" font-family="Liberation Sans" font-size="29.000" fill="#67E4BE" font-weight="700" letter-spacing="3">AG CAD TOOLS     /     2.5</text>
+<text x="130.000" y="152.000" text-anchor="start" font-family="Liberation Sans" font-size="66.000" fill="#EAF3FB" font-weight="700" letter-spacing="0">Area vano</text>
+<text x="2068.000" y="148.000" text-anchor="end" font-family="Liberation Sans" font-size="42.000" fill="#EAF3FB" font-weight="700" letter-spacing="0">Superficie netta in m²</text>
+<path d="M132 194 L2068 194" stroke="#3C5065" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M600.125 326.25 L277.625 326.25" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M277.625 326.25 L277.625 1293.75" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M277.625 1293.75 L438.875 1293.75" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M438.875 1293.75 L438.875 1240.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M438.875 1240.0 L331.375 1240.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M331.375 1240.0 L331.375 380.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M331.375 380.0 L600.125 380.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M600.125 380.0 L600.125 326.25" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M922.625 380.0 L922.625 326.25" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M922.625 326.25 L1417.125 326.25" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1417.125 326.25 L1417.125 380.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1417.125 380.0 L1223.625 380.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1223.625 380.0 L1223.625 917.5" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1223.625 917.5 L1191.375 917.5" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1191.375 917.5 L1191.375 380.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1191.375 380.0 L922.625 380.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1675.125 380.0 L1675.125 326.25" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1675.125 326.25 L1922.375 326.25" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1922.375 326.25 L1922.375 1293.75" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1922.375 1293.75 L632.375 1293.75" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M632.375 1293.75 L632.375 1240.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M632.375 1240.0 L1191.375 1240.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1191.375 1240.0 L1191.375 1089.5" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1191.375 1089.5 L1223.625 1089.5" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1223.625 1089.5 L1223.625 1240.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1223.625 1240.0 L1868.625 1240.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1868.625 1240.0 L1868.625 380.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1868.625 380.0 L1675.125 380.0" stroke="#EAF3FB" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<path d="M1653.625 1240.000 L1868.625 1240.000 L1868.625 1025.000 L1653.625 1025.000 Z" stroke="#fb9183" fill="none" stroke-width="2"/>
+<path d="M1653.625 1240.0 L1868.625 1025.0" stroke="#fb9183" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<path d="M1653.625 1025.0 L1868.625 1240.0" stroke="#fb9183" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<text x="761.375" y="669.551" text-anchor="middle" font-family="Liberation Sans" font-size="61.017" fill="#EAF3FB" font-weight="400" letter-spacing="0">Soggiorno</text>
+<text x="1546.125" y="669.551" text-anchor="middle" font-family="Liberation Sans" font-size="61.017" fill="#EAF3FB" font-weight="400" letter-spacing="0">Studio</text>
+<text x="1761.125" y="996.459" text-anchor="middle" font-family="Liberation Sans" font-size="29.799" fill="#A7BBCD" font-weight="400" letter-spacing="0">Cavedio</text>
+<path d="M600.125 367.1000000000001 L922.625 367.1000000000001" stroke="#77DBEA" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<path d="M600.125 353.125 L922.625 353.125" stroke="#77DBEA" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<path d="M600.125 339.1499999999999 L922.625 339.1499999999999" stroke="#77DBEA" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<path d="M761.375 367.1000000000001 L761.375 339.1499999999999" stroke="#77DBEA" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<text x="761.375" y="273.145" text-anchor="middle" font-family="Liberation Sans" font-size="39.732" fill="#A7BBCD" font-weight="400" letter-spacing="0">150x150 cm</text>
+<path d="M1417.125 367.1000000000001 L1675.125 367.1000000000001" stroke="#77DBEA" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<path d="M1417.125 353.125 L1675.125 353.125" stroke="#77DBEA" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<path d="M1417.125 339.1499999999999 L1675.125 339.1499999999999" stroke="#77DBEA" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<path d="M1546.1249999999998 367.1000000000001 L1546.1249999999998 339.1499999999999" stroke="#77DBEA" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<text x="1546.125" y="273.145" text-anchor="middle" font-family="Liberation Sans" font-size="39.732" fill="#A7BBCD" font-weight="400" letter-spacing="0">120x140 cm</text>
+<path d="M1207.5 1089.5 L1379.5 1089.5" stroke="#67E4BE" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<path d="M1379.500 1089.500 L1379.361 1082.574 L1378.942 1075.660 L1378.246 1068.768 L1377.273 1061.909 L1376.024 1055.096 L1374.502 1048.338 L1372.709 1041.647 L1370.648 1035.033 L1368.323 1028.508 L1365.736 1022.082 L1362.893 1015.765 L1359.798 1009.568 L1356.456 1003.500 L1352.873 997.572 L1349.053 991.793 L1345.004 986.172 L1340.732 980.719 L1336.244 975.443 L1331.547 970.351 L1326.649 965.453 L1321.557 960.756 L1316.281 956.268 L1310.828 951.996 L1305.207 947.947 L1299.428 944.127 L1293.500 940.544 L1287.432 937.202 L1281.235 934.107 L1274.918 931.264 L1268.492 928.677 L1261.967 926.352 L1255.353 924.291 L1248.662 922.498 L1241.904 920.976 L1235.091 919.727 L1228.232 918.754 L1221.340 918.058 L1214.426 917.639 L1207.500 917.500" stroke="#67E4BE" fill="none" stroke-width="2.2"/>
+<path d="M438.875 1266.875 L438.875 1073.375" stroke="#67E4BE" stroke-width="2.05" fill="none" stroke-linecap="round"/>
+<path d="M632.375 1266.875 L632.218 1259.084 L631.748 1251.305 L630.964 1243.551 L629.869 1235.835 L628.464 1228.170 L626.752 1220.567 L624.735 1213.040 L622.417 1205.600 L619.801 1198.259 L616.891 1191.029 L613.693 1183.923 L610.211 1176.951 L606.451 1170.125 L602.419 1163.456 L598.122 1156.954 L593.567 1150.631 L588.761 1144.497 L583.712 1138.561 L578.428 1132.833 L572.917 1127.322 L567.189 1122.038 L561.253 1116.989 L555.119 1112.183 L548.796 1107.628 L542.294 1103.331 L535.625 1099.299 L528.799 1095.539 L521.827 1092.057 L514.721 1088.859 L507.491 1085.949 L500.150 1083.333 L492.710 1081.015 L485.183 1078.998 L477.580 1077.286 L469.915 1075.881 L462.199 1074.786 L454.445 1074.002 L446.666 1073.532 L438.875 1073.375" stroke="#67E4BE" fill="none" stroke-width="2.2"/>
+<text x="535.625" y="1373.945" text-anchor="middle" font-family="Liberation Sans" font-size="39.732" fill="#A7BBCD" font-weight="400" letter-spacing="0">90x210 cm</text>
+<path d="M438.875 1240.000 L632.375 1240.000 L1191.375 1240.000 L1191.375 1089.500 L1191.375 917.500 L1191.375 380.000 L922.625 380.000 L600.125 380.000 L331.375 380.000 L331.375 1240.000 Z" stroke="#52D3EF" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none"/>
+<text x="761.375" y="827.000" text-anchor="middle" font-family="Liberation Sans" font-size="54.000" fill="#EAF3FB" font-weight="700" letter-spacing="0">16,00 m²</text>
+<path d="M1675.125 380.000 L1417.125 380.000 L1223.625 380.000 L1223.625 917.500 L1223.625 1089.500 L1223.625 1240.000 L1653.625 1240.000 L1653.625 1025.000 L1868.625 1025.000 L1868.625 380.000 Z" stroke="#52D3EF" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none"/>
+<text x="1546.125" y="827.000" text-anchor="middle" font-family="Liberation Sans" font-size="54.000" fill="#EAF3FB" font-weight="700" letter-spacing="0">11,00 m²</text>
+<path d="M132 1434 L2068 1434" stroke="#3C5065" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M132 1503 L194 1503" stroke="#52D3EF" stroke-width="5" fill="none" stroke-linecap="round"/>
+<text x="219.000" y="1513.000" text-anchor="start" font-family="Liberation Sans" font-size="31.000" fill="#A7BBCD" font-weight="400" letter-spacing="0">Contorni visibili dopo lo scongelamento del layer AG_CONTORNI_VANI</text>
+<text x="2068.000" y="1513.000" text-anchor="end" font-family="Liberation Sans" font-size="31.000" fill="#67E4BE" font-weight="700" letter-spacing="0">Esempio da DXF</text>
+</svg>

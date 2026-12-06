@@ -26,7 +26,7 @@ test('Shared footer, clean captions and working cookie controls remain synchroni
  cp.execFileSync(process.execPath,['scripts/sync-site-header.cjs','--check']);cp.execFileSync(process.execPath,['scripts/sync-page-navigation.cjs','--check']);cp.execFileSync(process.execPath,['scripts/sync-site-footer.cjs','--check']);
 });
 test('Plugin installer remains byte-identical to the selected release source',()=>{
- const expected={'downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe':'f785a0b391a4225329684045c31382db5036cb8153c87cbcf4dbbb1f1786075c','downloads/ag-cad-tools/AG_CAD_Tools_2.5_Windows_x64.zip':'1d041e165e9cd79d98c11aaefefadf5648e146e5ef4db6ffd10a2003ecc23c0d'};
+ const expected={'downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe':'93df6f7d89108cf7703f11d760c519e960f127e065cc5bfd8cb52f6ce93d1448','downloads/ag-cad-tools/AG_CAD_Tools_2.5_Windows_x64.zip':'c91d30837a0378eb041d35406c3346ef72d5b776cebc2a3c764f771dba1b9109'};
  for(const [file,hash] of Object.entries(expected))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),hash,file);
  const packages=fs.readdirSync('downloads',{recursive:true}).filter(name=>/\.(exe|zip)$/i.test(name)).map(name=>'downloads/'+name).sort();
  assert.deepEqual(packages,Object.keys(expected).sort(),'Only the selected release installer may be present');

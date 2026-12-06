@@ -4,7 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const directory = path.join(__dirname, '../downloads/ag-cad-tools');
 const output = 'SHA256_AG_CAD_Tools_2.5.txt';
-const header = '# SHA-256 dei file distribuiti su andreagiaquinto.it/downloads/ag-cad-tools/\n# Revisione 2.5.0.17. Guida web e offline contengono entrambe i byte originali autorizzati.\n';
+const header = '# SHA-256 dei file distribuiti su andreagiaquinto.it/downloads/ag-cad-tools/\n# Revisione 2.5.0.22. Guida web e offline contengono entrambe i byte originali autorizzati.\n';
 const rows = fs.readdirSync(directory).filter(name => !name.startsWith('SHA256_') && fs.statSync(path.join(directory, name)).isFile()).sort().map(name => crypto.createHash('sha256').update(fs.readFileSync(path.join(directory, name))).digest('hex') + '  ' + name);
 const expected = header + rows.join('\n') + '\n';
 if (process.argv.includes('--check')) {
