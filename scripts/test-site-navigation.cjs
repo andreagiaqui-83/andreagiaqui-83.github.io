@@ -6,7 +6,7 @@ function scan(dir='.') {return fs.readdirSync(dir,{withFileTypes:true}).flatMap(
 test('Every HTML page is registered and uses one complete static navigation without redundant return buttons',()=>{
  assert.deepEqual([...entries.map(e=>e.file)].sort(),scan().sort());assert.equal(new Set(entries.map(e=>e.file)).size,entries.length);
  const expected=['Panoramica dei servizi','Da PDF e immagini a DWG','Da PDF e immagini a Revit/BIM','Nuvole di punti in CAD e BIM','Render e planimetrie commerciali','Preventivo online','Disegnatore online','Lezioni AutoCAD','Plugin AG CAD Tools','Portfolio','Contatti'];
- for(const e of entries){const d=docs.get(e.file);assert.equal(d.querySelectorAll('h1').length,1,e.file);const ids=[...d.querySelectorAll('[id]')].map(n=>n.id);assert.equal(ids.length,new Set(ids).size,e.file+' duplicate IDs');
+ for(const e of entries){if(e.kind==='artifact')continue;const d=docs.get(e.file);assert.equal(d.querySelectorAll('h1').length,1,e.file);const ids=[...d.querySelectorAll('[id]')].map(n=>n.id);assert.equal(ids.length,new Set(ids).size,e.file+' duplicate IDs');
  assert.equal(d.querySelectorAll('.sg-header').length,1,e.file);assert.deepEqual([...d.querySelectorAll('.sg-nav a')].map(a=>a.textContent.trim()),expected,e.file);
  assert.equal(d.querySelectorAll('.page-return,.page-back-button,.breadcrumb,[data-home-link],.guide-back').length,0,e.file);
  for(const a of d.querySelectorAll('.sg-nav a')){let dest=a.getAttribute('href').slice(1);if(!dest||dest.endsWith('/'))dest+='index.html';assert.ok(fs.existsSync(dest),e.file+' navigation destination');}
@@ -14,7 +14,7 @@ test('Every HTML page is registered and uses one complete static navigation with
 });
 test('Shared footer, clean captions and working cookie controls remain synchronized',()=>{
  const canonical=new JSDOM(fs.readFileSync('partials/site-footer.html','utf8')).window.document.querySelector('footer').outerHTML;
- for(const [file,d] of docs){assert.equal(d.querySelectorAll('footer').length,1,file);assert.equal(d.querySelector('footer').outerHTML,canonical,file);
+ for(const [file,d] of docs){if(entries.find(e=>e.file===file).kind==='artifact')continue;assert.equal(d.querySelectorAll('footer').length,1,file);assert.equal(d.querySelector('footer').outerHTML,canonical,file);
  assert.equal(d.querySelector('footer a[href*="linkedin"]'),null);assert.equal(d.querySelectorAll('footer .sf-nav a').length,7);
  assert.ok(d.querySelector('script[src*="assets/measurement.js"]'),file+' cookie controls');
  for(const el of d.querySelectorAll('figcaption,.visual-note')){
@@ -26,7 +26,7 @@ test('Shared footer, clean captions and working cookie controls remain synchroni
  cp.execFileSync(process.execPath,['scripts/sync-site-header.cjs','--check']);cp.execFileSync(process.execPath,['scripts/sync-page-navigation.cjs','--check']);cp.execFileSync(process.execPath,['scripts/sync-site-footer.cjs','--check']);
 });
 test('Plugin installer remains byte-identical to the selected release source',()=>{
- const expected={'downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe':'16c19d7c5afaef6b5a77a231e0192758c2ef789dc6ae31bd5a541edf0642c8a6','downloads/ag-cad-tools/AG_CAD_Tools_2.5_Windows_x64.zip':'21fd5d2e9bc73f262d267e4f95d6a4649f8135311923054982c5181132e76412'};
+ const expected={'downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe':'f785a0b391a4225329684045c31382db5036cb8153c87cbcf4dbbb1f1786075c','downloads/ag-cad-tools/AG_CAD_Tools_2.5_Windows_x64.zip':'1d041e165e9cd79d98c11aaefefadf5648e146e5ef4db6ffd10a2003ecc23c0d'};
  for(const [file,hash] of Object.entries(expected))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),hash,file);
  const packages=fs.readdirSync('downloads',{recursive:true}).filter(name=>/\.(exe|zip)$/i.test(name)).map(name=>'downloads/'+name).sort();
  assert.deepEqual(packages,Object.keys(expected).sort(),'Only the selected release installer may be present');

@@ -1,39 +1,42 @@
-# AG CAD Tools 2.5 — pubblicazione autorizzata del 5 dicembre 2026
+# AG CAD Tools 2.5 — setup 2.5.0.17, 6 dicembre 2026
 
-Pagina unica: `/ag-cad-tools/`. Revisione del setup: **2.5.0.9**. Usare soltanto l’infrastruttura gratuita esistente. Non ricompilare l’EXE e non pubblicare il repository di sviluppo.
+Pubblicazione autorizzata dal prompt originale fornito dall’autore. Pagina unica `/ag-cad-tools/`, nome pubblico **AG CAD Tools 2.5**, infrastruttura gratuita esistente. Non ricompilare, eseguire o modificare l’installer, non pubblicare sorgenti del plugin o tavole private.
 
 ## Originali approvati
 
-| File | Byte | SHA-256 |
+| File sotto `/downloads/ag-cad-tools/` | Byte | SHA-256 |
 | --- | ---: | --- |
-| AG_CAD_Tools_2.5_Setup.exe | 57557504 | 16c19d7c5afaef6b5a77a231e0192758c2ef789dc6ae31bd5a541edf0642c8a6 |
-| Guida_AG_CAD_Tools_2.5.html | 2443605 | 48aebfff4dffa2e0e5c9ea21db3d7a483636f510a7939f4081a17fd307433ae0 |
-| AG_CAD_Tools_2.5_Windows_x64.zip | 54312371 | 21fd5d2e9bc73f262d267e4f95d6a4649f8135311923054982c5181132e76412 |
+| `AG_CAD_Tools_2.5_Setup.exe` | 57877504 | f785a0b391a4225329684045c31382db5036cb8153c87cbcf4dbbb1f1786075c |
+| `AG_CAD_Tools_Help.html` | 2444607 | 35b939e1cd3e9ac828fd2f66c39010a3d49dd9b26688e34f3f7870d4b2e5e528 |
+| `Guida_AG_CAD_Tools_2.5.html.download` | 2444607 | 35b939e1cd3e9ac828fd2f66c39010a3d49dd9b26688e34f3f7870d4b2e5e528 |
+| `AG_CAD_Tools_2.5_Windows_x64.zip` | 54616116 | 1d041e165e9cd79d98c11aaefefadf5648e146e5ef4db6ffd10a2003ecc23c0d |
 
-Tutti sotto `/downloads/ag-cad-tools/`. La Guida originale è servita come `Guida_AG_CAD_Tools_2.5.html.download`: il pulsante `download="Guida_AG_CAD_Tools_2.5.html"` la salva con il nome HTML originale, senza trasformazioni editoriali o aggiunte del sito. La copia web all’URL storico `AG_CAD_Tools_Help.html` mantiene contenuti, ricerca, intestazione blu, schede e quattro riquadri di sostegno, con CSS circoscritto e navigazione/footer comuni. Nella copia web è corretto il riferimento residuo alla build di installazione 2.4-A14 e il link interno `#strumenti` punta direttamente al campo di ricerca; i vecchi alias in ingresso restano gestiti dalla Guida. L’originale offline e quello nello ZIP restano byte-identici.
+Lo ZIP è l’originale rinominato, non ricompresso. La Guida online e quella offline sono entrambe identiche all’HTML ricevuto. **Questa richiesta esplicita sostituisce le precedenti istruzioni di aggiungere menu, footer, metadati o correzioni editoriali nella Guida web.** Registrata come `kind: artifact`, è esclusa dai generatori del sito e verificata separatamente per integrità, collegamenti, comandi, ricerca e layout. Il pulsante offline conserva `download="Guida_AG_CAD_Tools_2.5.html"`.
 
-## Correzione esplicita dell’autore
+La regola Cloudflare `Originale Guida AG CAD Tools`, ID `00aa2a3b68ed45e3ba3fac08b821e284`, disattiva esclusivamente Email Obfuscation sull’host `andreagiaquinto.it` e sul percorso esatto della Guida web, per conservarne l’impronta. Nessuna modifica generale alle protezioni o al tracking.
 
-**Muro stratigrafico crea da 1 a 128 strati lungo un segmento, sul layer corrente.** Non descriverlo come strumento limitato a tre strati su layer distinti. Linee e retini sono sul layer corrente; nessuna testata o raccordo automatico, retini non associativi. Questa rettifica prevale sul testo della prima copia del prompt.
+Il trasferimento GitHub in parti usa il workflow già esistente. Prima della sostituzione controlla hash e dimensione di tutti gli originali, e l’hash della precedente versione se esistente. Rimuove tutte le parti prima del merge. Una differenza inattesa interrompe la sostituzione.
 
-## Presentazione e limiti
+## Contenuti e tavole
 
-- Conservare i quattro strumenti storici, gli esempi, i collegamenti alle operazioni reali della Guida e BlockHub: 5.131 blocchi standard, 100 categorie.
-- Distinguere 116 voci di catalogo, 75 comandi di gruppo / 221 operazioni, 131 schede e 157 pulsanti in 10 barre.
-- Usare le due schermate autentiche fornite dall’autore: installer 2.5 e Ribbon a otto pannelli. Le tavole estratte dalla galleria del setup illustrano casi d’uso e non sono schermate di AutoCAD. Gli schemi SVG spiegano soltanto la geometria indicata.
-- Compatibilità prevista: AutoCAD completo 2024–2026 / Windows 10 o 11 x64; 2027 / Windows 11 x64; host italiano o inglese. Plugin e Guida italiani. Non estendere i riscontri AutoCAD 2027 italiano/Windows 11 a tutta la matrice. Setup senza firma Authenticode.
-- Conservare i limiti delle singole funzioni, soprattutto terreno già triangolato, coordinate KML, geometrie ammesse nel confronto e importazione DOCFA ancora da verificare.
-- Roadmap: casi reali, correzioni, più configurazioni verificate e prova d’importazione DOCFA. Nessuna 2.6, data o funzione promessa senza conferma.
-- Bacheca, moderazione, contatti, sostegno volontario, marchi e licenze restano invariati. Nessun invio reale durante i test.
+- Conservare quattro esempi di strumenti, BlockHub (5.131 blocchi / 100 categorie), Ribbon, bacheca, moderazione, consenso e tracciamenti.
+- Crea muro: percorso, assi e stratigrafico; quest’ultimo 1–128 strati lungo un segmento sul layer corrente. Il riepilogo legacy interno alla Guida originale conserva riferimenti incoerenti a tre strati/percorso: segnalati come difetto alla fonte, senza alterare l’HTML autorizzato. La pagina prodotto riporta il comportamento corretto.
+- Nuove tavole anonime tratte da geometrie DXF e motore di confronto, **non schermate di AutoCAD**. Nessun indirizzo, cliente, identificativo catastale o disegno completo scaricabile.
+- Primo piano: selettore Fatto / Progetto / Comparativo, stessa scala e centro, comparativo predefinito. Piano terra e due retini tangenti in un vertice nel gruppo espandibile. Nessun ritaglio o ridisegno. Ingrandimento SVG, dimensione originale e ritorno del focus.
+- Confronta stati: progetto prima del fatto; stessa scala/orientamento; traslazione automatica con riferimento manuale nei casi ambigui; punto di inserimento superiore sinistro; demolizioni gialle, costruzioni rosse, invariato grigio. Due retini separati da 0,200 e 0,315 m², totale 0,515 m², impronta delle murature.
+- AG_DOCFA: copia modificabile nel Modello del DWG, calibrazione, esclusioni, indizi P/F/PF, Mantieni originale in caso incerto, classificazione manuale, più schede, inserimento dall’angolo inferiore sinistro. Porte due linee e taglio, finestre tre, portefinestre tre e taglio; luce conservata. Confini come LINE separate. Salvataggio DXF, importazione, poligonazione e pratica sono passaggi separati.
+- La nuova schermata intera del setup indica AutoCAD non rilevato su Windows Server: mantenere la didascalia. I ritagli originali delle schede 12 e 14 sono mostrati separatamente. La Home usa il comparativo reale.
 
-## Verifiche di rilascio
+## Compatibilità e perimetro delle prove
 
-`npm test` include integrità dei tre originali, ancore raggruppate e ricerca per attività. Il clic EXE 2.5 deve emettere `plugin_installer_download` solo dopo consenso, con nome/versione e senza URL o dati personali. I report esistenti gestiscono dinamicamente il nome della nuova versione.
+AutoCAD completo IT/EN: 2024–2025 su Windows 10 dalla 1809 o 11 x64; 2026 su Windows 10/11 x64; 2027 su Windows 11 x64. Plugin e Guida italiani, setup privo di firma Authenticode.
 
-`scripts/qa-ag25-release.cjs local|live` controlla Chromium, Firefox e WebKit a 320, 390 e 1440 px, pagina/Home, Muro stratigrafico, Confronta stati, ricerca “DWG disordinato” → Appiattisci Z=0, 131 schede e quattro riquadri di sostegno. Le altre verifiche del sito controllano layout, accessibilità, menu, immagini e moduli simulati. `scripts/verify-published-downloads.cjs` riscarica i tre originali e confronta dimensioni e SHA-256. I test del sito non sono collaudi nativi del plugin in AutoCAD.
+Distinguere controlli setup su Windows Server 2022/2025, prove geometriche fuori AutoCAD, riscontri nativi dell’autore sulla **2.5.0.15 / AutoCAD 2027 italiano**, e collaudi desktop **2.5.0.17 ancora aperti**. Il campione DOCFA di cinque serramenti non è una misura generale di accuratezza. Nessuna certificazione Autodesk o della pratica.
 
-Rettifica editoriale nella copia web: anche la sintesi Crea muri e i riferimenti di Converti assi in muri riportano 1–128 strati lungo un segmento sul layer corrente. Le opzioni AGAR che richiedono i collegamenti dei vecchi percorsi stratigrafici sono indicate come riferite ai muri storici. Questi passaggi erano rimasti incoerenti nel file originale, che è conservato intatto per rispettare gli hash autorizzati.
+## Verifiche
 
-## Revisione degli esempi richiesta il 5 dicembre 2026
-
-La sezione si intitola «Alcuni esempi di strumenti utili di AG CAD Tools», senza le precedenti diciture sugli strumenti storici. Ordine: Crea muro (percorso, assi e stratigrafico), Solidi tra profili chiusi (anche piani non paralleli e polilinee 3D non planari), Chiudi polilinee 2D e 3D, Estrai faccia da solido. Conservare limiti e collegamenti alla Guida. Il confronto grafico semplificato da 96 a 100 m² è ritirato dalla pagina e sostituito da «Esempio in costruzione»: attendere il nuovo caso preparato dall’autore nel progetto del plugin.
+- `npm test`: integrità originali, struttura e collegamenti, FAQ visibili/JSON-LD, funzioni esistenti, consenso e misurazione senza invii reali.
+- `scripts/qa-ag25-release.cjs local|live`: Chromium, Firefox e WebKit a 320/390/1440 px, selettore tastiera, scala stabile, zoom/chiusura/focus, galleria aggiuntiva, DOCFA e Home. Guida: 131 schede, quattro riquadri sostegno, ancore AG_DOCFA/AG_CONFRONTA_STATI e ricerca «angolo inferiore sinistro del riquadro» / «DWG disordinato».
+- Audit generale sulle pagine del sito; la Guida originale ha controlli dedicati, non assume il menu comune.
+- `scripts/verify-published-downloads.cjs`: download integrali con cache normale e bypass cache, dimensioni e SHA-256 anche della Guida web.
+- Checkpoint e risultati effettivi: `docs/AG2517-PUBLICATION-20261206.md`.

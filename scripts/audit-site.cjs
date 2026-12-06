@@ -8,7 +8,7 @@ const checkContentLayout=require('./check-content-layout.cjs');
 const live=process.argv.includes('live'),root=process.cwd();
 const base=live?'https://andreagiaquinto.it':'http://127.0.0.1:8887';
 const out=path.join(process.env.RUNNER_TEMP||'/tmp','site-audit');fs.mkdirSync(out,{recursive:true});
-const entries=JSON.parse(fs.readFileSync('scripts/site-pages.json'));
+const entries=JSON.parse(fs.readFileSync('scripts/site-pages.json')).filter(p=>p.kind!=='artifact');
 const widths=[320,360,375,390,393,412,430,600,768,800,820,1024,1280,1366,1440,1920];
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.avif':'image/avif','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'};
 let server;
@@ -35,6 +35,7 @@ async function run(){
    page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(base).origin&&!(entry.file==='404.html'&&r.status()===404))errors.push(r.status()+' '+r.url());});
    const url=entry.file==='index.html'?'/':'/'+entry.file.replace(/\/index\.html$/,'/');
    const response=await page.goto(base+url,{waitUntil:'networkidle'});
+   if(entry.file==='express-tools-italiano/guida/index.html'){if(!page.url().includes('/downloads/ag-cad-tools/AG_CAD_Tools_Help.html')||await page.locator('article.ag-entry').count()!==131)throw Error('Legacy guide redirect failed');report.pages.push({file:entry.file,engine,status:response.status(),redirect:page.url()});await ctx.close();continue;}
    const row={file:entry.file,engine,status:response.status(),widths:[],axe:[],googleBeforeConsent:google.length};
    const reject=page.getByRole('button',{name:'Rifiuta facoltativi'});if(await reject.isVisible())await reject.click();
    row.structure=await page.evaluate(()=>({lang:document.documentElement.lang,title:document.title,h1:document.querySelectorAll('h1').length,main:document.querySelectorAll('main').length,canonical:document.querySelector('link[rel=canonical]')?.href,robots:document.querySelector('meta[name=robots]')?.content,ids:[...document.querySelectorAll('[id]')].map(e=>e.id).filter((x,i,a)=>a.indexOf(x)!==i)}));
@@ -66,7 +67,7 @@ async function run(){
     }
     if(engine==='chromium'&&entry.file==='nuvole-di-punti-cad-bim/index.html'&&[390,1440].includes(width)){const toggle=page.locator('.pc-formats summary');await toggle.click();await page.locator('.pc-formats').screenshot({path:path.join(out,`${live?'live':'local'}-pointcloud-formats-${width}.png`)});await toggle.click();}
     if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){await page.locator('.ag-page-index').screenshot({path:path.join(out,`${live?'live':'local'}-ag-index-${width}.png`)});}
-    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){for(const [selector,name] of [['#comandi-personali','tool-examples'],['.ag25-example-pending','comparison-pending']])await page.locator(selector).screenshot({path:path.join(out,`${live?'live':'local'}-ag25-${name}-${width}.png`)});}
+    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){for(const [selector,name] of [['#comandi-personali','tool-examples'],['.ag2517-comparison','comparison'],['#docfa-nel-dwg','docfa']])await page.locator(selector).screenshot({path:path.join(out,`${live?'live':'local'}-ag25-${name}-${width}.png`)});}
     if(engine==='chromium'&&entry.file==='disegnatore-online/index.html'&&[390,1440].includes(width)){for(const [selector,name] of [['.project-intro','intro'],['.project-example','example'],['.project-compare','comparison'],['.project-scope','administration'],['#metodo-di-lavoro .wm-intro','method-intro'],['#metodo-di-lavoro .wm-process','method-process'],['#metodo-di-lavoro .wm-quality-grid','method-quality']])await page.locator(selector).screenshot({path:path.join(out,`${live?'live':'local'}-collaboration-${name}-${width}.png`)});}
    }
    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'){

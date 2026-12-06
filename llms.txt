@@ -14,7 +14,7 @@
 - [Lezioni e ripetizioni AutoCAD](https://andreagiaquinto.it/lezioni-autocad/): lezioni individuali online.
 
 ## Software e contatti
-- [AG CAD Tools 2.5](https://andreagiaquinto.it/ag-cad-tools/): plugin gratuito in italiano per AutoCAD, con esempi per creare muri e solidi, gestire polilinee e facce, oltre a serramenti, confronto stati, superfici, gestione DWG e BlockHub integrato; compatibilità e ambito del collaudo specificati nella pagina.
+- [AG CAD Tools 2.5](https://andreagiaquinto.it/ag-cad-tools/): plugin gratuito in italiano per AutoCAD, con esempi per creare muri e solidi, gestire polilinee e facce, oltre a serramenti, confronto di piante e planimetria DOCFA modificabile nel DWG, superfici e BlockHub. Setup 2.5.0.17; esempi anonimi, compatibilità e collaudi nativi ancora aperti specificati nella pagina.
 - [Metadati della release pubblica](https://andreagiaquinto.it/ag-cad-tools/release.json): versione, dimensione, hash e download dal manifest corrente.
 - [Guida AG CAD Tools](https://andreagiaquinto.it/downloads/ag-cad-tools/AG_CAD_Tools_Help.html): comandi, opzioni e limiti.
 - [Contatti](https://andreagiaquinto.it/contatti/): email, telefono e profili pubblici.

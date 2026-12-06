@@ -2,7 +2,7 @@ const mockEdgeTelemetry=require('../../scripts/qa-edge-telemetry.cjs');
 // Published-page regression: all form submissions and analytics requests are intercepted.
 const {chromium,webkit,firefox}=require('playwright'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const live=process.argv[2]==='live',base=live?'https://andreagiaquinto.it':'http://127.0.0.1:8768',out=path.join(process.env.RUNNER_TEMP||'/tmp','plugins-proof');fs.mkdirSync(out,{recursive:true});
-const pages=['/','/lezioni-autocad/','/yqarch-italiano/','/ag-cad-tools/','/express-tools-italiano/guida/','/downloads/ag-cad-tools/AG_CAD_Tools_Help.html','/privacy/','/404.html'];
+const pages=['/','/lezioni-autocad/','/yqarch-italiano/','/ag-cad-tools/','/privacy/','/404.html'];
 const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.webp':'image/webp','.avif':'image/avif','.svg':'image/svg+xml'};
 let server;if(!live)server=http.createServer((req,res)=>{let file=decodeURIComponent(new URL(req.url,base).pathname);if(file.endsWith('/'))file+='index.html';try{res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(fs.readFileSync(path.join(process.cwd(),file)));}catch{res.writeHead(404);res.end();}}).listen(8768,'127.0.0.1');
 const activeBrowsers=new Set();
@@ -30,7 +30,6 @@ for(const[engine,type]of Object.entries({chromium,webkit,firefox}).filter(([name
  assert.equal(await page.locator('#lessonForm').count(),1);assert.equal(posts.length,0);
  if(engine==='chromium'&&[320,768,1440].includes(width))await panel.screenshot({path:path.join(out,`${live?'live':'candidate'}-lesson-reviews-${width}.png`)});
  }
- if(url.endsWith('AG_CAD_Tools_Help.html')){assert.equal(await page.locator('.guide-back').count(),0);assert.equal(await page.locator('.sg-nav a[href="/ag-cad-tools/"]').count(),1);await page.locator('#ag-find').fill('DWG disordinato');await page.locator('#ag-results').getByRole('link',{name:'Appiattisci Z=0 · AG_APPIATTISCI',exact:true}).click();assert.ok(await page.locator('#AG_APPIATTISCI').isVisible());assert.equal(await page.locator('article.ag-entry').count(),131);await page.locator('#ag-find').fill('');assert.equal(await page.locator('#ag-find').inputValue(),'');}
  if(url==='/yqarch-italiano/'||url==='/ag-cad-tools/'){assert.equal(await page.locator('body').getAttribute('data-build'),fs.readFileSync('ag-cad-tools/index.html','utf8').match(/data-build="([^"]+)"/)[1]);for(const value of ['andrea.giaqui@gmail.com','3337240544']){await page.locator(`[data-copy="${value}"]`).click();assert.equal(await page.evaluate(()=>window.__copied),value);}}
  await page.locator('.site-footer [data-consent-open]').click();assert.ok(await page.getByRole('button',{name:'Rifiuta facoltativi'}).isVisible());await page.getByRole('button',{name:'Rifiuta facoltativi'}).click();assert.deepEqual(google,[]);assert.deepEqual(errors,[]);report.push({engine,width,url,status:'PASS'});await context.close();
  }}await browser.close();}

@@ -2,22 +2,27 @@
   {
     "project": "ag-cad-tools",
     "version": "2.5",
-    "setupRevision": "2.5.0.9",
+    "setupRevision": "2.5.0.17",
     "file": "/downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe",
-    "sha256": "16c19d7c5afaef6b5a77a231e0192758c2ef789dc6ae31bd5a541edf0642c8a6",
-    "bytes": 57557504,
-    "status": "Edizione definitiva autorizzata dall’autore; prove native documentate su AutoCAD 2027 italiano / Windows 11, altre configurazioni e importazione DOCFA da verificare.",
-    "date": "2026-12-05",
+    "sha256": "f785a0b391a4225329684045c31382db5036cb8153c87cbcf4dbbb1f1786075c",
+    "bytes": 57877504,
+    "status": "Setup verificato su Windows Server 2022/2025 e geometrie provate fuori AutoCAD. Prove native dell’autore su revisione 2.5.0.15 / AutoCAD 2027 italiano. Collaudi desktop nativi della 2.5.0.17 e verifica in DOCFA ancora aperti.",
+    "date": "2026-12-06",
     "assets": [
       {
         "file": "/downloads/ag-cad-tools/Guida_AG_CAD_Tools_2.5.html.download",
-        "sha256": "48aebfff4dffa2e0e5c9ea21db3d7a483636f510a7939f4081a17fd307433ae0",
-        "bytes": 2443605
+        "sha256": "35b939e1cd3e9ac828fd2f66c39010a3d49dd9b26688e34f3f7870d4b2e5e528",
+        "bytes": 2444607
       },
       {
         "file": "/downloads/ag-cad-tools/AG_CAD_Tools_2.5_Windows_x64.zip",
-        "sha256": "21fd5d2e9bc73f262d267e4f95d6a4649f8135311923054982c5181132e76412",
-        "bytes": 54312371
+        "sha256": "1d041e165e9cd79d98c11aaefefadf5648e146e5ef4db6ffd10a2003ecc23c0d",
+        "bytes": 54616116
+      },
+      {
+        "file": "/downloads/ag-cad-tools/AG_CAD_Tools_Help.html",
+        "sha256": "35b939e1cd3e9ac828fd2f66c39010a3d49dd9b26688e34f3f7870d4b2e5e528",
+        "bytes": 2444607
       }
     ]
   }
