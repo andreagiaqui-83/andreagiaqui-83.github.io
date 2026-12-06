@@ -53,6 +53,9 @@ if(!live)server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new U
    await page.locator('#docfa-nel-dwg').screenshot({path:path.join(out,`${live?'live':'candidate'}-ag2517-docfa-${engine}-${width}.png`)});
    for(const id of ['abaco-planimetria','controlla-disegno','area-vano']){
     const card=page.locator('#'+id),link=card.locator('[data-plan-zoom]'),natural=Number(await link.locator('img').getAttribute('width'));
+    await card.scrollIntoViewIfNeeded();
+    await link.locator('img').evaluate(async image=>{image.loading='eager';await image.decode();});
+    await page.evaluate(()=>document.activeElement?.blur());
     await card.screenshot({path:path.join(out,`${live?'live':'candidate'}-ag2522-${id}-${engine}-${width}.png`)});
     await link.click();await page.locator('[data-detail]').click();
     await page.waitForFunction(()=>{const i=document.querySelector('.ag2517-viewer-canvas img');return i.complete&&i.naturalWidth>0;});
