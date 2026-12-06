@@ -6,7 +6,18 @@ const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:a
 const base='https://andreagiaquinto.it';
 const releases=JSON.parse(fs.readFileSync('downloads/releases.json','utf8'));
 const retiredPortfolioFiles=['/downloads/portfolio/Andrea_Giaquinto_Portfolio.pdf','/downloads/portfolio/Portfolio_Riqualificazione_Energetica.pdf'];
-const files=['/downloads/releases.json',...releases.map(r=>r.file),...releases.flatMap(r=>(r.assets||[]).map(a=>a.file)),...releases.map(r=>`/downloads/${r.project}/SHA256_AG_CAD_Tools_${r.version}.txt`)];
+const manifests=releases.map(r=>`/downloads/${r.project}/SHA256_AG_CAD_Tools_${r.version}.txt`);
+const manifestFiles=manifests.flatMap(manifest=>{
+ const directory=manifest.slice(0,manifest.lastIndexOf('/')+1);
+ return fs.readFileSync(manifest.slice(1),'utf8').split(/\r?\n/).filter(line=>line.trim()&&!line.startsWith('#')).map(line=>{
+  const entry=/^([a-f0-9]{64})\s+([A-Za-z0-9][A-Za-z0-9._-]*)$/.exec(line);
+  assert.ok(entry,manifest+' invalid checksum entry');
+  const file=directory+entry[2];
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file.slice(1))).digest('hex'),entry[1],file+' manifest SHA-256');
+  return file;
+ });
+});
+const files=[...new Set(['/downloads/releases.json',...releases.map(r=>r.file),...releases.flatMap(r=>(r.assets||[]).map(a=>a.file)),...manifests,...manifestFiles])];
 (async()=>{
  const browser=await chromium.launch();
  try{
