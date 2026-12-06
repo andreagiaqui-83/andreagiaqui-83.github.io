@@ -34,7 +34,7 @@ const files=['/downloads/releases.json',...releases.map(r=>r.file),...releases.f
   }
   for(const file of retiredPortfolioFiles){
    assert.equal(fs.existsSync(file.slice(1)),false,file+' must not remain in the published source');
-   const status=await page.evaluate(async file=>(await fetch(file+(mode==='reload'?'?verify='+Date.now():''),{cache:mode})).status,file);
+   const status=await page.evaluate(async file=>(await fetch(file,{cache:'reload'})).status,file);
    assert.ok([404,410].includes(status),file+' must be unavailable; HTTP '+status);
    console.log('RETIRED PORTFOLIO FILE VERIFIED',file,status);
   }
