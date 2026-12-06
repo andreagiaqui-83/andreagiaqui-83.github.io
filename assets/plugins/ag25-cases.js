@@ -16,6 +16,7 @@
     const key = button.dataset.state, [title, caption] = states[key];
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     const alt = `Piano primo · ${title}. ${caption}`;
+    plan.querySelector('img').loading = 'eager';
     plan.querySelector('img').src = base + `piano-primo-${key}.svg`;
     plan.querySelector('img').alt = alt;
     plan.querySelector('a').href = base + `piano-primo-${key}.svg`;
