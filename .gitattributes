@@ -1,1 +1,5 @@
 *.pdf binary
+
+# Original signed-off guide bytes include upstream whitespace; never normalize them.
+downloads/ag-cad-tools/AG_CAD_Tools_Help.html -text -whitespace
+downloads/ag-cad-tools/Guida_AG_CAD_Tools_2.5.html.download -text -whitespace

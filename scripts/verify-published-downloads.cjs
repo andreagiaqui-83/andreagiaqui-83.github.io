@@ -19,22 +19,22 @@ const files=['/downloads/releases.json',...releases.map(r=>r.file),...releases.f
   });
   const page=await context.newPage();
   await page.goto(base+'/ag-cad-tools/?ag_test=1',{waitUntil:'networkidle'});
-  for(const file of files){
-   const actual=await page.evaluate(async file=>{
-    const response=await fetch(file,{cache:'no-store'});
+  for(const file of files)for(const mode of ['default','reload']){
+   const actual=await page.evaluate(async ({file,mode})=>{
+    const response=await fetch(file+(mode==='reload'?'?verify='+Date.now():''),{cache:mode});
     if(!response.ok)throw new Error(file+': HTTP '+response.status);
     const data=await response.arrayBuffer();
     const hash=await crypto.subtle.digest('SHA-256',data);
     return{bytes:data.byteLength,sha256:Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')};
-   },file);
+   },{file,mode});
    const expected=fs.readFileSync(file.slice(1));
    assert.equal(actual.bytes,expected.length,file+' size');
    assert.equal(actual.sha256,crypto.createHash('sha256').update(expected).digest('hex'),file+' SHA-256');
-   console.log('PUBLIC FILE VERIFIED',file,actual.bytes,actual.sha256);
+   console.log('PUBLIC FILE VERIFIED',mode,file,actual.bytes,actual.sha256);
   }
   for(const file of retiredPortfolioFiles){
    assert.equal(fs.existsSync(file.slice(1)),false,file+' must not remain in the published source');
-   const status=await page.evaluate(async file=>(await fetch(file,{cache:'no-store'})).status,file);
+   const status=await page.evaluate(async file=>(await fetch(file+(mode==='reload'?'?verify='+Date.now():''),{cache:mode})).status,file);
    assert.ok([404,410].includes(status),file+' must be unavailable; HTTP '+status);
    console.log('RETIRED PORTFOLIO FILE VERIFIED',file,status);
   }

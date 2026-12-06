@@ -84,7 +84,7 @@ test('Maximum multiservice details including DOCFA and legacy DOCFA submissions 
 
 test('Every page uses the shared navigation without redundant Home or return controls',()=>{
  const entries=JSON.parse(fs.readFileSync('scripts/site-pages.json','utf8'));
- for(const entry of entries){const dom=new JSDOM(fs.readFileSync(entry.file,'utf8')),d=dom.window.document;
+ for(const entry of entries){if(entry.kind==='artifact')continue;const dom=new JSDOM(fs.readFileSync(entry.file,'utf8')),d=dom.window.document;
  assert.equal(d.querySelectorAll('.sg-header').length,1,entry.file);assert.equal(d.querySelectorAll('.page-return,.page-back-button,[data-home-link],.breadcrumb,.guide-back').length,0,entry.file);dom.window.close();}
  cp.execFileSync(process.execPath,['scripts/sync-page-navigation.cjs','--check']);cp.execFileSync(process.execPath,['scripts/sync-site-footer.cjs','--check']);
 });

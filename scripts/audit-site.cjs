@@ -8,7 +8,7 @@ const checkContentLayout=require('./check-content-layout.cjs');
 const live=process.argv.includes('live'),root=process.cwd();
 const base=live?'https://andreagiaquinto.it':'http://127.0.0.1:8887';
 const out=path.join(process.env.RUNNER_TEMP||'/tmp','site-audit');fs.mkdirSync(out,{recursive:true});
-const entries=JSON.parse(fs.readFileSync('scripts/site-pages.json'));
+const entries=JSON.parse(fs.readFileSync('scripts/site-pages.json')).filter(p=>p.kind!=='artifact');
 const widths=[320,360,375,390,393,412,430,600,768,800,820,1024,1280,1366,1440,1920];
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.avif':'image/avif','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'};
 let server;
@@ -66,7 +66,7 @@ async function run(){
     }
     if(engine==='chromium'&&entry.file==='nuvole-di-punti-cad-bim/index.html'&&[390,1440].includes(width)){const toggle=page.locator('.pc-formats summary');await toggle.click();await page.locator('.pc-formats').screenshot({path:path.join(out,`${live?'live':'local'}-pointcloud-formats-${width}.png`)});await toggle.click();}
     if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){await page.locator('.ag-page-index').screenshot({path:path.join(out,`${live?'live':'local'}-ag-index-${width}.png`)});}
-    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){for(const [selector,name] of [['#comandi-personali','tool-examples'],['.ag25-example-pending','comparison-pending']])await page.locator(selector).screenshot({path:path.join(out,`${live?'live':'local'}-ag25-${name}-${width}.png`)});}
+    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){for(const [selector,name] of [['#comandi-personali','tool-examples'],['.ag2517-comparison','comparison'],['#docfa-nel-dwg','docfa']])await page.locator(selector).screenshot({path:path.join(out,`${live?'live':'local'}-ag25-${name}-${width}.png`)});}
     if(engine==='chromium'&&entry.file==='disegnatore-online/index.html'&&[390,1440].includes(width)){for(const [selector,name] of [['.project-intro','intro'],['.project-example','example'],['.project-compare','comparison'],['.project-scope','administration'],['#metodo-di-lavoro .wm-intro','method-intro'],['#metodo-di-lavoro .wm-process','method-process'],['#metodo-di-lavoro .wm-quality-grid','method-quality']])await page.locator(selector).screenshot({path:path.join(out,`${live?'live':'local'}-collaboration-${name}-${width}.png`)});}
    }
    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'){

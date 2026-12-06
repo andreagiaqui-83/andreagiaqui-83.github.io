@@ -10,8 +10,8 @@ let server;const browsers=[];
 if(!live)server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new URL(req.url,base).pathname);if(p.endsWith('/'))p+='index.html';const file=path.join(process.cwd(),p);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}}).listen(8795,'127.0.0.1');
 (async()=>{try{
  const records=[];
- for(const [engine,type]of Object.entries({chromium,firefox,webkit})){
-  const browser=await type.launch();browsers.push(browser);
+ for(const [engine,type]of Object.entries({chromium,firefox,webkit}).filter(([e])=>(process.env.QA_ENGINES||'chromium,firefox,webkit').split(',').includes(e))){
+  const browser=await type.launch(engine==='chromium'&&process.env.QA_BROWSER_OPTIONS?JSON.parse(process.env.QA_BROWSER_OPTIONS):{});browsers.push(browser);
   for(const width of [320,390,1440]){
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
    await context.route('**/*',async r=>{if(await mockEdgeTelemetry(r))return;if(/google-analytics\.com|googletagmanager\.com|googleadservices\.com/.test(r.request().url()))return r.fulfill({status:200,body:''});if(r.request().url().includes('cad-bim-preventivi.andrea-giaqui.workers.dev'))return r.fulfill({json:{ok:true,comments:[],reviews:[]}});assert.ok(['GET','HEAD','OPTIONS'].includes(r.request().method()));await r.continue();});
@@ -23,11 +23,21 @@ if(!live)server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new U
    const a=page.locator('.hero a[download]');assert.equal(await a.getAttribute('href'),'/downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe');
    assert.equal(await page.locator('#download a[download="Guida_AG_CAD_Tools_2.5.html"]').getAttribute('href'),'/downloads/ag-cad-tools/Guida_AG_CAD_Tools_2.5.html.download');
    await page.screenshot({path:path.join(out,`${live?'live':'candidate'}-ag25-${engine}-${width}.png`)});
-   for(const anchor of ['AG_MURO_STRATIGRAFICO','AG_CONFRONTA_STATI']){
+   const selector=page.locator('.ag2517-selector');assert.equal(await selector.locator('[aria-pressed=true]').innerText(),'Comparativo');
+   const plan=page.locator('#ag2517-main-plan img'),initial=await plan.boundingBox();
+   for(const key of ['fatto','progetto','comparativo']){await selector.locator(`[data-state=${key}]`).click();await plan.evaluate(i=>i.decode());assert.ok((await plan.getAttribute('src')).endsWith(`piano-primo-${key}.svg`));const box=await plan.boundingBox();assert.equal(box.width,initial.width);assert.equal(box.height,initial.height);}
+   await selector.locator('[data-state=comparativo]').focus();await page.keyboard.press('ArrowRight');assert.equal(await selector.locator('[aria-pressed=true]').innerText(),'Stato di fatto');await page.keyboard.press('End');
+   await page.locator('#ag2517-main-plan [data-plan-zoom]').click();assert.ok(await page.locator('.ag2517-viewer').isVisible());await page.locator('[data-detail]').click();assert.ok(await page.locator('.ag2517-viewer-canvas').evaluate(e=>e.scrollWidth>e.clientWidth));await page.keyboard.press('Escape');assert.ok(!(await page.locator('.ag2517-viewer').isVisible()));assert.ok(await page.locator('#ag2517-main-plan a').evaluate(e=>document.activeElement===e));
+   await page.locator('.ag2517-more summary').click();assert.equal(await page.locator('.ag2517-more img:visible').count(),2);await page.locator('.ag2517-more summary').click();
+   await page.locator('.ag2517-comparison').screenshot({path:path.join(out,`${live?'live':'candidate'}-ag2517-comparison-${engine}-${width}.png`)});
+   await page.locator('#docfa-nel-dwg').screenshot({path:path.join(out,`${live?'live':'candidate'}-ag2517-docfa-${engine}-${width}.png`)});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   for(const anchor of ['AG_MURO_STRATIGRAFICO','AG_CONFRONTA_STATI','AG_DOCFA']){
     await page.goto(base+'/downloads/ag-cad-tools/AG_CAD_Tools_Help.html?ag_test=1#'+anchor,{waitUntil:'networkidle'});
     assert.ok(await page.locator('#'+anchor).isVisible());
     assert.ok(await page.locator('#'+anchor).evaluate(e=>{for(let p=e;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.open)return false;return true;}));
    }
+   await page.locator('#ag-find').fill('angolo inferiore sinistro del riquadro');assert.match(await page.locator('#ag-results').innerText(),/Planimetria DOCFA/);
    await page.locator('#ag-find').fill('DWG disordinato');
    const result=page.locator('#ag-results').getByRole('link',{name:'Appiattisci Z=0 · AG_APPIATTISCI',exact:true});assert.equal(await result.count(),1);await result.click();
    assert.ok(await page.locator('#AG_APPIATTISCI').isVisible());
@@ -39,7 +49,7 @@ if(!live)server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new U
    await page.screenshot({path:path.join(out,`${live?'live':'candidate'}-ag25-guide-${engine}-${width}.png`)});
    await page.goto(base+'/?ag_test=1',{waitUntil:'networkidle'});
    assert.match(await page.locator('.home-promo--tools').innerText(),/2\.5 definitiva/);
-   assert.equal(await page.locator('.home-promo--tools img').getAttribute('src'),'/assets/plugins/ag-cad-tools-installer-2.5.webp');
+   assert.equal(await page.locator('.home-promo--tools img').getAttribute('src'),'/assets/plugins/ag2517/piano-primo-comparativo.webp');
    assert.deepEqual(errors,[]);records.push({engine,width,anchors:true,search:true,supportCards:4,home:true});await context.close();
   }
  }

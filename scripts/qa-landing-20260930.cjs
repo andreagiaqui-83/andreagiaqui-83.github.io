@@ -3,7 +3,7 @@
 const mockEdgeTelemetry=require('./qa-edge-telemetry.cjs');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium,firefox,webkit}=require('playwright');
-const entries=JSON.parse(fs.readFileSync('scripts/site-pages.json','utf8'));
+const entries=JSON.parse(fs.readFileSync('scripts/site-pages.json','utf8')).filter(p=>p.kind!=='artifact');
 const live=process.argv.includes('live'),out=path.join(process.env.RUNNER_TEMP||'/tmp','landing-proof');fs.mkdirSync(out,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.avif':'image/avif','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
 let server;const base=live?'https://andreagiaquinto.it':'http://127.0.0.1:8779';
