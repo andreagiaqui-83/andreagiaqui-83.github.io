@@ -8,6 +8,12 @@ on:
       - '.github/scripts/publication_http.py'
       - 'assets/services/**'
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
 permissions:
   contents: read
 jobs:
@@ -27,11 +33,13 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: |
+          cd "$RUNNER_TEMP"
           mkdir -p audit-results
           npx --yes lighthouse@12.8.2 'https://andreagiaquinto.it/' --chrome-flags='--headless --no-sandbox' --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path=audit-results/mobile --quiet
           npx --yes lighthouse@12.8.2 'https://andreagiaquinto.it/' --preset=desktop --chrome-flags='--headless --no-sandbox' --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path=audit-results/desktop --quiet
       - name: Summarize measured results
         run: |
+          cd "$RUNNER_TEMP"
           python - <<'PY'
           import json, os
           from pathlib import Path
@@ -50,10 +58,11 @@ jobs:
               for row in summary['reports']:
                   f.write('## '+row['file']+'\n\n'+json.dumps(row['scores'])+'\n\n'+json.dumps(row['metrics'])+'\n\n')
           PY
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: services-public-lighthouse-${{ github.sha }}
-          path: audit-results/
-          if-no-files-found: error
-          retention-days: 14
+          label: services-public-lighthouse
+          reports: audit-results
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}

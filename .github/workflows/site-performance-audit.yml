@@ -8,6 +8,12 @@ on:
       - 'scripts/audit-performance.cjs'
       - '.github/workflows/site-performance-audit.yml'
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
 permissions:
   contents: read
 jobs:
@@ -25,6 +31,8 @@ jobs:
           npm ci --no-audit --no-fund
           npm install --no-save --no-audit --no-fund lighthouse@12.8.2
           git worktree add "$RUNNER_TEMP/site-before" origin/main
+      - name: Record comparison revisions
+        run: echo "Baseline $(git rev-parse origin/main) · candidate $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - name: Measure unchanged production baseline
         env:
           CHROME_PATH: /usr/bin/google-chrome
@@ -33,9 +41,11 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: node scripts/audit-performance.cjs . after
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: site-performance-${{ github.sha }}
-          path: ${{ runner.temp }}/performance-proof/
-          retention-days: 30
+          label: site-performance
+          reports: performance-proof
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}

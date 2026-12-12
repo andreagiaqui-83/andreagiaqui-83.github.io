@@ -15,13 +15,20 @@ on:
       - 'scripts/site-pages.json'
       - '.github/scripts/publication_http.py'
       - '.github/scripts/test_publication_http.py'
+      - '.github/actions/qa-evidence/**'
       - '.github/workflows/site-complete-audit.yml'
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
 permissions:
   contents: read
 concurrency:
-  group: complete-audit-${{ github.ref }}
-  cancel-in-progress: true
+  group: complete-audit-${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -43,6 +50,9 @@ jobs:
       - run: |
           npm ci --no-audit --no-fund
           npm install --no-save --no-audit --no-fund playwright@1.58.2
+      - name: Test report retention, selection and failure paths
+        if: matrix.engine == 'chromium'
+        run: python3 -B .github/actions/qa-evidence/test_collect.py
       - name: Complete local audit without external writes
         env:
           QA_ENGINES: ${{ matrix.engine }}
@@ -61,11 +71,11 @@ jobs:
         env:
           QA_ENGINES: ${{ matrix.engine }}
         run: node scripts/audit-site.cjs live
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: complete-site-${{ matrix.engine }}-${{ github.sha }}
-          path: |
-            ${{ runner.temp }}/site-audit/
-            ${{ runner.temp }}/quote-flow-proof/
-          retention-days: 30
+          label: complete-site-${{ matrix.engine }}
+          reports: site-audit quote-flow-proof
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}

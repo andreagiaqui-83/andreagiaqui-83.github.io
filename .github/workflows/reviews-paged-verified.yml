@@ -18,11 +18,17 @@ on:
       - 'reviews-carousel.css'
       - 'reviews-carousel.js'
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
 permissions:
   contents: read
 concurrency:
-  group: services-reviews-paged
-  cancel-in-progress: false
+  group: services-reviews-paged-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -37,19 +43,14 @@ jobs:
         run: python .github/scripts/reviews_paged.py prepare
       - name: Verify arrows, native swipes, mobile pages and desktop
         run: python .github/scripts/reviews_paged.py local
-      - name: Save pre-publication screenshots and results
-        uses: actions/upload-artifact@v4
-        with:
-          name: reviews-paged-local-proof
-          path: ${{ runner.temp }}/reviews-proof/
-          retention-days: 7
       - name: Verify full public deployment and browser interactions
         if: github.ref == 'refs/heads/main'
         run: python .github/scripts/reviews_paged.py live
-      - name: Save verification evidence
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: reviews-paged-live-proof
-          path: ${{ runner.temp }}/reviews-proof/
-          retention-days: 7
+          label: reviews-paged-proof
+          reports: reviews-proof
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}

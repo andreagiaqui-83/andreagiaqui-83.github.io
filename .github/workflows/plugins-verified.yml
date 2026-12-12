@@ -1,6 +1,12 @@
 name: Plugin pages quality and live verification
 on:
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
   push:
     branches: [main, 'release/yqarch-*', 'release/site-*', 'optimize/plugins-*', 'optimize/services-site-*']
     paths:
@@ -53,8 +59,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: plugins-quality-${{ github.ref }}
-  cancel-in-progress: true
+  group: plugins-quality-${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -142,14 +148,11 @@ jobs:
       - name: Live guided form interactions
         if: github.ref == 'refs/heads/main'
         run: node scripts/qa-form-guidance.cjs live
-      - name: Save verification evidence
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: plugin-pages-${{ github.sha }}
-          path: |
-            ${{ runner.temp }}/plugins-proof/
-            ${{ runner.temp }}/quote-flow-proof/
-            ${{ runner.temp }}/landing-proof/
-            ${{ runner.temp }}/form-guidance-proof/
-          retention-days: 30
+          label: plugin-pages
+          reports: plugins-proof quote-flow-proof landing-proof form-guidance-proof
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}

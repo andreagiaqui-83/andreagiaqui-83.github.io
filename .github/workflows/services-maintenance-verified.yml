@@ -7,6 +7,12 @@ on:
       - '.github/scripts/services_maintenance_check.py'
       - '.github/workflows/services-maintenance-verified.yml'
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
 permissions:
   contents: read
 jobs:
@@ -23,18 +29,13 @@ jobs:
           python -m playwright install --with-deps chromium webkit
       - name: Validate preserved baseline and responsive holding page
         run: python .github/scripts/services_maintenance_check.py local
-      - name: Save pre-publication screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: services-maintenance-local-proof
-          path: ${{ runner.temp }}/maintenance-proof/
-          retention-days: 7
       - name: Verify public site after explicit promotion
         run: python .github/scripts/services_maintenance_check.py live
-      - name: Save all verification evidence
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: services-maintenance-live-proof
-          path: ${{ runner.temp }}/maintenance-proof/
-          retention-days: 7
+          label: services-maintenance-proof
+          reports: maintenance-proof
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}
