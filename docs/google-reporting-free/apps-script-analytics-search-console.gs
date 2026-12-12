@@ -326,18 +326,37 @@ function collectSiteWideReporting_(days, cfg) {
   return jobs.map(job => runReportingJob_(job[0], startDate, endDate, () => job[1](startDate, endDate, dates, cfg)));
 }
 
+// Manual backfill for the entry tab only. Do not reset unrelated historical series.
+function refreshEntryHistory() {
+  const lock=LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const cfg=getConfig_(), tz=cfg.TIMEZONE || 'Europe/Rome';
+    const dates=Array.from({length:90},(_,k)=>dateOffset_(k-90,tz));
+    const status=runReportingJob_('GA4_Entrances',dates[0],dates[89],()=>{
+      collectEntrances_(dates[0],dates[89],dates,cfg,true);
+    });
+    if (status!=='OK') throw new Error('Verificare GA4_Entrances in Reporting_Status.');
+  } finally {lock.releaseLock();}
+}
+
 // Aggregate recognised public paths only. Never persist query strings or arbitrary paths.
-function collectEntrances_(startDate, endDate, dates, cfg) {
+function collectEntrances_(startDate, endDate, dates, cfg, history) {
   const name = 'GA4_Entrances';
   ensureSiteSheet_(name, ['Date', 'Landing', 'Sessions', 'EngagedSessions']);
   const data = ga4Run_(['date','landingPage'], ['sessions','engagedSessions'], startDate, endDate, siteHostFilter_(cfg), cfg);
+  if (history && (!(data.rows || []).length || reportWarnings_.length)) throw new Error('Dati di ingresso incompleti. Storico conservato.');
   const known = new Set(['/','/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/render-planimetrie-commerciali/',
     '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/']);
   const summary = new Map();
   for (const r of data.rows || []) {
     const date=ga4DateIso_(r.dimensionValues[0].value);
     const path=String(r.dimensionValues[1].value||'').split(/[?#]/)[0].replace(/index\.html$/,'');
-    const page=known.has(path) ? path : 'Altra o non attribuita';
+    const key=path.replace(/^https?:\/\/(?:www\.)?andreagiaquinto\.it(?=\/)/i,'');
+    const slug=key.replace(/^\/+|\/+$/g,'');
+    const route=slug ? '/'+slug+'/' : key==='/' ? '/' : '';
+    const page=known.has(route) ? route :
+      (!key || key==='(not set)' ? 'Non attribuita' : 'Altra pagina');
     const id=date+'|'+page, line=summary.get(id)||[date,page,0,0];
     line[2]+=Number(r.metricValues[0].value||0);line[3]+=Number(r.metricValues[1].value||0);summary.set(id,line);
   }

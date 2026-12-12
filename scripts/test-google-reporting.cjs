@@ -139,7 +139,17 @@ test('Direct channels and plugin clicks never count as leads and unknown entry p
  assert.equal(rows.find(r=>r[3].includes('service_quote_success'))[4],0);
  const start='2026-12-13',output=[];
  ctx.ensureSiteSheet_=()=>{};ctx.replaceRowsForDates_=(_,__,r)=>output.push(...r);
- ctx.ga4Run_=()=>({rows:[row('20261213','/contatti/?email=private',2,1),row('20261213','/unknown-private/',1,1)]});
+ ctx.ga4Run_=()=>({rows:[row('20261213','/contatti/?email=private',2,1),row('20261213','/unknown-private/',1,1),row('20261213','/contatti',2,1),row('20261213','(not set)',3,1),row('20261213','https://andreagiaquinto.it/ag-cad-tools/index.html',1,1)]});
  ctx.collectEntrances_(start,start,[start],cfg);
- assert.equal(output[0][1],'/contatti/');assert.equal(output[1][1],'Altra o non attribuita');assert.doesNotMatch(JSON.stringify(output),/private/);
+ assert.equal(output[0][1],'/contatti/');assert.equal(output[0][2],4);assert.equal(output[1][1],'Altra pagina');assert.equal(output[2][1],'Non attribuita');assert.equal(output[3][1],'/ag-cad-tools/');assert.doesNotMatch(JSON.stringify(output),/private/);
+});
+
+test('Manual entrance refresh keeps history when Analytics returns no rows',()=>{
+ const {ctx}=setup({rows:[]});
+ ctx.ensureSiteSheet_=()=>{};
+ ctx.ga4Run_=()=>({rows:[]});
+ let changed=false;
+ ctx.replaceRowsForDates_=()=>{changed=true;};
+ assert.throws(()=>ctx.collectEntrances_('2026-09-14','2026-12-12',[],cfg,true),/Storico conservato/);
+ assert.equal(changed,false);
 });
