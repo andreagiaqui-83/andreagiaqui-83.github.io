@@ -3,9 +3,15 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/footer-contacts-verified.yml'
+      # Only the source script or an explicit dispatch should create a candidate.
       - '.github/scripts/footer_contacts.py'
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
 permissions:
   contents: write
 concurrency:
@@ -39,18 +45,13 @@ jobs:
           git push origin "HEAD:refs/heads/$branch"
           echo "CANDIDATE_READY $branch $(git rev-parse HEAD)"
           echo "Verified candidate: $branch $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-      - name: Save preview verification evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: footer-local-proof
-          path: ${{ runner.temp }}/footer-proof/
-          retention-days: 7
       - name: Verify actual public page and browser rendering
         run: python .github/scripts/footer_contacts.py live
-      - name: Save public verification evidence
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: footer-live-proof
-          path: ${{ runner.temp }}/footer-proof/
-          retention-days: 7
+          label: footer-proof
+          reports: footer-proof
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}

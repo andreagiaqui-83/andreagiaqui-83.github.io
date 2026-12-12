@@ -4,6 +4,12 @@ on:
     paths:
       - '.github/workflows/audit-autocad-performance.yml'
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
 permissions:
   contents: read
 jobs:
@@ -11,6 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions/qa-evidence
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -18,11 +28,13 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: |
+          cd "$RUNNER_TEMP"
           mkdir -p audit-results
           npx --yes lighthouse@12.8.2 'https://andreagiaquinto.it/lezioni-autocad/' --chrome-flags='--headless --no-sandbox' --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path=audit-results/mobile --quiet
           npx --yes lighthouse@12.8.2 'https://andreagiaquinto.it/lezioni-autocad/' --preset=desktop --chrome-flags='--headless --no-sandbox' --only-categories=performance,accessibility,best-practices,seo --output=json --output=html --output-path=audit-results/desktop --quiet
       - name: Summarize measured results
         run: |
+          cd "$RUNNER_TEMP"
           python - <<'PY'
           import json, os
           from pathlib import Path
@@ -41,10 +53,11 @@ jobs:
               for row in summary['reports']:
                   f.write('## '+row['file']+'\n\n'+json.dumps(row['scores'])+'\n\n'+json.dumps(row['metrics'])+'\n\n')
           PY
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: autocad-public-lighthouse
-          path: audit-results/
-          if-no-files-found: error
-          retention-days: 14
+          label: autocad-public-lighthouse
+          reports: audit-results
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}

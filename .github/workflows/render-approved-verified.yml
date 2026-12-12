@@ -3,9 +3,15 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/render-approved-verified.yml'
+      # Only the source script or an explicit dispatch should create a candidate.
       - '.github/scripts/render_verified.py'
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
 permissions:
   contents: write
 concurrency:
@@ -40,18 +46,13 @@ jobs:
           git push origin "HEAD:refs/heads/$branch"
           echo "CANDIDATE_READY $branch $(git rev-parse HEAD)"
           echo "Candidate: $branch, commit $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-      - name: Save pre-publication screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: render-local-proof
-          path: ${{ runner.temp }}/render-proof/
-          retention-days: 7
       - name: Verify real public HTML and JPEG on desktop and mobile
         run: python .github/scripts/render_verified.py live
-      - name: Save complete verification evidence
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: render-live-proof
-          path: ${{ runner.temp }}/render-proof/
-          retention-days: 7
+          label: render-proof
+          reports: render-proof
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}

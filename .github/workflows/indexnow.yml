@@ -33,9 +33,11 @@ jobs:
         env:
           INDEXNOW_REPORT: ${{ runner.temp }}/indexnow/report.json
         run: node scripts/submit-indexnow.cjs --submit
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: indexnow-${{ github.event.workflow_run.head_sha }}
-          path: ${{ runner.temp }}/indexnow/
-          retention-days: 30
+          label: indexnow
+          reports: indexnow
+          result: ${{ job.status }}
+          revision: ${{ github.event.workflow_run.head_sha }}

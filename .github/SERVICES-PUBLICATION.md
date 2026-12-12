@@ -1,5 +1,7 @@
 # Stato della landing servizi — 27 settembre 2026
 
+Per ogni aggiornamento applicare le [regole permanenti sulle prove GitHub Actions e sulla pubblicazione](ACTIONS-STORAGE.md).
+
 La landing principale https://andreagiaquinto.it/ è attiva.
 
 ## Regole correnti

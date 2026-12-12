@@ -4,8 +4,14 @@ on:
     branches: [main]
     paths:
       - '.github/scripts/services_training.py'
-      - '.github/workflows/services-training-verified.yml'
+      # Only the source script or an explicit dispatch should create a candidate.
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
 permissions:
   contents: write
 concurrency:
@@ -37,18 +43,13 @@ jobs:
           git push origin "HEAD:refs/heads/$branch"
           echo "CANDIDATE_READY $branch $(git rev-parse HEAD)"
           echo "Candidate: $branch, commit $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-      - name: Save pre-publication evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: services-training-local-proof
-          path: ${{ runner.temp }}/training-proof/
-          retention-days: 7
       - name: Verify final public page and real browser navigation
         run: python .github/scripts/services_training.py live
-      - name: Save verification evidence
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: services-training-live-proof
-          path: ${{ runner.temp }}/training-proof/
-          retention-days: 7
+          label: services-training-proof
+          reports: training-proof
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}

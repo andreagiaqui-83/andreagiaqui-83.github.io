@@ -3,6 +3,12 @@
 name: Historical AutoCAD 17.5 verification (manual)
 on:
   workflow_dispatch:
+    inputs:
+      evidence:
+        description: 'QA evidence on success (temporary 1 day, explicit approval or comparison 7 days)'
+        type: choice
+        options: [summary, temporary, approval]
+        default: summary
 permissions:
   contents: read
 concurrency:
@@ -25,20 +31,23 @@ jobs:
           cache: npm
       - name: Run isolated frontend and backend tests (no real email)
         run: |
-          mkdir -p qa-results
+          mkdir -p "$RUNNER_TEMP/qa-results"
           npm ci --ignore-scripts
           set -o pipefail
-          npm test | tee qa-results/unit-tests.txt
+          npm test | tee "$RUNNER_TEMP/qa-results/unit-tests.txt"
       - name: Install browser test dependencies
         run: |
           python -m pip install --disable-pip-version-check playwright==1.55.0
           python -m playwright install --with-deps chromium
       - name: Public page checks at thirteen widths (GET only)
+        env:
+          QA_OUTPUT: ${{ runner.temp }}/qa-results
         run: python .github/scripts/verify_autocad_175.py
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - name: Summarize QA and retain requested evidence or failure diagnostics
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/qa-evidence
         with:
-          name: autocad-17-5-public-verification
-          path: qa-results/
-          if-no-files-found: error
-          retention-days: 14
+          label: autocad-17-5-public-verification
+          reports: qa-results
+          result: ${{ job.status }}
+          mode: ${{ github.event.inputs.evidence || 'summary' }}

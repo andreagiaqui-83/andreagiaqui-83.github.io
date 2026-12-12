@@ -1,0 +1,4 @@
+# Optional local scratch root for RUNNER_TEMP and Python bytecode
+/qa-local/
+/actions/qa-evidence/__pycache__/
+/scripts/__pycache__/

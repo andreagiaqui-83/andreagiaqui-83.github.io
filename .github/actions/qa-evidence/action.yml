@@ -1,0 +1,40 @@
+name: QA summary and selective evidence
+description: Summarize local test results and retain diagnostics only on failure or request.
+inputs:
+  label:
+    description: Stable name of the check, including the browser for matrix jobs
+    required: true
+  reports:
+    description: Space-separated report directories or files directly inside RUNNER_TEMP
+    required: true
+  result:
+    description: Job status before collecting evidence
+    required: true
+  mode:
+    description: Explicit manual request for temporary or approval evidence
+    default: summary
+  revision:
+    description: Source revision checked by this job
+    default: ${{ github.sha }}
+runs:
+  using: composite
+  steps:
+    - name: Summarize the check and select diagnostic files
+      id: collect
+      if: ${{ !cancelled() }}
+      shell: bash
+      env:
+        QA_RESULT: ${{ inputs.result }}
+        QA_LABEL: ${{ inputs.label }}
+        QA_MODE: ${{ inputs.mode }}
+        QA_REVISION: ${{ inputs.revision }}
+        QA_REPORTS: ${{ inputs.reports }}
+      run: python3 "$GITHUB_ACTION_PATH/collect.py"
+    - name: Upload selected evidence once
+      if: ${{ !cancelled() && steps.collect.outputs.bundle != '' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.label }}-${{ inputs.revision }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ steps.collect.outputs.bundle }}
+        retention-days: ${{ steps.collect.outputs.days }}
+        if-no-files-found: error
