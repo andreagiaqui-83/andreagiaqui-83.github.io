@@ -15,7 +15,13 @@ Pubblicazione autorizzata dal prompt originale fornito dall’autore. Pagina uni
 
 Lo ZIP è l’originale rinominato, non ricompresso. La Guida online e quella offline sono entrambe identiche all’HTML ricevuto. **Questa richiesta esplicita sostituisce le precedenti istruzioni di aggiungere menu, footer, metadati o correzioni editoriali nella Guida web.** Registrata come `kind: artifact`, è esclusa dai generatori del sito e verificata separatamente per integrità, collegamenti, comandi, ricerca e layout. Il pulsante offline conserva `download="Guida_AG_CAD_Tools_2.5.html"`.
 
-La regola Cloudflare `Originale Guida AG CAD Tools`, ID `00aa2a3b68ed45e3ba3fac08b821e284`, disattiva esclusivamente Email Obfuscation sull’host `andreagiaquinto.it` e sul percorso esatto della Guida web, per conservarne l’impronta. Nessuna modifica generale alle protezioni o al tracking.
+### Integrità della Guida in produzione
+
+Su `andreagiaquinto.it` l'eccezione per l'offuscamento email tutela i tre documenti HTML della release (Guida, Compatibilità e Sostieni). Dal 12 dicembre 2026 una seconda regola esclude dall'inserimento automatico di Cloudflare Web Analytics soltanto il percorso esatto `/downloads/ag-cad-tools/AG_CAD_Tools_Help.html`. Le visite a questo documento non vengono misurate da quello script. Conservare il monitoraggio delle altre pagine e il tracciamento dei clic sul sito.
+
+Per ogni rilascio confrontare con l'originale anche la risposta HTML ricevuta aprendo la Guida dai pulsanti su desktop e mobile. Un controllo con il solo fetch può non rilevare le modifiche apportate durante la navigazione. Eseguire `node .github/scripts/check_download_buttons.cjs` insieme ai controlli degli originali e alla prova offline. Non eliminare script dal corpo della risposta prima del confronto. Se il percorso cambia, verificare la copertura delle regole senza estendere automaticamente le eccezioni.
+
+### Trasferimento degli originali
 
 Il trasferimento GitHub in parti usa il workflow già esistente. Prima della sostituzione controlla hash e dimensione di tutti gli originali, e l’hash della precedente versione se esistente. Rimuove tutte le parti prima del merge. Una differenza inattesa interrompe la sostituzione.
 
