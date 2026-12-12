@@ -19,20 +19,16 @@ async function axe(page,include){await page.addScriptTag({path:'node_modules/axe
    let response=await page.goto(base+'/',{waitUntil:'networkidle'});assert.equal(response.status(),200);await reject(page);
    const reviewLink=page.locator('#recensioni a[href="#lascia-recensione"]');assert.equal(await reviewLink.count(),1);await reviewLink.click();assert.equal(new URL(page.url()).hash,'#lascia-recensione');assert.equal(await page.locator('#reviewForm').isVisible(),true);assert.equal(env.writes.length,0);
    response=await page.goto(base+'/preventivo/?servizio=scan-bim',{waitUntil:'networkidle'});assert.equal(response.status(),200);await reject(page);
-   assert.equal(await page.locator('input[data-service="scanbim"]').isChecked(),true);
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'quote step 1 overflow '+width);
-   for(const id of ['directFiles','cloudLink','contactNotes','contactName','contactEmail','contactPhone'])assert.equal(await page.locator('#'+id).isVisible(),true,id);
-   assert.equal(await page.locator('.quote-step,.quote-progress,#estimateRange').count(),0);
-   assert.match(await page.locator('#fileHelp').innerText(),/link cloud/i);
-   const autofill={contactName:'name',contactEmail:'email',contactPhone:'tel'};
-   for(const [id,value] of Object.entries(autofill))assert.equal(await page.locator('#'+id).getAttribute('autocomplete'),value);
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'quote final overflow '+width);
+   assert.match(await page.locator('.direct-topic').innerText(),/Scan to BIM/);
+   assert.equal(await page.locator('main form,input[type=file]').count(),0);
+   assert.equal(await page.locator('.direct-links a:visible').count(),3);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'contact overflow '+width);
    if(engine==='chromium'&&[390,1440].includes(width)){await page.screenshot({animations:'disabled',path:path.join(out,stage+'-preventivo-'+width+'.png'),fullPage:true});}
-   if(engine==='chromium'&&width===390)await axe(page,['.quote-app']);
+   if(engine==='chromium'&&width===390)await axe(page,['.direct-quote']);
    response=await page.goto(base+'/lezioni-autocad/',{waitUntil:'networkidle'});assert.equal(response.status(),200);await reject(page);assert.equal(await page.locator('.breadcrumb').count(),0);assert.equal(await page.locator('.sg-brand').getAttribute('href'),'/');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'lessons overflow');
    assert.deepEqual(env.errors,[]);assert.deepEqual(env.google,[]);assert.equal(env.writes.length,0);report.push({engine,width,status:'PASS'});await env.ctx.close();
   }
-  const env=await context(390,false),page=await env.ctx.newPage();await page.goto(base+'/lezioni-autocad/');assert.equal(await page.locator('.sg-brand').getAttribute('href'),'/');await page.goto(base+'/preventivo/');assert.equal(await page.locator('.sg-brand').getAttribute('href'),'/');assert.equal(env.writes.length,0);await env.ctx.close();await browser.close();browser=null;
+  const env=await context(390,false),page=await env.ctx.newPage();await page.goto(base+'/lezioni-autocad/');assert.equal(await page.locator('.sg-brand').getAttribute('href'),'/');await page.goto(base+'/preventivo/');assert.equal(await page.locator('.sg-brand').getAttribute('href'),'/');assert.equal(await page.locator('.direct-links a:visible').count(),3);assert.equal(env.writes.length,0);await env.ctx.close();await browser.close();browser=null;
  }
  fs.writeFileSync(path.join(out,stage+'-form-guidance.json'),JSON.stringify(report,null,2));console.log('GUIDED PREVENTIVO VERIFIED',report.length);
 }catch(error){fs.writeFileSync(path.join(out,'failure.txt'),String(error.stack||error));console.error(error);process.exitCode=1;}finally{await browser?.close();server?.close();}})();

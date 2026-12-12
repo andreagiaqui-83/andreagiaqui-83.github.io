@@ -245,3 +245,11 @@ Il sorgente di questa cartella li include in `GA4_Site_Events` e in due righe se
 La prova completa di `runDailyGoogleReporting` è terminata alle 17:03:54 (Europe/Rome), dopo un primo tentativo interrotto: tutte le 13 raccolte in `Reporting_Status` hanno nuovi orari di verifica e stato `OK`. Confermato l'unico attivatore temporale già presente; nessuna modifica a pianificazione, manifest, permessi o servizi gratuiti.
 
 Il report considera l'ultima giornata completa. La prova del 5 dicembre aggiorna il 4 dicembre, senza aggiungere le righe recensioni a una data anteriore all'attivazione. Le due righe sono previste dal report automatico del 6 dicembre, riferito al 5 dicembre, con l'ordinario ritardo di elaborazione dei dati GA4. Nessun clic reale di collaudo, invio di recensioni o costo aggiunto.
+
+## Andamento sito, 12 dicembre 2026
+
+Il riepilogo privato confronta intervalli di 7, 28 e 90 giorni con i precedenti. Per GA4 si chiude a ieri nel fuso di Roma. Per Search Console vale l’ultima data definitiva del report, nel fuso della sorgente. Verificare sempre giorni disponibili e stato della raccolta. I periodi incompleti sono indicati come n.d. Conservare le schede sorgente e il loro storico.
+
+I clic su telefono, WhatsApp ed email della pagina Preventivo sono dettagli di contact_click e non vanno sommati al totale. Non rappresentano messaggi ricevuti. Per AG CAD Tools tenere distinti EXE, ZIP, Guida web, Guida offline e copia del collegamento. Un clic o una richiesta HTTP non dimostrano un’installazione. I conteggi per le recensioni esterne indicano l’apertura di un collegamento.
+
+Lo script in questa cartella è una sorgente di progetto. Il rilascio del sito non aggiorna automaticamente il progetto Apps Script collegato al foglio. Prima di sostituirlo confrontare la copia attiva e mantenere configurazione, proprietà e trigger esistenti. Dopo la prima raccolta verificare GA4_Entrances, GSC_Indexing, Reporting_Status e le date di disponibilità. Non creare un secondo trigger. Non pubblicare dati analitici, identificatori privati o credenziali nel repository.

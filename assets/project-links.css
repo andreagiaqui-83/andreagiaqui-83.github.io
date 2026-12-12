@@ -1,0 +1,25 @@
+.project-panel{padding:clamp(34px,5vw,68px) 0;color:#112e3e;background:#e8f4f1}
+.project-panel .wrap{max-width:1080px}
+.project-panel h2{color:#102d3c;max-width:28ch;margin:12px 0;font-size:clamp(1.7rem,3.8vw,2.7rem);line-height:1.12;letter-spacing:-.03em}
+.project-panel p{max-width:76ch;line-height:1.65;color:#284b57}
+.project-panel p a{font-weight:700;color:#075c67;text-decoration:underline;text-underline-offset:3px}
+.project-panel .eyebrow{color:#13636b}
+.project-links{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.project-links a,.project-dock a{display:flex;justify-content:center;align-items:center;text-align:center;min-height:46px;font-weight:700;line-height:1.3;text-decoration:none;border:1px solid #126572;background:white;color:#0c5965;border-radius:12px;padding:12px 18px;overflow-wrap:anywhere;box-sizing:border-box}
+.project-panel:not(.project-learning) .project-links a:last-child,.project-dock a:first-child{background:#086470;color:white}
+.project-links a:hover,.project-dock a:hover,.project-panel:not(.project-learning) .project-links a:last-child:hover{background:#102e3e;color:white}
+.project-panel a:focus-visible,.project-dock a:focus-visible,.pc-copy button:focus-visible{outline:3px solid #a34915;outline-offset:3px}
+.project-learning{background:#f2f6f7}
+.project-dock,.pc-copy{display:none}
+@media(max-width:800px){
+ .project-links a{flex:1 1 190px}
+ .pc-copy:not([hidden]){display:grid;justify-items:start;gap:4px;margin:12px 0;max-width:100%;font-size:.92rem}
+ .pc-copy button{border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:bold;padding:10px 14px;min-height:44px;border-radius:12px;cursor:pointer;text-align:start}
+ .pc-copy input{width:100%;max-width:100%;min-width:0;font:inherit;padding:8px;box-sizing:border-box}
+}
+@media(max-width:800px) and (min-height:440px){
+ html:has(.project-dock){scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ html:not(.sg-menu-open):not(:has(dialog[open],input:focus,select:focus,textarea:focus,[contenteditable=true]:focus)) .project-dock:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;inset:auto 0 0;z-index:30;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:white;box-shadow:0 -4px 20px #102f4017;border-top:1px solid #cfe0e0}
+ .project-dock a{font-size:.95rem;padding:10px 6px}
+}
+@media print{.project-dock,.pc-copy{display:none!important}}

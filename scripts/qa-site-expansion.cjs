@@ -21,14 +21,11 @@ await p.waitForFunction(()=>{const image=document.querySelector('.project-visual
 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 if([390,1440].includes(width))for(const [selector,name] of [['.project-intro','project-intro'],['.project-compare','project-compare'],['.project-example','project-example'],['.project-scope','project-scope']])await p.locator(selector).screenshot({path:path.join(proof,name+'-'+width+'.png')});
 await p.goto(base+'/preventivo/',{waitUntil:'networkidle'});
-if([390,1440].includes(width))await p.locator('#cloudLink').locator('..').screenshot({path:path.join(proof,'cloud-guidance-'+width+'.png')});
-assert.equal(await p.locator('#cadMaterialHelp').isVisible(),false);assert.equal(await p.locator('#scanMaterialHelp').isVisible(),false);
-await p.locator('[data-service=autocad2d]').check();assert.ok(await p.locator('#cadMaterialHelp').isVisible());assert.equal(await p.locator('#scanMaterialHelp').isVisible(),false);
-await p.locator('[data-service=scanbim]').check();assert.ok(await p.locator('#scanMaterialHelp').isVisible());
-await p.locator('#contactNotes').fill('Indicazioni riservate conservate al cambio degli elaborati.');
-if([390,1440].includes(width)){await p.locator('#quoteServices').screenshot({path:path.join(proof,'quote-material-guidance-'+width+'.png')});await p.locator('#tariffe').screenshot({path:path.join(proof,'quote-prices-'+width+'.png')});}
-await p.locator('[data-service=autocad2d]').uncheck();assert.equal(await p.locator('#cadMaterialHelp').isVisible(),false);assert.ok(await p.locator('#scanMaterialHelp').isVisible());assert.ok((await p.locator('#contactNotes').inputValue()).includes('riservate'));
-await p.locator('[data-service=scanbim]').uncheck();assert.equal(await p.locator('#scanMaterialHelp').isVisible(),false);assert.equal(posts.length,2);
+assert.equal(await p.locator('main input[type=file],#estimateForm').count(),0);
+assert.equal(await p.locator('.direct-links a:visible').count(),3);
+await p.locator('summary.quote-wrap').click();assert.ok(await p.locator('#tariffe .quote-price-card').first().isVisible());
+if([390,1440].includes(width))await p.locator('.direct-grid').screenshot({path:path.join(proof,'quote-contacts-'+width+'.png')});
+assert.equal(posts.length,2);
 await p.goto(base+'/',{waitUntil:'networkidle'});assert.equal(await p.locator('#tariffe .price-card').count(),4);assert.equal(await p.locator('#tariffe a[href="/preventivo/"]').count(),1);assert.equal(await p.locator('#tariffe a[href="/disegnatore-online/#compenso-a-progetto"]').count(),1);
 if([390,1440].includes(width)){await p.locator('#tariffe').screenshot({path:path.join(proof,'home-prices-'+width+'.png')});if(width===1440){await p.evaluate(()=>scrollTo(0,0));await p.locator('.sg-header').screenshot({path:path.join(proof,'uniform-menu-'+width+'.png')});}}
 await p.locator('#tariffe a[href="/disegnatore-online/#compenso-a-progetto"]').click();await p.waitForURL('**/disegnatore-online/#compenso-a-progetto');assert.ok(await p.locator('#projectPriceTitle').isVisible());
@@ -47,6 +44,28 @@ assert.ok(await p.locator('#reviewForm').isVisible());assert.equal(posts.length,
 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 if([390,1440].includes(width))await p.locator('[data-review-share]').screenshot({path:path.join(proof,(route==='/'?'services':'lessons')+'-review-share-'+width+'.png')});
 }
+await p.goto(base+'/ag-cad-tools/',{waitUntil:'networkidle'});
+if(width<=800){
+ await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>{window.__copied=v;}}}));
+ await p.locator('.pc-copy-trigger').click();
+ assert.equal(await p.evaluate(()=>window.__copied),'https://andreagiaquinto.it/ag-cad-tools/#download');
+ await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied');}}}));
+ await p.locator('.pc-copy-trigger').click();assert.ok(await p.locator('.pc-copy input').isVisible());
+ await p.locator('.pc-copy input').blur();
+}
+for(const [url,start,end] of [['/ag-cad-tools/','#architettura','#download'],['/pdf-in-dwg/','.service-example','.service-contact']]){
+ await p.goto(base+url,{waitUntil:'networkidle'});const dock=p.locator('.project-dock');
+ assert.equal(await dock.isVisible(),false);
+ await p.locator(start).evaluate(e=>e.scrollIntoView({behavior:'instant'}));
+ if(width<=800){
+  await dock.waitFor({state:'visible'});
+  await p.locator('.sg-toggle').click();await dock.waitFor({state:'hidden'});await p.locator('.sg-toggle').click();
+  await dock.waitFor({state:'visible'});
+  await p.locator('[data-consent-open]').first().evaluate(e=>e.click());await dock.waitFor({state:'hidden'});
+  await p.getByRole('button',{name:'Rifiuta facoltativi'}).click();await dock.waitFor({state:'visible'});
+ }else assert.equal(await dock.isVisible(),false);
+ await p.locator(end).evaluate(e=>e.scrollIntoView({behavior:'instant'}));await dock.waitFor({state:'hidden'});
+}
 console.log('EXPANSION PASS',width);await ctx.close();}
 const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:900}}),p=await nojs.newPage();await p.goto(base+'/portfolio/');await p.locator('.sg-services > summary').click();assert.equal(await p.locator('.sg-nav > a:visible').count(),6);
 // Portfolio is online-only, including individual case studies; image galleries remain accessible without JavaScript.
@@ -54,5 +73,5 @@ assert.equal(await p.locator('a[href$=".pdf"],a[href*="/downloads/portfolio/"],a
 assert.ok(await p.locator('main .ag-art img[src^="/assets/portfolio/"]').count()>0);
 assert.ok(await p.locator('main .ag-art img').first().isVisible());
 await p.locator('main .ag-art img').first().evaluate(image=>image.complete&&image.naturalWidth>0||new Promise((resolve,reject)=>{image.addEventListener('load',resolve,{once:true});image.addEventListener('error',reject,{once:true});}));
-assert.ok(await p.locator('main a[href$="/preventivo/"]').count()>0);
+assert.ok(await p.locator('main a[href^="/preventivo/"]').count()>0);
 await nojs.close();}finally{await browser?.close();server?.close();}})().catch(e=>{console.error(e);process.exitCode=1});

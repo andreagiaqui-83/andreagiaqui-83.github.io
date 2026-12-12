@@ -27,13 +27,13 @@ async function axe(page,selectors){await page.addScriptTag({path:'node_modules/a
    const env=await envFor(width),page=await env.ctx.newPage();
    await page.goto(base+'/preventivo/?servizio=docfa',{waitUntil:'networkidle'});
    const reject=page.getByRole('button',{name:'Rifiuta facoltativi'});if(await reject.isVisible())await reject.click();
-   const docfa=page.locator('input[data-service="docfa"]');assert.equal(await docfa.isChecked(),true);
+   assert.match(await page.locator('.direct-topic').innerText(),/DOCFA/);
    assert.equal(await page.locator('.sg-header').count(),1);assert.equal(await page.locator('.breadcrumb .page-back-button').count(),0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),engine+' '+width+' preventivo overflow');
-   assert.equal(await page.locator('#contactNotes').isVisible(),true);assert.equal(await page.locator('#directFiles').isVisible(),true);
+   assert.equal(await page.locator('.direct-links a').count(),3);assert.equal(await page.locator('main form,input[type=file]').count(),0);
    if(width<=430){const toggle=page.locator('.sg-toggle');assert.equal(await toggle.isVisible(),true);await toggle.click();assert.equal(await page.locator('.sg-nav').isVisible(),true);assert.equal(await page.locator('.sg-nav a').count(),11);assert.ok(await page.locator('.sg-nav').evaluate(e=>e.scrollHeight>=e.clientHeight));await toggle.click();}
    if(engine==='chromium'&&[390,1440].includes(width)){await page.screenshot({animations:'disabled',path:path.join(out,stage+'-preventivo-docfa-'+width+'.png')});}
-   if(engine==='chromium'&&width===390)await axe(page,['.quote-app']);
+   if(engine==='chromium'&&width===390)await axe(page,['.direct-quote']);
    assert.deepEqual(env.errors,[]);assert.deepEqual(env.google,[]);assert.equal(env.writes.length,0);report.push({engine,width,page:'preventivo-docfa',status:'PASS'});await env.ctx.close();
   }
   for(const width of [390,1440]){

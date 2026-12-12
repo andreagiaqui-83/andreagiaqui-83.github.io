@@ -96,7 +96,7 @@
     configure();
     document.dispatchEvent(new CustomEvent('ag:consentchange',{detail:{...choice}}));
   }
-  const allowedEvents = new Set(['page_view','cta_click','contact_click','review_read_click','review_write_click','form_view','form_start','form_complete','form_submit_attempt','form_error','generate_lead','service_quote_success','plugin_installer_download','scroll_depth']);
+  const allowedEvents = new Set(['quote_phone_click','quote_email_click','quote_whatsapp_click','plugin_pc_link_copy','plugin_zip_click','plugin_offline_guide_click','plugin_web_guide_click','page_view','cta_click','contact_click','review_read_click','review_write_click','form_view','form_start','form_complete','form_submit_attempt','form_error','generate_lead','service_quote_success','plugin_installer_download','scroll_depth']);
   function track(name,values={}) {
     if (testSession || !allowedEvents.has(name)) return;
     if (name === 'service_quote_success' && !['services','preventivo'].includes(document.body.dataset.pageType)) return;
@@ -160,10 +160,21 @@
     if(anchor.dataset.cta)track('cta_click',{cta_id:anchor.dataset.cta});
     const href=anchor.getAttribute('href')||'';
     const method=href.startsWith('tel:')?'phone':href.startsWith('mailto:')?'email':/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)?'whatsapp':'';
-    if(method)track('contact_click',{contact_method:method});
+    if(method) {
+      track('contact_click',{contact_method:method});
+      if(document.body.dataset.pageType==='preventivo' && anchor.closest('.direct-links'))track('quote_'+method+'_click');
+    }
     try {
       const url=new URL(href,location.href);
       const installer=/^\/downloads\/ag-cad-tools\/(AG_CAD_Tools_\d+(?:\.\d+){1,3}_Setup\.exe)$/.exec(url.pathname);
+      if(url.origin===location.origin && document.body.dataset.pageType==='plugin-ag-cad-tools'){
+        const file=url.pathname.split('/').pop();
+        if(url.pathname==='/downloads/ag-cad-tools/'+file){
+          if(/^AG_CAD_Tools_\d+(?:\.\d+){1,3}_Windows_x64\.zip$/.test(file)) track('plugin_zip_click');
+          if(/^Guida_AG_CAD_Tools_\d+(?:\.\d+){1,3}\.html\.download$/.test(file)) track('plugin_offline_guide_click');
+          if(file==='AG_CAD_Tools_Help.html') track('plugin_web_guide_click');
+        }
+      }
       if(url.origin===location.origin&&installer)track('plugin_installer_download',{file_name:installer[1]});
     } catch (_) {}
   });

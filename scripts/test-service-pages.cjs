@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),cp=require('node:child_process'),{JSDOM}=require('jsdom');
 const slugs=['pdf-in-dwg','pdf-in-revit-bim','nuvole-di-punti-cad-bim','render-planimetrie-commerciali'];
 const read=file=>new JSDOM(fs.readFileSync(file,'utf8')).window.document;
-test('The Home content matches the approved content and responsive image variants',()=>{assert.equal(crypto.createHash('sha256').update(read('index.html').querySelector('main').outerHTML).digest('hex'),'d09bf292a68f87942961185d1e6160d9a6b8f0d7042ce20a3eb92229b2190e40');});
+test('The Home content matches the approved content and responsive image variants',()=>{assert.equal(crypto.createHash('sha256').update(read('index.html').querySelector('main').outerHTML).digest('hex'),'04b3d0d6da7b5a46650ef016f790ab51c27b69da5c3bdca2706e2f1b4a0822b7');});
 test('Each service has distinct metadata, matching visible FAQs and valid contextual destinations',()=>{
  const titles=new Set();
  for(const slug of slugs){const d=read(slug+'/index.html');titles.add(d.title);assert.equal(d.querySelector('link[rel=canonical]').href,'https://andreagiaquinto.it/'+slug+'/');const g=JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent)['@graph'];assert.equal(g.find(n=>n['@type']==='Service').provider['@id'],'https://andreagiaquinto.it/#andrea');
@@ -13,7 +13,10 @@ test('Each service has distinct metadata, matching visible FAQs and valid contex
  for(const item of crumb.itemListElement)assert.ok(item.name&&fs.existsSync(new URL(item.item).pathname.slice(1)+'index.html'));
  for(const a of d.querySelectorAll('main a[href^="/"]')){const u=new URL(a.href,'https://andreagiaquinto.it');const file=u.pathname.slice(1)+(u.pathname.endsWith('/')?'index.html':'');assert.ok(fs.existsSync(file),slug+' '+a.href);if(u.hash)assert.ok(read(file).getElementById(u.hash.slice(1)),a.href);assert.ok(!u.search.includes('utm_'),'Internal links must not reset attribution');}
  for(const im of d.querySelectorAll('main img')){const imagePath=new URL(im.getAttribute('src'),'https://andreagiaquinto.it').pathname.slice(1);assert.ok(fs.existsSync(imagePath),slug+' '+imagePath);assert.ok(im.hasAttribute('width')&&im.hasAttribute('height')&&im.alt);}
- for(const dest of ['/preventivo/','/disegnatore-online/#metodo-di-lavoro','/contatti/','mailto:andrea.giaqui@gmail.com'])assert.ok(d.querySelector(`main a[href="${dest}"]`));
+ const quote=[...d.querySelectorAll('main a[href^="/preventivo/"]')];
+ assert.ok(quote.length>=4);assert.ok(quote.every(a=>a.href==='/preventivo/?servizio='+['pdf-dwg','pdf-revit','nuvole','immobili'][slugs.indexOf(slug)]+'#richiesta'));
+ if(slug==='pdf-in-dwg')assert.ok(d.querySelector('.service-hero a[href="/portfolio/#scansioni"]'));
+ for(const dest of ['/disegnatore-online/#metodo-di-lavoro','/contatti/','mailto:andrea.giaqui@gmail.com'])assert.ok(d.querySelector(`main a[href="${dest}"]`));
  }
  assert.equal(titles.size,4);
 });

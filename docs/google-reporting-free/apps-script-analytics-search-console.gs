@@ -100,7 +100,8 @@ function runDailyGoogleReporting() {
 function collectServiceIndexing_(cfg) {
   const date=dateOffset_(0,cfg.TIMEZONE || 'Europe/Rome'), site=detectSearchConsoleSite_(cfg);
   ensureSiteSheet_('GSC_Indexing', ['Date','URL','CheckedAt','Verdict','Coverage','LastCrawl','GoogleCanonical','UserCanonical','FetchState']);
-  const paths=['/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/render-planimetrie-commerciali/'];
+  const paths=['/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/render-planimetrie-commerciali/',
+    '/', '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/'];
   const rows=paths.map(path=>{
     const url='https://'+cfg.SITE_DOMAIN+path;
     const data=gscFetch_('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect','post',{inspectionUrl:url,siteUrl:site,languageCode:'it-IT'});
@@ -214,7 +215,8 @@ function collectSiteMeasurementRolling_(days, cfg) {
 
 function collectSiteMeasurement_(date, cfg) {
   const names = ['form_view', 'form_start', 'form_complete', 'form_submit_attempt', 'form_error',
-    'service_quote_success', 'generate_lead', 'contact_click', 'cta_click', 'plugin_installer_download', 'review_read_click', 'review_write_click'];
+    'service_quote_success', 'generate_lead', 'contact_click', 'cta_click', 'plugin_installer_download', 'review_read_click', 'review_write_click',
+    'plugin_zip_click', 'plugin_offline_guide_click', 'plugin_web_guide_click', 'plugin_pc_link_copy', 'quote_phone_click', 'quote_whatsapp_click', 'quote_email_click'];
   const filter = {andGroup: {expressions: [
     {filter: {fieldName: 'eventName', inListFilter: {values: names, caseSensitive: true}}},
     {filter: {fieldName: 'hostName', inListFilter: {values: [cfg.SITE_DOMAIN, 'www.' + cfg.SITE_DOMAIN], caseSensitive: false}}}
@@ -263,7 +265,14 @@ function addSiteMeasurementSummary_(rows, generatedAt, date) {
   const note = state[2] + ' Eventi misurati, non totale delle richieste ricevute via email.';
   addReportRow_(rows, generatedAt, date, 'GA4 sito', 'Preventivi confermati · service_quote_success', total('service_quote_success', ['/', '/preventivo/']), note);
   addReportRow_(rows, generatedAt, date, 'GA4 sito', 'Richieste lezioni · generate_lead', total('generate_lead', ['/lezioni-autocad/']), note);
-  for (const event of ['form_view', 'form_start', 'form_submit_attempt', 'form_error']) {
+  if (date >= '2026-12-12') {
+    for (const [event, label] of [['quote_phone_click','Telefono'],['quote_whatsapp_click','WhatsApp'],['quote_email_click','Email']]) {
+      addReportRow_(rows, generatedAt, date, 'Preventivo · contatti', label, total(event, ['/preventivo/']), 'Clic sui recapiti principali. Non prova l’invio o la chiamata. ' + state[2]);
+    }
+    for (const [event, label] of [['plugin_zip_click','Pacchetto ZIP'],['plugin_offline_guide_click','Guida offline'],['plugin_web_guide_click','Guida web'],['plugin_pc_link_copy','Link per PC copiato']]) {
+      addReportRow_(rows, generatedAt, date, 'AG CAD Tools · azioni', label, total(event, ['/ag-cad-tools/']), 'Clic o copia confermata, senza dati di installazione. ' + state[2]);
+    }
+  } else for (const event of ['form_view', 'form_start', 'form_submit_attempt', 'form_error']) {
     addReportRow_(rows, generatedAt, date, 'GA4 Preventivo', event, total(event, ['/preventivo/']), 'Interazione o tentativo, non contatto acquisito. ' + state[2]);
   }
   if (date >= '2026-12-05') {
@@ -311,9 +320,47 @@ function collectSiteWideReporting_(days, cfg) {
     ['GA4_Site_Devices', collectGa4SiteDevicesRange_],
     ['GA4_Site_Geo', collectGa4SiteGeoRange_],
     ['GA4_Downloads', collectGa4DownloadsRange_],
-    ['GA4_Downloads_ByFile', collectGa4DownloadsByFileRange_]
+    ['GA4_Downloads_ByFile', collectGa4DownloadsByFileRange_],
+    ['GA4_Entrances', collectEntrances_]
   ];
   return jobs.map(job => runReportingJob_(job[0], startDate, endDate, () => job[1](startDate, endDate, dates, cfg)));
+}
+
+// Manual backfill for the entry tab only. Do not reset unrelated historical series.
+function refreshEntryHistory() {
+  const lock=LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const cfg=getConfig_(), tz=cfg.TIMEZONE || 'Europe/Rome';
+    const dates=Array.from({length:90},(_,k)=>dateOffset_(k-90,tz));
+    const status=runReportingJob_('GA4_Entrances',dates[0],dates[89],()=>{
+      collectEntrances_(dates[0],dates[89],dates,cfg,true);
+    });
+    if (status!=='OK') throw new Error('Verificare GA4_Entrances in Reporting_Status.');
+  } finally {lock.releaseLock();}
+}
+
+// Aggregate recognised public paths only. Never persist query strings or arbitrary paths.
+function collectEntrances_(startDate, endDate, dates, cfg, history) {
+  const name = 'GA4_Entrances';
+  ensureSiteSheet_(name, ['Date', 'Landing', 'Sessions', 'EngagedSessions']);
+  const data = ga4Run_(['date','landingPage'], ['sessions','engagedSessions'], startDate, endDate, siteHostFilter_(cfg), cfg);
+  if (history && (!(data.rows || []).length || reportWarnings_.length)) throw new Error('Dati di ingresso incompleti. Storico conservato.');
+  const known = new Set(['/','/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/render-planimetrie-commerciali/',
+    '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/']);
+  const summary = new Map();
+  for (const r of data.rows || []) {
+    const date=ga4DateIso_(r.dimensionValues[0].value);
+    const path=String(r.dimensionValues[1].value||'').split(/[?#]/)[0].replace(/index\.html$/,'');
+    const key=path.replace(/^https?:\/\/(?:www\.)?andreagiaquinto\.it(?=\/)/i,'');
+    const slug=key.replace(/^\/+|\/+$/g,'');
+    const route=slug ? '/'+slug+'/' : key==='/' ? '/' : '';
+    const page=known.has(route) ? route :
+      (!key || key==='(not set)' ? 'Non attribuita' : 'Altra pagina');
+    const id=date+'|'+page, line=summary.get(id)||[date,page,0,0];
+    line[2]+=Number(r.metricValues[0].value||0);line[3]+=Number(r.metricValues[1].value||0);summary.set(id,line);
+  }
+  replaceRowsForDates_(name, dates, [...summary.values()]);
 }
 
 function siteHostFilter_(cfg) {

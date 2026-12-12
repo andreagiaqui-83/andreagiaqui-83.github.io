@@ -1,7 +1,7 @@
 // The former calculator is intentionally replaced by a direct request form.
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM}=require('jsdom');
-const html=fs.readFileSync('preventivo/index.html','utf8'),source=fs.readFileSync('assets/preventivo.js','utf8'),sid='11111111-1111-4111-8111-111111111111';
+const html=require('../.github/fixtures/quote-legacy.cjs').html,source=require('../.github/fixtures/quote-legacy.cjs').code,sid='11111111-1111-4111-8111-111111111111';
 const pause=()=>new Promise(r=>setTimeout(r,30));
 function ui(query=''){const dom=new JSDOM(html,{url:'https://andreagiaquinto.it/preventivo/'+query,runScripts:'outside-only'}),w=dom.window,d=w.document,events=[];w.AGTracking={track:(name,data)=>events.push({name,data})};w.eval(source);const val=(id,value)=>{const el=d.getElementById(id);if(el.type==='checkbox')el.checked=value;else el.value=value;el.dispatchEvent(new w.Event('input',{bubbles:true}));};const select=id=>d.querySelector('[data-service="'+id+'"]').checked=true;const submit=()=>d.querySelector('#estimateForm').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));val('contactName','Mario Rossi');val('contactEmail','qa@example.invalid');val('privacy',true);return{w,d,events,val,select,submit,close:()=>w.close()};}
 test('All incoming service links preselect the appropriate deliverable without hiding the form',()=>{for(const [q,id] of [['scan-bim','scanbim'],['render','render'],['interior-design','interior'],['docfa','docfa'],['autocad-2d','autocad2d']]){const f=ui('?servizio='+q);assert.ok(f.d.querySelector('[data-service="'+id+'"]').checked);assert.equal(f.d.querySelector('#contactName').disabled,false);f.close();}});
