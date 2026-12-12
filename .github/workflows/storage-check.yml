@@ -1,0 +1,50 @@
+name: Public file integrity before and after CI changes
+on:
+  push:
+    branches: ['release/site-actions-storage-20261212']
+    paths: ['.github/workflows/storage-check.yml', '.github/scripts/check_download_buttons.cjs', '.github/actions/qa-evidence/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+      options: --user 1001 --shm-size=1g
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Measure dependency caches separately
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node - <<'JS'
+          fetch(process.env.GITHUB_API_URL+'/repos/'+process.env.GITHUB_REPOSITORY+'/actions/cache/usage',{headers:{authorization:'Bearer '+process.env.GH_TOKEN}}).then(async r=>{
+            if(!r.ok) return console.log('Cache metrics unavailable',r.status);
+            const {active_caches_count,active_caches_size_in_bytes}=await r.json();
+            console.log('Dependency cache count and bytes',active_caches_count,active_caches_size_in_bytes);
+          }).catch(()=>console.log('Cache metrics unavailable'));
+          JS
+      - run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright@1.58.2
+      - name: Download via visible buttons and test BlockHub
+        run: node .github/scripts/check_download_buttons.cjs
+      - name: Check public manifest and original files
+        if: ${{ !cancelled() }}
+        run: node scripts/verify-published-downloads.cjs
+      - name: Home and guide online and offline in three engines
+        if: ${{ !cancelled() }}
+        run: node scripts/qa-ag25-release.cjs live
+      - name: Simulate the quote journey with intercepted requests
+        if: ${{ !cancelled() }}
+        run: node scripts/qa-preventivo-flow.cjs live
+      - name: Verify public pages and read-only APIs
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/plugins_qa.cjs live
