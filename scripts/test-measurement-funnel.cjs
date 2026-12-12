@@ -1,8 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM}=require('jsdom');
-const code=fs.readFileSync('assets/measurement.js','utf8'),quoteCode=fs.readFileSync('assets/preventivo.js','utf8');
+const code=fs.readFileSync('assets/measurement.js','utf8'),quoteCode=require('../.github/fixtures/quote-legacy.cjs').code;
 const accepted={version:2,expires:Date.now()+100000,analytics:true,marketing:true};
 function fixture({type='preventivo',stored=null,url='https://andreagiaquinto.it/preventivo/',testStored=false,storageFails=false}={}){
- const w=new JSDOM(fs.readFileSync('preventivo/index.html','utf8'),{url,runScripts:'outside-only',pretendToBeVisual:true}).window;
+ const w=new JSDOM(require('../.github/fixtures/quote-legacy.cjs').html,{url,runScripts:'outside-only',pretendToBeVisual:true}).window;
  w.document.body.dataset.pageType=type;w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
  w.AG_MEASUREMENT={ga4Id:'G-TESTFIXTURE',adsId:'',conversionMode:'ga4_import',consentVersion:2};
  if(stored)w.localStorage.setItem('ag_cookie_preferences',JSON.stringify(stored));
@@ -63,5 +63,16 @@ test('Installer events exclude unapproved origins, arbitrary filenames and priva
   }
   assert.equal(count(w,'plugin_installer_download'),stored?1:0);
   assert.ok(!JSON.stringify(events(w)).includes('PRIVATE'));w.close();
+ }
+});
+test('Plugin actions keep consent and separate a guide, ZIP, clipboard and installer',()=>{
+ for(const stored of [null,accepted]){
+  const {w}=fixture({type:'plugin-ag-cad-tools',url:'https://andreagiaquinto.it/ag-cad-tools/',stored});
+  for(const name of ['AG_CAD_Tools_Help.html#AG_DOCFA','AG_CAD_Tools_2.5_Windows_x64.zip','Guida_AG_CAD_Tools_2.5.html.download','private.zip']){
+   const a=w.document.createElement('a');a.href='/downloads/ag-cad-tools/'+name;a.addEventListener('click',e=>e.preventDefault());w.document.body.append(a);a.click();
+  }
+  w.AGTracking.track('plugin_pc_link_copy');
+  for(const name of ['plugin_pc_link_copy','plugin_web_guide_click','plugin_zip_click','plugin_offline_guide_click'])assert.equal(count(w,name),stored?1:0,name);
+  assert.equal(count(w,'plugin_installer_download'),0);assert.doesNotMatch(JSON.stringify(events(w)),/private.zip|AG_DOCFA/);w.close();
  }
 });

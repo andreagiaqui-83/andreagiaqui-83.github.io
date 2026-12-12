@@ -112,7 +112,7 @@ test('Thresholding remains visible in collector status; truncated data is reject
 test('Index inspection keeps the stored verdict and canonical, and never submits URLs for indexing',()=>{
  const {ctx,writes}=setup({}),calls=[];ctx.ensureSiteSheet_=()=>{};ctx.dateOffset_=()=> '2026-12-03';ctx.detectSearchConsoleSite_=()=> 'https://andreagiaquinto.it/';
  ctx.gscFetch_=(url,method,body)=>{calls.push({url,method,body});return {inspectionResult:{indexStatusResult:{verdict:'NEUTRAL',coverageState:'Discovered - currently not indexed',googleCanonical:'https://andreagiaquinto.it/pdf-in-dwg/'}}};};
- ctx.collectServiceIndexing_(cfg);assert.equal(calls.length,4);assert.ok(calls.every(c=>c.url.endsWith('/urlInspection/index:inspect')));assert.equal(writes[0].rows.length,4);assert.equal(writes[0].rows[0][3],'NEUTRAL');assert.equal(writes[0].rows[0][5],'');
+ ctx.collectServiceIndexing_(cfg);assert.equal(calls.length,12);assert.ok(calls.every(c=>c.url.endsWith('/urlInspection/index:inspect')));assert.equal(writes[0].rows.length,12);assert.deepEqual(writes[0].rows.map(r=>r[1]).join(' ').split(' ').sort(),JSON.parse(fs.readFileSync('scripts/sitemap-content.json')).map(r=>r.url).sort());assert.equal(writes[0].rows[0][3],'NEUTRAL');assert.equal(writes[0].rows[0][5],'');
  ctx.gscFetch_=()=>({});assert.throws(()=>ctx.collectServiceIndexing_(cfg),/senza stato/);assert.equal(writes.length,1);
 });
 
@@ -127,4 +127,19 @@ test('Review report collects both click events and keeps counts distinct from le
  assert.equal(reviews[0][4],3);assert.equal(reviews[1][4],1);assert.ok(reviews.every(r=>r[5].includes('non recensioni inviate')));
  assert.equal(rows.find(r=>r[3].includes('Richieste lezioni'))[4],0);
  const earlier=[];ctx.addSiteMeasurementSummary_(earlier,'now','2026-12-04');assert.equal(earlier.filter(r=>r[2]==='Lezioni · LeTueLezioni.it').length,0);
+});
+
+test('Direct channels and plugin clicks never count as leads and unknown entry pages are grouped',()=>{
+ const {ctx,calls,writes}=setup({rows:[row('/preventivo/','quote_phone_click',2,0),row('/ag-cad-tools/','plugin_zip_click',1,0)]});
+ ctx.collectSiteMeasurement_('2026-12-13',cfg);
+ ctx.rowsForDate_=(sheet)=>writes.find(w=>w.sheet===sheet)?.rows||[];
+ const rows=[];ctx.addSiteMeasurementSummary_(rows,'now','2026-12-13');
+ assert.equal(rows.find(r=>r[3]==='Telefono')[4],2);
+ assert.equal(rows.find(r=>r[3]==='Pacchetto ZIP')[4],1);
+ assert.equal(rows.find(r=>r[3].includes('service_quote_success'))[4],0);
+ const start='2026-12-13',output=[];
+ ctx.ensureSiteSheet_=()=>{};ctx.replaceRowsForDates_=(_,__,r)=>output.push(...r);
+ ctx.ga4Run_=()=>({rows:[row('20261213','/contatti/?email=private',2,1),row('20261213','/unknown-private/',1,1)]});
+ ctx.collectEntrances_(start,start,[start],cfg);
+ assert.equal(output[0][1],'/contatti/');assert.equal(output[1][1],'Altra o non attribuita');assert.doesNotMatch(JSON.stringify(output),/private/);
 });

@@ -1,11 +1,22 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM}=require('jsdom');
 const doc=new JSDOM(fs.readFileSync('preventivo/index.html','utf8')).window.document;
-test('Personal quote has one visible form, multiple deliverables and optional materials without calculator',()=>{
- assert.equal(doc.querySelectorAll('#estimateForm').length,1);assert.equal(doc.querySelectorAll('.quote-step,.quote-progress,#estimateRange,#area').length,0);
- assert.equal(doc.querySelectorAll('[name=service]').length,18);assert.ok(doc.querySelector('#directFiles').multiple);assert.equal(doc.querySelector('#directFiles').getAttribute('accept'),null);
- for(const id of ['contactNotes','cloudLink','directFiles','contactPhone'])assert.equal(doc.getElementById(id).required,false);
- for(const id of ['contactName','contactEmail','privacy'])assert.equal(doc.getElementById(id).required,true);
- assert.match(doc.querySelector('.quote-hero').textContent,/risponderò via email/);assert.ok(doc.querySelector('.quote-direct-actions a[href^="mailto:"]'));assert.ok(doc.querySelector('.quote-direct-actions a[href^="https://wa.me/"]'));
+const js=fs.readFileSync('assets/direct-quote.js','utf8');
+test('Public quote offers direct contacts even without JavaScript and never collects files',()=>{
+ assert.equal(doc.querySelectorAll('main form,main input[type=file],main textarea').length,0);
+ assert.equal(doc.querySelectorAll('.direct-links a').length,3);
+ for(const prefix of ['mailto:andrea.giaqui@gmail.com','https://wa.me/393337240544','tel:+393337240544'])assert.ok(doc.querySelector('.direct-links a[href^="'+prefix+'"]'));
+ assert.ok(doc.querySelector('#simulazione'));assert.ok(doc.getElementById('richiesta'));
+});
+test('Quote links use only allowlisted draft subjects, preserving historic routes',()=>{
+ for(const [key,term] of Object.entries({'pdf-dwg':'DWG','pdf-revit':'Revit','docfa':'DOCFA',nuvole:'nuvola',immobili:'commerciale','scan-bim':'BIM',render:'render','autocad-2d':'2D','revit-bim':'Revit',private:null})){
+  const w=new JSDOM(fs.readFileSync('preventivo/index.html','utf8'),{url:'https://andreagiaquinto.it/preventivo/?servizio='+key+'&email=private#tariffe',runScripts:'outside-only'}).window;
+  w.eval(js);const d=w.document;assert.ok(d.getElementById('tariffe').open);
+  assert.equal(d.querySelector('.direct-topic').hidden,!term);
+  for(const a of d.querySelectorAll('.direct-links a:not([href^="tel:"])')){
+   const url=decodeURIComponent(a.href);if(term)assert.ok(url.includes(term),key);assert.ok(!url.includes('private'));
+  }
+  w.close();
+ }
 });
 test('Only confirmed business quote events remain eligible for measurement',()=>{
  const measurement=fs.readFileSync('assets/measurement.js','utf8');assert.match(measurement,/\['services','preventivo'\]\.includes\(document\.body\.dataset\.pageType\)/);
