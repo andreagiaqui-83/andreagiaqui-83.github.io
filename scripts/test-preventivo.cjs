@@ -8,12 +8,13 @@ test('Public quote offers direct contacts even without JavaScript and never coll
  assert.ok(doc.querySelector('#simulazione'));assert.ok(doc.getElementById('richiesta'));
 });
 test('Quote links use only allowlisted draft subjects, preserving historic routes',()=>{
- for(const [key,term] of Object.entries({'pdf-dwg':'DWG','pdf-revit':'Revit','docfa':'DOCFA',nuvole:'nuvola',immobili:'commerciale','scan-bim':'BIM',render:'render','autocad-2d':'2D','revit-bim':'Revit',private:null})){
+ for(const [key,term] of Object.entries({'pdf-dwg':'DWG','pdf-revit':'Revit','docfa':'DOCFA',nuvole:'nuvola',immobili:'commerciale','scan-bim':'BIM',render:'render','autocad-2d':'2D','revit-bim':'Revit',autocad2d:'2D',scanbim:'BIM',computo_est:'estimativo',commercial2d:'commerciale',virtual:'staging',private:null})){
   const w=new JSDOM(fs.readFileSync('preventivo/index.html','utf8'),{url:'https://andreagiaquinto.it/preventivo/?servizio='+key+'&email=private#tariffe',runScripts:'outside-only'}).window;
+  if(key==='scanbim')w.document.querySelector('[data-cta=quote_email]').href='/cdn-cgi/l/email-protection';
   w.eval(js);const d=w.document;assert.ok(d.getElementById('tariffe').open);
   assert.equal(d.querySelector('.direct-topic').hidden,!term);
   for(const a of d.querySelectorAll('.direct-links a:not([href^="tel:"])')){
-   const url=decodeURIComponent(a.href);if(term)assert.ok(url.includes(term),key);assert.ok(!url.includes('private'));
+   const url=decodeURIComponent(a.href);if(a.dataset.cta==='quote_email')assert.ok(url.startsWith('mailto:andrea.giaqui@gmail.com?'));if(term)assert.ok(url.includes(term),key);assert.ok(!url.includes('private'));
   }
   w.close();
  }
