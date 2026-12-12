@@ -22,5 +22,39 @@ module.exports=async function checkContentLayout(page){return page.evaluate(()=>
   if(!clipped&&(r.left < -1||r.right>innerWidth+1))issues.push({type:'text-edge',tag:e.tagName,class:e.className,text:e.textContent.trim().slice(0,80),left:r.left,right:r.right});
  }
  for(const e of document.querySelectorAll('.ag-service-link')){const r=e.getBoundingClientRect();if(r.left<16||r.right>innerWidth-16)issues.push({type:'portfolio-gutter',left:r.left,right:r.right});}
+ // A full-width button can still put its label in a 44px icon column.
+ // Measure the actual lines of text, independently of the CSS used for the row.
+ if(document.body.dataset.pageType==='plugin-ag-cad-tools'){
+  const actions=document.querySelectorAll('main .project-panel .wrap > div > a');
+  if(actions.length!==5)issues.push({type:'project-action-count',count:actions.length});
+  for(const a of actions){
+   const box=a.getBoundingClientRect(),text=a.textContent.trim(),range=document.createRange();
+   range.selectNodeContents(a);
+   const lines=[...range.getClientRects()].filter(r=>r.width>0);
+   if(!lines.length||box.height<44||box.left<0||box.right>innerWidth+1||
+      (innerWidth<=430&&box.width<a.parentElement.clientWidth-2)||
+      lines.some(r=>Math.abs(r.left+r.right-box.left-box.right)>5||
+       r.left<box.left||r.right>box.right||r.top<box.top||r.bottom>box.bottom)){
+    issues.push({type:'project-action-label',text,width:box.width,height:box.height,lines:lines.length});
+   }
+  }
+ }
+ // Allow natural wrapping between words, including when text is enlarged.
+ for(const a of document.querySelectorAll('main .project-panel .wrap > div > a,.project-dock a,main .button,main button,main .quote-direct strong')){
+  if(insideClosedDetails(a)||a.closest('[hidden],[aria-hidden="true"]')||!a.getClientRects().length)continue;
+  const nodes=document.createTreeWalker(a,NodeFilter.SHOW_TEXT),range=document.createRange();
+  for(let n=nodes.nextNode();n;n=nodes.nextNode()){
+   if(n.parentElement.closest('svg,[aria-hidden="true"],.sr-only,.visually-hidden'))continue;
+   for(const match of n.data.matchAll(/\p{L}{3,}/gu)){
+    range.setStart(n,match.index);
+    range.setEnd(n,match.index+match[0].length);
+    const rects=[...range.getClientRects()].filter(r=>r.width>0);
+    if(rects.some(r=>r.top>=rects[0].bottom-1||r.bottom<=rects[0].top+1)){
+     issues.push({type:'split-button-word',word:match[0],text:a.textContent.trim().slice(0,80)});
+     break;
+    }
+   }
+  }
+ }
  return issues;
 })};
