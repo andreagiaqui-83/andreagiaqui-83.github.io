@@ -33,12 +33,14 @@ function verify(asset, bytes, signature) {
       });
       const page = await context.newPage();
       await page.goto(site + '/blockhub-cad/?ag_test=1', {waitUntil:'commit'});
-      await page.waitForURL(site + '/ag-cad-tools/#blockhub', {waitUntil:'load'});
-      await page.locator('#blockhub h2').waitFor();
-      console.log('BlockHub redirect verified', width);
-      await page.goto(site + '/ag-cad-tools/?ag_test=1', {waitUntil:'networkidle'});
+      // The public 301 goes to the canonical landing. The static fallback also adds the fragment.
+      await page.waitForURL(u => u.origin === site && u.pathname === '/ag-cad-tools/', {waitUntil:'networkidle'});
       const refuse = page.getByRole('button',{name:'Rifiuta facoltativi'});
       if (await refuse.isVisible()) await refuse.click();
+      if (new URL(page.url()).hash !== '#blockhub') await page.locator('a[href="#blockhub"]').first().click();
+      await page.waitForURL(u => u.hash === '#blockhub');
+      await page.locator('#blockhub h2').waitFor();
+      console.log('BlockHub redirect and section verified', width);
       const zip = release.assets.find(a => a.file.endsWith('.zip'));
       const offline = release.assets.find(a => a.file.endsWith('.html.download'));
       const web = release.assets.find(a => a.file.endsWith('_Help.html'));
