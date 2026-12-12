@@ -20,6 +20,7 @@ function verify(asset, bytes, signature) {
 
 (async () => {
   const browser = await chromium.launch();
+  const mismatches = [];
   try {
     for (const width of [390, 1440]) {
       const context = await browser.newContext({viewport:{width, height:900}, reducedMotion:'reduce', serviceWorkers:'block'});
@@ -56,8 +57,30 @@ function verify(asset, bytes, signature) {
       }
       const [response] = await Promise.all([page.waitForNavigation({waitUntil:'load'}), button(web).click()]);
       assert.equal(response.status(), 200);
-      verify(web, await response.body());
+      const body = await response.body();
+      const original = fs.readFileSync(web.file.slice(1));
+      if (!body.equals(original)) {
+        let start = 0;
+        while (start < original.length && body[start] === original[start]) ++start;
+        const delta = body.length - original.length;
+        const inserted = body.subarray(start, start + Math.max(delta, 0)).toString();
+        console.log('Navigation delta', {width, bytes:body.length, sha256:createHash('sha256').update(body).digest('hex'),
+          start, delta, soleInsertion:delta > 0 && body.subarray(start+delta).equals(original.subarray(start)),
+          firstTag:inserted.match(/[A-Za-z]+/)?.[0]?.slice(0,20),
+          beacon:inserted.includes('cloudflareinsights.com'), email:inserted.includes('email-decode'),
+          scripts:[...inserted.matchAll(/src="(https:\/\/[^/"]+|\/cdn-cgi\/[^?"]+)/g)].map(m=>m[1].slice(0,70))});
+        mismatches.push(width);
+      } else verify(web, body);
+      const fetched = await page.evaluate(async () => {
+        const response = await fetch(location.href);
+        const data = await response.arrayBuffer();
+        return {size:data.byteLength, hash:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)), b=>b.toString(16).padStart(2,'0')).join('')};
+      });
+      console.log('Raw guide', fetched.size, fetched.hash);
+      assert.equal(fetched.hash, web.sha256);
+      assert.equal(fetched.size, web.bytes);
       await context.close();
     }
+    assert.deepEqual(mismatches, [], 'The browser navigation must deliver the original guide');
   } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });
