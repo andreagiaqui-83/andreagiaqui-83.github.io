@@ -1,5 +1,7 @@
 # AG CAD Tools 2.5 — setup 2.5.0.22, 6 dicembre 2026
 
+Per ogni aggiornamento applicare le [regole permanenti sulle prove GitHub Actions e sulla pubblicazione](ACTIONS-STORAGE.md).
+
 Pubblicazione autorizzata dal prompt originale fornito dall’autore. Pagina unica `/ag-cad-tools/`, nome pubblico **AG CAD Tools 2.5**, infrastruttura gratuita esistente. Non ricompilare, eseguire o modificare l’installer, non pubblicare sorgenti del plugin o tavole private.
 
 ## Originali approvati
