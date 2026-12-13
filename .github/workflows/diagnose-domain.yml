@@ -72,15 +72,17 @@ jobs:
         run: |
           set -euo pipefail
           for host in andreagiaquinto.it www.andreagiaquinto.it; do
-            result=$(curl --silent --show-error --max-time 20 --retry 2 -o /dev/null -w '%{http_code} %{redirect_url}' "http://$host/preventivo/?ag=check")
+            result=$(curl --silent --show-error --max-time 20 --retry 2 -o "$RUNNER_TEMP/response" -w '%{http_code} %{redirect_url}' "http://$host/preventivo/?ag=check")
             test "$result" = '308 https://andreagiaquinto.it/preventivo/?ag=check'
           done
-          result=$(curl --silent --show-error --max-time 20 --retry 2 -o /dev/null -w '%{http_code} %{redirect_url}' "https://www.andreagiaquinto.it/ag-cad-tools/?ag=check")
+          result=$(curl --silent --show-error --max-time 20 --retry 2 -o "$RUNNER_TEMP/response" -w '%{http_code} %{redirect_url}' "https://www.andreagiaquinto.it/ag-cad-tools/?ag=check")
           test "$result" = '301 https://andreagiaquinto.it/ag-cad-tools/?ag=check'
           for path in / /ag-cad-tools/ /preventivo/ /robots.txt /downloads/releases.json; do
-            status=$(curl --proto '=https' -sS --retry 2 --max-time 20 -o /dev/null -w '%{http_code}' "https://andreagiaquinto.it$path?agcheck=$GITHUB_RUN_ID")
+            echo "Verifica $path"
+            status=$(curl --proto '=https' -sS --retry 2 --max-time 20 -o "$RUNNER_TEMP/response" -w '%{http_code}' "https://andreagiaquinto.it$path?agcheck=$GITHUB_RUN_ID")
             echo "- $path HTTP $status" | tee -a "$GITHUB_STEP_SUMMARY"
             test "$status" = 200
+            test -s "$RUNNER_TEMP/response"
           done
       - name: Origine nativa e riserva inattiva dopo la pubblicazione
         if: always() && github.ref == 'refs/heads/main'
@@ -89,9 +91,9 @@ jobs:
           check_pages() {
             local path status
             for path in / /ag-cad-tools/ /robots.txt; do
-              status=$(curl -sS --max-time 18 -o /dev/null -w '%{http_code}' "https://andreagiaqui-83.github.io$path?agcheck=$GITHUB_RUN_ID") || return 1
+              status=$(curl -sS --max-time 18 -o "$RUNNER_TEMP/response" -w '%{http_code}' "https://andreagiaqui-83.github.io$path?agcheck=$GITHUB_RUN_ID") || return 1
               test "$status" = 200 || return 1
-              status=$(curl -sS --max-time 18 -D "$RUNNER_TEMP/headers" -o /dev/null -w '%{http_code}' "https://andreagiaquinto.it$path?agcheck=$GITHUB_RUN_ID-$try") || return 1
+              status=$(curl -sS --max-time 18 -D "$RUNNER_TEMP/headers" -o "$RUNNER_TEMP/response" -w '%{http_code}' "https://andreagiaquinto.it$path?agcheck=$GITHUB_RUN_ID-$try") || return 1
               test "$status" = 200 || return 1
               grep -Eiq '^x-ag-origin: github-pages[[:space:]]*$' "$RUNNER_TEMP/headers" || return 1
             done
