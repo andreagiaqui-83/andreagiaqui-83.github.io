@@ -12,14 +12,14 @@ permissions:
 jobs:
   diagnose:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 9
     steps:
       - name: Stato del dominio e verifica DNS di GitHub Pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo '## Verifica HTTPS' >> "$GITHUB_STEP_SUMMARY"
-          for host in andreagiaquinto.it www.andreagiaquinto.it; do
+          for host in andreagiaquinto.it www.andreagiaquinto.it andreagiaqui-83.github.io; do
             for type in A AAAA CNAME CAA; do
               echo "$host $type"
               dig +time=3 +tries=1 +short "$host" "$type" || true
@@ -40,7 +40,8 @@ jobs:
           from datetime import datetime, timezone
 
           ctx = ssl.create_default_context()
-          hosts = ["andreagiaquinto.it", "www.andreagiaquinto.it"]
+          public = ["andreagiaquinto.it", "www.andreagiaquinto.it"]
+          pages = "andreagiaqui-83.github.io"
           origins = ["185.199.%d.153" % n for n in range(108, 112)]
           def check(item):
               host, address = item
@@ -60,20 +61,50 @@ jobs:
 
           problem = False
           with ThreadPoolExecutor(max_workers=5) as pool, open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
-              for bad, line in pool.map(check, [(host, ip) for host in hosts for ip in [None] + origins]):
+              for bad, line in pool.map(check, [(host, None) for host in public] + [(pages, ip) for ip in [None] + origins]):
                   print(("::warning::" if bad else "") + line)
                   print("- " + line, file=out)
                   problem |= bad
-          if problem and os.environ["GITHUB_EVENT_NAME"] != "push":
+          if problem:
               raise SystemExit("Certificato non valido o con meno di 21 giorni residui. Verificare il rinnovo su GitHub Pages e Cloudflare.")
-      - name: Pagine pubbliche via HTTPS
+      - name: Verifica HTTPS e indirizzo canonico
         if: always()
         run: |
-          for page in andreagiaquinto.it/ www.andreagiaquinto.it/ andreagiaquinto.it/ag-cad-tools/; do
-            status=$(curl --proto '=https' -sSL --retry 2 --max-time 20 -o /dev/null -w '%{http_code}' "https://$page")
-            echo "- $page HTTP $status" | tee -a "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          for host in andreagiaquinto.it www.andreagiaquinto.it; do
+            result=$(curl --silent --show-error --max-time 20 --retry 2 -o /dev/null -w '%{http_code} %{redirect_url}' "http://$host/preventivo/?ag=check")
+            test "$result" = '308 https://andreagiaquinto.it/preventivo/?ag=check'
+          done
+          result=$(curl --silent --show-error --max-time 20 --retry 2 -o /dev/null -w '%{http_code} %{redirect_url}' "https://www.andreagiaquinto.it/ag-cad-tools/?ag=check")
+          test "$result" = '301 https://andreagiaquinto.it/ag-cad-tools/?ag=check'
+          for path in / /ag-cad-tools/ /preventivo/ /robots.txt /downloads/releases.json; do
+            status=$(curl --proto '=https' -sS --retry 2 --max-time 20 -o /dev/null -w '%{http_code}' "https://andreagiaquinto.it$path?agcheck=$GITHUB_RUN_ID")
+            echo "- $path HTTP $status" | tee -a "$GITHUB_STEP_SUMMARY"
             test "$status" = 200
           done
+      - name: Origine nativa e riserva inattiva dopo la pubblicazione
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          check_pages() {
+            local path status
+            for path in / /ag-cad-tools/ /robots.txt; do
+              status=$(curl -sS --max-time 18 -o /dev/null -w '%{http_code}' "https://andreagiaqui-83.github.io$path?agcheck=$GITHUB_RUN_ID") || return 1
+              test "$status" = 200 || return 1
+              status=$(curl -sS --max-time 18 -D "$RUNNER_TEMP/headers" -o /dev/null -w '%{http_code}' "https://andreagiaquinto.it$path?agcheck=$GITHUB_RUN_ID-$try") || return 1
+              test "$status" = 200 || return 1
+              grep -Eiq '^x-ag-origin: github-pages[[:space:]]*$' "$RUNNER_TEMP/headers" || return 1
+            done
+          }
+          for try in {1..12}; do
+            if check_pages; then
+              echo '- GitHub Pages risponde sul proprio indirizzo HTTPS. Riserva inattiva per Home, AG CAD Tools e robots.txt.' | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo '::error::Verificare origine GitHub Pages, eventuale CNAME, instradamento Cloudflare e riserva.'
+          exit 1
       - name: Verifica SHA-256 dei download pubblici durante il collaudo
         if: always() && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/infra/https-pages-')
         run: |
@@ -96,7 +127,7 @@ jobs:
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/infra/https-pages-')
         run: |
           test -f .nojekyll
-          test "$(cat CNAME)" = andreagiaquinto.it
+          test ! -e CNAME
           for rev in HEAD^ HEAD; do
             dir=$(mktemp -d)
             git archive "$rev" -- . ':!.github' ':!CNAME' | tar -xf - -C "$dir"
