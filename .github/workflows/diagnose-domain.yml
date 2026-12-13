@@ -26,20 +26,12 @@ jobs:
             done
           done
           api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages"
-          for path in '' /health; do
-            for attempt in 1 2 3; do
-              code=$(curl -sS --max-time 12 -o "$RUNNER_TEMP/pages.json" -w '%{http_code}' \
-                -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$api$path") || break
-              echo "Pages$path HTTP $code"
-              if [[ "$code" == 202 ]]; then sleep 5; continue; fi
-              if [[ "$code" == 200 ]]; then
-                jq -c '{status,cname,https_certificate,https_enforced,protected_domain_state,domain,alt_domain} | with_entries(select(.value != null))' "$RUNNER_TEMP/pages.json"
-              else
-                echo "::warning::Stato Pages$path non disponibile, proseguo con la verifica diretta."
-              fi
-              break
-            done
-          done
+          if curl -fsS --max-time 12 -o "$RUNNER_TEMP/pages.json" \
+              -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$api"; then
+            jq -c '{status,cname,https_certificate,https_enforced,protected_domain_state,build_type}' "$RUNNER_TEMP/pages.json"
+          else
+            echo "::warning::Stato Pages non disponibile. Proseguo con la verifica diretta."
+          fi
       - name: Certificati pubblici e origine GitHub Pages
         shell: python
         run: |
@@ -94,3 +86,24 @@ jobs:
             test "$hash" = "$actual"
             echo "- SHA-256 verificato per $path" >> "$GITHUB_STEP_SUMMARY"
           done < "$RUNNER_TEMP/list.tsv"
+      - name: Confronto della pubblicazione e controlli del workflow
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/infra/https-pages-')
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Controlli di integrità
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/infra/https-pages-')
+        run: |
+          test -f .nojekyll
+          test "$(cat CNAME)" = andreagiaquinto.it
+          for rev in HEAD^ HEAD; do
+            dir=$(mktemp -d)
+            git archive "$rev" -- . ':!.github' ':!CNAME' | tar -xf - -C "$dir"
+            (cd "$dir" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/$rev.sha256"
+          done
+          diff -q "$RUNNER_TEMP/HEAD^.sha256" "$RUNNER_TEMP/HEAD.sha256"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github' ':!CNAME'
+          python3 -B .github/actions/qa-evidence/test_collect.py
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 .github/workflows/diagnose-domain.yml
+          echo '- Controlli GitHub Actions completati' >> "$GITHUB_STEP_SUMMARY"
