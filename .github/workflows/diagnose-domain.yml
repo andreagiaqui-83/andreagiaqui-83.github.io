@@ -1,32 +1,109 @@
 name: Diagnose custom domain HTTPS
 on:
   push:
-    branches: [main]
-    paths:
-      - '.github/workflows/diagnose-domain.yml'
+    branches: [main, 'infra/https-pages-*']
+    paths: ['.github/workflows/diagnose-domain.yml', 'CNAME']
+  workflow_dispatch:
+  schedule:
+    - cron: '21 6 * * *'
 permissions:
   contents: read
   pages: read
 jobs:
   diagnose:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - name: DNS records
-        run: |
-          echo '=== A ==='
-          dig +short A andreagiaquinto.it
-          echo '=== AAAA ==='
-          dig +short AAAA andreagiaquinto.it
-          echo '=== CNAME www ==='
-          dig +short CNAME www.andreagiaquinto.it
-          echo '=== CAA ==='
-          dig +short CAA andreagiaquinto.it
-      - name: HTTPS certificate
-        run: |
-          echo | openssl s_client -connect andreagiaquinto.it:443 -servername andreagiaquinto.it 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName || true
-          curl -IvsS --max-time 20 https://andreagiaquinto.it/ 2>&1 | tail -n 40 || true
-      - name: GitHub Pages status
+      - name: Stato del dominio e verifica DNS di GitHub Pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $GH_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28" https://api.github.com/repos/${{ github.repository }}/pages || true
+          echo '## Verifica HTTPS' >> "$GITHUB_STEP_SUMMARY"
+          for host in andreagiaquinto.it www.andreagiaquinto.it; do
+            for type in A AAAA CNAME CAA; do
+              echo "$host $type"
+              dig +time=3 +tries=1 +short "$host" "$type" || true
+            done
+          done
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages"
+          if curl -fsS --max-time 12 -o "$RUNNER_TEMP/pages.json" \
+              -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$api"; then
+            jq -c '{status,cname,https_certificate,https_enforced,protected_domain_state,build_type}' "$RUNNER_TEMP/pages.json"
+          else
+            echo "::warning::Stato Pages non disponibile. Proseguo con la verifica diretta."
+          fi
+      - name: Certificati pubblici e origine GitHub Pages
+        shell: python
+        run: |
+          import os, socket, ssl, time
+          from concurrent.futures import ThreadPoolExecutor
+          from datetime import datetime, timezone
+
+          ctx = ssl.create_default_context()
+          hosts = ["andreagiaquinto.it", "www.andreagiaquinto.it"]
+          origins = ["185.199.%d.153" % n for n in range(108, 112)]
+          def check(item):
+              host, address = item
+              target = host + " / " + (address or "pubblico")
+              for attempt in range(2):
+                  try:
+                      with socket.create_connection((address or host, 443), timeout=8) as tcp:
+                          with ctx.wrap_socket(tcp, server_hostname=host) as stream:
+                              end = ssl.cert_time_to_seconds(stream.getpeercert()["notAfter"])
+                      expiry = datetime.fromtimestamp(end, timezone.utc).isoformat()
+                      days = int((end - time.time()) // 86400)
+                      return days < 21, f"{target} — scadenza {expiry} ({days} giorni)"
+                  except OSError as exc:
+                      error = str(exc)
+                      if attempt == 0: time.sleep(2)
+              return True, f"{target} — {error}"
+
+          problem = False
+          with ThreadPoolExecutor(max_workers=5) as pool, open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+              for bad, line in pool.map(check, [(host, ip) for host in hosts for ip in [None] + origins]):
+                  print(("::warning::" if bad else "") + line)
+                  print("- " + line, file=out)
+                  problem |= bad
+          if problem and os.environ["GITHUB_EVENT_NAME"] != "push":
+              raise SystemExit("Certificato non valido o con meno di 21 giorni residui. Verificare il rinnovo su GitHub Pages e Cloudflare.")
+      - name: Pagine pubbliche via HTTPS
+        if: always()
+        run: |
+          for page in andreagiaquinto.it/ www.andreagiaquinto.it/ andreagiaquinto.it/ag-cad-tools/; do
+            status=$(curl --proto '=https' -sSL --retry 2 --max-time 20 -o /dev/null -w '%{http_code}' "https://$page")
+            echo "- $page HTTP $status" | tee -a "$GITHUB_STEP_SUMMARY"
+            test "$status" = 200
+          done
+      - name: Verifica SHA-256 dei download pubblici durante il collaudo
+        if: always() && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/infra/https-pages-')
+        run: |
+          curl -fsS --max-time 15 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/downloads/releases.json" > "$RUNNER_TEMP/release.json"
+          jq -er '.[] | select(.project=="ag-cad-tools") | (., .assets[]) | [.sha256,.file] | @tsv' "$RUNNER_TEMP/release.json" > "$RUNNER_TEMP/list.tsv"
+          while read -r hash path; do
+            [[ "$path" == /downloads/ag-cad-tools/* && "$hash" =~ ^[0-9a-f]{64}$ ]]
+            actual=$(curl -fsS --retry 1 --max-time 80 "https://andreagiaquinto.it$path" | sha256sum | cut -d' ' -f1)
+            echo "$path $actual"
+            test "$hash" = "$actual"
+            echo "- SHA-256 verificato per $path" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/list.tsv"
+      - name: Confronto della pubblicazione e controlli del workflow
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/infra/https-pages-')
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Controlli di integrità
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/infra/https-pages-')
+        run: |
+          test -f .nojekyll
+          test "$(cat CNAME)" = andreagiaquinto.it
+          for rev in HEAD^ HEAD; do
+            dir=$(mktemp -d)
+            git archive "$rev" -- . ':!.github' ':!CNAME' | tar -xf - -C "$dir"
+            (cd "$dir" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/$rev.sha256"
+          done
+          diff -q "$RUNNER_TEMP/HEAD^.sha256" "$RUNNER_TEMP/HEAD.sha256"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github' ':!CNAME'
+          python3 -B .github/actions/qa-evidence/test_collect.py
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 .github/workflows/diagnose-domain.yml
+          echo '- Controlli GitHub Actions completati' >> "$GITHUB_STEP_SUMMARY"
