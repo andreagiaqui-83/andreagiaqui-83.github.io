@@ -57,7 +57,12 @@ def static():
  assert tracking_config(Path('assets/measurement-config.js').read_bytes())==tracking_config(subprocess.check_output(['git','show',BASELINE+':assets/measurement-config.js'])),'Tracking IDs, consent settings or conversion mode changed'
 
  old=BeautifulSoup(subprocess.check_output(['git','show',BASELINE+':index.html']), 'html.parser')
- assert [x.get_text(' ',strip=True) for x in old.select('#reviewsGrid .review-card p')]==[x.get_text(' ',strip=True) for x in s.select('#reviewsGrid .review-card p')]
+ # The two architectural references lead the carousel. Verify every original text and attribution.
+ texts=[x.get_text(' ',strip=True) for x in old.select('#reviewsGrid .review-card p')]
+ assert len(texts)==6
+ expected=[(texts[i],name) for i,name in [(4,'Francesca'),(2,'Carmela'),(0,'Stefano'),(1,'Dario'),(3,'Marco'),(5,'Massimo')]]
+ for doc in (s,BeautifulSoup(Path('disegnatore-online/index.html').read_text(),'html.parser')):
+  assert [(c.p.get_text(' ',strip=True),c.select_one('.review-by b').get_text(strip=True)) for c in doc.select('#reviewsGrid .review-card')]==expected
  assert len(s.select('.review-by b'))==6 and all(len(b.get_text().split())==1 for b in s.select('.review-by b'))
  save('static.json',{'status':'PASS','build':BUILD,'baseline':BASELINE,'html_sha256':sha(Path('index.html').read_bytes()),'protected_tree':'lesson assets except authorized HTML/CSS/JS, backend and tracking unchanged','review_text':'unchanged','active_css_count':len(styles)})
  print('STATIC PASS',flush=True)
