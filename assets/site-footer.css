@@ -26,3 +26,5 @@ footer.site-footer{display:block;position:relative;background:#0b2130;color:#edf
 
 /* 20261004 locations */
 .sf-map-secondary{margin-top:7px}.sf-locations{margin:8px 0 0;color:#9fb6c2;font-size:13px;line-height:1.45}
+
+.site-footer .sf-name img{display:block;width:205px;max-width:100%;height:auto}

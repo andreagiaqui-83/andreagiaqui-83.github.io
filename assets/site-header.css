@@ -17,3 +17,5 @@
 
 /* A disclosure must not become the page scroll anchor while the viewport is locked. */
 .sg-header,.sg-header .sg-nav{overflow-anchor:none}
+
+.sg-header .sg-brand img{display:block;width:clamp(145px,15vw,202px);max-width:100%;height:auto}
