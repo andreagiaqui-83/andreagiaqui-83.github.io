@@ -31,10 +31,10 @@ for(const[engine,type]of Object.entries({chromium,webkit,firefox}).filter(([name
  const destinations=['https://www.letuelezioni.it/insegnanti/andrea-7596204.htm','https://www.letuelezioni.it/opinion/andrea-7596204'];
  for(let i=0;i<2;i++){const link=links.nth(i);assert.equal(await link.getAttribute('href'),destinations[i]);assert.equal(await link.getAttribute('target'),'_blank');assert.ok((await link.getAttribute('rel')).includes('noopener'));const box=await link.boundingBox();assert.ok(box&&box.height>=44&&box.x>=0&&box.x+box.width<=width);}
  await links.first().focus();await page.keyboard.press('Tab');assert.ok(await links.nth(1).evaluate(e=>e===document.activeElement));
- assert.equal(await page.locator('#lessonForm').count(),1);assert.equal(posts.length,0);
+ assert.equal(await page.locator('#lessonForm').count(),0);assert.equal(await page.locator('main a[href="/contatti/?argomento=lezioni#scrivimi"]').count(),3);assert.equal(posts.length,0);
  if(engine==='chromium'&&[320,768,1440].includes(width))await panel.screenshot({path:path.join(out,`${live?'live':'candidate'}-lesson-reviews-${width}.png`)});
  }
- if(url==='/yqarch-italiano/'||url==='/ag-cad-tools/'){assert.equal(await page.locator('body').getAttribute('data-build'),fs.readFileSync('ag-cad-tools/index.html','utf8').match(/data-build="([^"]+)"/)[1]);await page.locator('#sostieni').evaluate(e=>e.closest('details').open=true);for(const value of ['andrea.giaqui@gmail.com','3337240544']){await page.locator(`[data-copy="${value}"]`).click();assert.equal(await page.evaluate(()=>window.__copied),value);}}
+ if(url==='/yqarch-italiano/'||url==='/ag-cad-tools/'){assert.equal(await page.locator('body').getAttribute('data-build'),fs.readFileSync('ag-cad-tools/index.html','utf8').match(/data-build="([^"]+)"/)[1]);assert.ok(await page.locator('#sostieni').isVisible());for(const value of ['andrea.giaqui@gmail.com','3337240544']){await page.locator(`[data-copy="${value}"]`).click();assert.equal(await page.evaluate(()=>window.__copied),value);}}
  await page.locator('.site-footer [data-consent-open]').click();assert.ok(await page.getByRole('button',{name:'Rifiuta facoltativi'}).isVisible());await page.getByRole('button',{name:'Rifiuta facoltativi'}).click();assert.deepEqual(google,[]);assert.deepEqual(errors,[]);report.push({engine,width,url,status:'PASS'});await context.close();
  }}await browser.close();}
 fs.writeFileSync(path.join(out,(live?'live':'candidate')+'-site-consistency.json'),JSON.stringify(report,null,2));console.log('SITE CONSISTENCY VERIFIED',report.length);

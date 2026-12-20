@@ -21,29 +21,19 @@ def static():
  styles={urlparse(x['href']).path for x in s.select('link[rel=stylesheet]')}
  assert {'/assets/studio/studio.css','/assets/studio/fonts.css','/assets/consent.css'} <= styles
  assert s.select_one('.choose a[href="/nuvole-di-punti-cad-bim/"]')
- assert s.select_one('#nuvole-di-punti img') and s.select_one('#tariffe')
- assert not s.select_one('#metodo-ibrido')
- assert not s.select('[href="#metodo-ibrido"]')
- assert '0,20 €' in s.select_one('#tariffe').get_text() and '0,30 €' in s.select_one('#tariffe').get_text()
- assert not s.select_one('.pricing-example')
- assert len(s.select('#tariffe .price-card'))==4
- assert not s.select_one('#tariffe .price-context')
+ assert not s.select('main details.more, main #tariffe, main #faq, #metodo-ibrido, [href="#metodo-ibrido"]')
+ assert s.select_one('#servizi a[href="/servizi/"]') and s.select_one('#preventivo a[href="/preventivo/"]')
  quote=BeautifulSoup(Path('preventivo/index.html').read_text(),'html.parser')
  assert 'trattabili' in quote.get_text().lower() and 'indicativi' in quote.select_one('#tariffe').get_text().lower()
- assert s.select_one('#tariffe a[href="/preventivo/"]')
- assert 'complessiva' in s.select_one('#tariffe').get_text().lower()
- assert s.select_one('#render .property-services #interior-design')
- assert not s.select('.interior-style-card,.interior-custom,.interior-section')
- assert s.select_one('#docfa a[href*="servizio=docfa"]')
- assert s.select_one('#interior-design a')['href']=='/preventivo/?servizio=interior-design'
+ assert len(quote.select('.quote-price-card a[href*="servizio="]'))==4
+ assert '0,20 €' in quote.select_one('#tariffe').get_text() and '0,30 €' in quote.select_one('#tariffe').get_text()
+ assert 'complessiva' in quote.select_one('#tariffe').get_text().lower()
+ services=BeautifulSoup(Path('servizi/index.html').read_text(),'html.parser')
+ assert services.select_one('a#docfa[href*="servizio=docfa"]') and services.select_one('#software-e-formati')
+ render=BeautifulSoup(Path('render-planimetrie-commerciali/index.html').read_text(),'html.parser')
+ assert render.select_one('#render #interior-design') and render.select_one('a[href*="servizio=immobili"]')
  graph=json.loads(s.select_one('script[type="application/ld+json"]').string)['@graph']
- fq=next(x for x in graph if x['@type']=='FAQPage')['mainEntity'];visible=s.select('#faq details')
- assert len(fq)==len(visible)
- for item,detail in zip(fq,visible):
-  assert item['name']==detail.summary.get_text()
-  answer=detail.select_one('.faq-answer') or detail.p
-  assert item['acceptedAnswer']['text']==re.sub(r'\s+',' ',answer.get_text()).strip()
- assert all(x['@type'] not in ['Offer','AggregateRating','Review'] for x in graph)
+ assert all(x['@type'] not in ['Offer','AggregateRating','Review','FAQPage'] for x in graph)
  active=[Path(n) for n in ('index.html','assets/studio/studio.js','assets/studio/studio.css','assets/measurement.js','assets/measurement-config.js','favicon.svg')]
  for p in active:
   text=p.read_text();assert not re.search(r'las2mesh',text,re.I),p
@@ -119,26 +109,19 @@ def run_browser(base,stage):
      cta=page.locator('.herodark [data-cta=hero_quote]').bounding_box();assert cta['width']>=44 and cta['height']>=44
      if width>=1366:assert cta['y']+cta['height']<=height,(width,'hero CTA below fold')
      if width in [390,1440]:page.screenshot(path=str(OUT/f'{stage}-{engine}-{width}-hero.png'))
-     page.evaluate("document.querySelectorAll('details.more').forEach(el=>el.open=true)")
+     assert not page.locator('main details.more').count()
      for img in page.locator('img[src]').all():
       img.evaluate("async im=>{im.loading='eager';await im.decode()}")
       assert img.evaluate('(e)=>e.naturalWidth>0'),img.get_attribute('src')
      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(engine,width,'expanded sections')
-     if width in [390,1440]:page.locator('#interior-design').screenshot(path=str(OUT/f'{stage}-{engine}-{width}-interior.png'))
+     if width in [390,1440]:page.locator('#servizi').screenshot(path=str(OUT/f'{stage}-{engine}-{width}-services.png'))
      assert page.locator('h1').is_visible()
-     assert page.locator('#faq h2').inner_text().strip()=='Le risposte che ti servono.'
+     assert page.locator('#servizi a[href="/servizi/"]').is_visible()
      legal=page.locator('.footline a,.footline button').evaluate_all("els=>els.map(e=>e.getBoundingClientRect().height)")
      assert len(legal)==2 and min(legal)>=44
      if width in [390,1440]:
-      for selector,name in [('#nuvole-di-punti','point-cloud'),('#tariffe','pricing'),('.compatibility-note','compatibility'),('.collaboration-note','collaboration'),('#render','render'),('#preventivo','person'),('#recensioni','reviews'),('.footline','footer'),('#portfolio','portfolio')]:
+      for selector,name in [('#servizi a[href="/nuvole-di-punti-cad-bim/"]','point-cloud'),('#preventivo','quote'),('#recensioni','reviews'),('.footline','footer'),('#portfolio','portfolio')]:
        page.locator(selector).screenshot(path=str(OUT/f'{stage}-{engine}-{width}-{name}.png'))
-      for selector,name in [('#consegna-pdf','pdf'),('#faq-nuvole-di-punti','point-cloud'),('#faq-tariffe','pricing'),('#settori-cad-bim','sectors'),('#compatibilita-software','software')]:
-       detail=page.locator(selector)
-       detail.locator('summary').click()
-       detail.screenshot(path=str(OUT/f'{stage}-{engine}-{width}-faq-{name}.png'))
-       assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-       detail.locator('summary').click()
-     page.evaluate("document.querySelectorAll('details.more').forEach(el=>el.open=false)")
      # Mobile: complete review cards, arrows, keyboard first/last and responsive resize.
      view=page.locator('#reviewsCarousel');view.scroll_into_view_if_needed()
      def one_card():

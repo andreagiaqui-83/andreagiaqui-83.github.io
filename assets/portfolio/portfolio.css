@@ -68,3 +68,5 @@
 
 .ag-exercise-nav{padding:0 0 26px;margin-top:0;gap:10px 20px}
 .ag-service-link{display:flex;flex-wrap:wrap;gap:12px;font-size:15px;line-height:1.6;margin:22px 0}.ag-service-link a{display:inline-flex;align-items:center;min-height:48px;max-width:100%;padding:12px 18px;border:1px solid #b7cfd2;border-radius:10px;background:#edf4f4;color:#174f5d;font-weight:700;text-underline-offset:4px;overflow-wrap:anywhere}.ag-service-link a:hover{background:#dceced;border-color:#427782}.ag-service-link a:focus-visible{outline:3px solid #246d7c;outline-offset:4px}
+
+@media screen{.archive .ag-students .ag-divider>div>p:not(.ag-eyebrow){color:#e0eef4}}

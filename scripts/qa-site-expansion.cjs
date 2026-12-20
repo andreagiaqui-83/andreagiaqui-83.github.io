@@ -7,31 +7,40 @@ await ctx.route('**/*',async route=>{if(await mockEdgeTelemetry(route))return;co
 await p.goto(base+'/contatti/?argomento=ag-cad-tools#scrivimi',{waitUntil:'networkidle'});const reject=p.getByRole('button',{name:'Rifiuta facoltativi'});if(await reject.isVisible())await reject.click();if(width<=1100){await p.locator('.sg-toggle').click();assert.equal(await p.locator('.sg-nav > a:visible,.sg-header .topquote:visible').count(),6);assert.equal(await p.locator('.sg-nav a[href="/ag-cad-tools/"]').innerText(),'AG CAD Tools');await p.screenshot({path:path.join(proof,'plugin-menu-'+width+'.png')});await p.keyboard.press('Escape');assert.equal(await p.locator('.sg-toggle').getAttribute('aria-expanded'),'false');}else{assert.equal(await p.locator('.sg-nav > a:visible,.sg-header .topquote:visible').count(),6);await p.locator('.sg-nav a[href="/ag-cad-tools/"]').focus();assert.equal(await p.locator('.sg-nav a[href="/ag-cad-tools/"]').evaluate(e=>e===document.activeElement),true);}assert.equal(await p.locator('[name=topic]').inputValue(),'ag-cad-tools');await p.locator('[name=name]').fill('Prova Simulata');await p.locator('[name=email]').fill('test@example.invalid');await p.locator('[name=message]').fill('Messaggio intercettato dal test, nessun invio reale.');await p.locator('[name=privacy]').check();await p.locator('#contact-form [type=submit]').click();await p.waitForFunction(()=>document.querySelector('#contact-status').textContent.includes('restano'));assert.ok((await p.locator('[name=message]').inputValue()).includes('intercettato'));await p.locator('#contact-form [type=submit]').click();await p.waitForFunction(()=>document.querySelector('#contact-status').textContent.includes('ricevuto'));assert.equal(posts[0].requestId,posts[1].requestId);assert.equal(await p.locator('[name=message]').inputValue(),'');assert.equal(google.length,0);assert.equal(await p.evaluate(()=>(window.dataLayer||[]).filter(x=>['generate_lead','service_quote_success'].includes(x[1])).length),0);
 // Support copies stay local; the contact form remains the sole contact write.
 await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copied=value;}}}));
-await p.locator('#sostieni').evaluate(el=>el.closest('details').open=true);
+assert.ok(await p.locator('#sostieni').isVisible());
+assert.equal(await p.locator('#faq .answer:visible').count(),4);
 for(const value of ['andrea.giaqui@gmail.com','3337240544']){await p.locator('#sostieni [data-copy="'+value+'"]').click();assert.equal(await p.evaluate(()=>window.__copied),value);}
 assert.equal(posts.length,2);assert.match(await p.locator('main h1').textContent(),/Parla con me/);
 if([390,1440].includes(width))await p.locator('#sostieni').screenshot({path:path.join(proof,'contact-support-'+width+'.png')});
 await p.goto(base+'/disegnatore-online/',{waitUntil:'networkidle'});
-await p.locator('main details.more').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
-await p.locator('#ambiti details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
-assert.ok(await p.locator('#ambiti .sector-list').isVisible());
-assert.ok(await p.locator('#software-e-formati').isVisible());
+assert.equal(await p.locator('main details.more').count(),0);
+assert.ok(await p.locator('#metodo-di-lavoro').isVisible());
+assert.ok(await p.locator('#collaborazione-da-remoto').isVisible());
 assert.ok(await p.locator('.cta a[href="/preventivo/"]').isVisible());
 if([390,1440].includes(width))await p.locator('.cta').screenshot({path:path.join(proof,'collaboration-actions-'+width+'.png')});
 await p.locator('#compenso-a-progetto').scrollIntoViewIfNeeded();
-await p.waitForFunction(()=>{const image=document.querySelector('.project-visual img');return image.complete&&image.naturalWidth>0;});
+await p.waitForFunction(()=>{const image=document.querySelector('#compenso-a-progetto img');return image.complete&&image.naturalWidth>0;});
 assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-if([390,1440].includes(width))for(const [selector,name] of [['.project-intro','project-intro'],['.project-compare','project-compare'],['.project-example','project-example'],['.project-scope','project-scope']])await p.locator(selector).screenshot({path:path.join(proof,name+'-'+width+'.png')});
+if([390,1440].includes(width))for(const selector of ['#metodo-di-lavoro','#compenso-a-progetto'])await p.locator(selector).screenshot({path:path.join(proof,selector.slice(1)+'-'+width+'.png')});
 await p.goto(base+'/preventivo/',{waitUntil:'networkidle'});
 assert.equal(await p.locator('main input[type=file],#estimateForm').count(),0);
 assert.equal(await p.locator('.direct-links a:visible').count(),3);
 await p.locator('#tariffe summary').click();assert.ok(await p.locator('#tariffe[open]').isVisible());
 if([390,1440].includes(width))await p.locator('.direct-links').screenshot({path:path.join(proof,'quote-contacts-'+width+'.png')});
 assert.equal(posts.length,2);
-await p.goto(base+'/',{waitUntil:'networkidle'});assert.equal(await p.locator('#tariffe .price-card').count(),4);assert.equal(await p.locator('#tariffe a[href="/preventivo/"]').count(),1);assert.equal(await p.locator('#tariffe a[href="/disegnatore-online/#compenso-a-progetto"]').count(),1);
-await p.locator('#tariffe').evaluate(e=>e.closest('details').open=true);
-if([390,1440].includes(width)){await p.locator('#tariffe').screenshot({path:path.join(proof,'home-prices-'+width+'.png')});if(width===1440){await p.evaluate(()=>scrollTo(0,0));await p.locator('.sg-header').screenshot({path:path.join(proof,'uniform-menu-'+width+'.png')});}}
-await p.locator('#tariffe a[href="/disegnatore-online/#compenso-a-progetto"]').click();await p.waitForURL('**/disegnatore-online/#compenso-a-progetto');assert.ok(await p.locator('#projectPriceTitle').isVisible());
+for(const panel of await p.locator('details.quote-panel').all()){
+ await panel.locator('summary').click();assert.ok(await panel.locator('.price-body').isVisible());
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+}
+assert.equal(await p.locator('.quote-price-link:visible').count(),4);
+assert.ok(await p.locator('#faq-metodo-preventivo a').isVisible());
+await p.locator('a[href="/disegnatore-online/#compenso-a-progetto"]').click();
+await p.waitForURL('**/disegnatore-online/#compenso-a-progetto');assert.ok(await p.locator('#compenso-a-progetto').isVisible());
+await p.goto(base+'/',{waitUntil:'networkidle'});assert.equal(await p.locator('main details.more').count(),0);
+await p.locator('#servizi a[href="/servizi/"]').click();
+await p.waitForURL('**/servizi/');
+assert.ok(await p.locator('#software-e-formati').isVisible());
+assert.equal(await p.locator('a.job').count(),4);
 for(const route of ['/','/disegnatore-online/']){
  await p.goto(base+route+'?utm_source=qa#recensioni',{waitUntil:'networkidle'});
  assert.equal(await p.locator('#reviewsCarousel .review-card').count(),6);

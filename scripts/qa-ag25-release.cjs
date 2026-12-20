@@ -40,31 +40,32 @@ if(!live)server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new U
    const reject=page.getByRole('button',{name:'Rifiuta facoltativi'});if(await reject.isVisible())await reject.click();
    assert.match(await page.locator('h1').innerText(),/AG CAD Tools/);
    assert.match(await page.locator('.brandhero').innerText(),/2\.5/);
-   await page.locator('#comandi-personali').evaluate(e=>e.closest('details').open=true);
-   assert.match(await page.locator('#comandi-personali').innerText(),/1 a 128 strati/);
+   assert.equal(await page.locator('#comandi-personali,.ag2517-comparison,#comment-form,details.more').count(),0);
+   assert.equal(await page.locator('.examples [data-example]').count(),5);
    const a=page.locator('.brandhero a[download]');assert.equal(await a.getAttribute('href'),'/downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe');
    assert.equal(await page.locator('#download a[download="Guida_AG_CAD_Tools_2.5.html"]').getAttribute('href'),'/downloads/ag-cad-tools/Guida_AG_CAD_Tools_2.5.html.download');
    await page.screenshot({path:path.join(out,`${live?'live':'candidate'}-ag25-${engine}-${width}.png`)});
-   const selector=page.locator('.ag2517-selector');assert.equal(await selector.locator('[aria-pressed=true]').innerText(),'Comparativo');
-   const plan=page.locator('#ag2517-main-plan img'),initial=await plan.boundingBox();
-   for(const key of ['fatto','progetto','comparativo']){await selector.locator(`[data-state=${key}]`).click();await page.waitForFunction(()=>{const i=document.querySelector('#ag2517-main-plan img');return i.complete&&i.naturalWidth>0;});await plan.evaluate(i=>i.decode());assert.ok((await plan.getAttribute('src')).endsWith(`piano-primo-${key}.svg`));const box=await plan.boundingBox();assert.ok(Math.abs(box.width-initial.width)<0.1,'Plan width must remain stable');assert.ok(Math.abs(box.height-initial.height)<0.1,'Plan height must remain stable');}
-   await selector.locator('[data-state=comparativo]').focus();await page.keyboard.press('ArrowRight');assert.equal(await selector.locator('[aria-pressed=true]').innerText(),'Stato di fatto');await page.keyboard.press('End');
-   await page.locator('#ag2517-main-plan [data-plan-zoom]').click();assert.ok(await page.locator('.ag2517-viewer').isVisible());await page.locator('[data-detail]').click();await page.waitForFunction(()=>{const i=document.querySelector('.ag2517-viewer-canvas img');return i.complete&&i.naturalWidth>0;});const zoom=await page.locator('.ag2517-viewer-canvas').evaluate(e=>({classes:e.className,width:e.clientWidth,scrollWidth:e.scrollWidth,imageWidth:e.querySelector('img').getBoundingClientRect().width,cssWidth:getComputedStyle(e.querySelector('img')).width,minWidth:getComputedStyle(e.querySelector('img')).minWidth,maxWidth:getComputedStyle(e.querySelector('img')).maxWidth,rules:[...document.styleSheets].flatMap(s=>[...s.cssRules]).filter(r=>r.selectorText&&e.querySelector('img').matches(r.selectorText)).map(r=>r.cssText),button:document.querySelector('[data-detail]').getAttribute('aria-pressed')}));await page.locator('.ag2517-viewer').screenshot({path:path.join(out,`${live?'live':'candidate'}-ag2517-zoom-${engine}-${width}.png`)});assert.ok(zoom.scrollWidth>zoom.width,JSON.stringify(zoom));await page.locator('[data-detail]').click();assert.ok(await page.locator('.ag2517-viewer-canvas').evaluate(e=>e.scrollWidth<=e.clientWidth+1));await page.keyboard.press('Escape');assert.ok(!(await page.locator('.ag2517-viewer').isVisible()));assert.ok(await page.locator('#ag2517-main-plan a').evaluate(e=>document.activeElement===e));
-   await page.locator('.ag2517-more summary').click();assert.equal(await page.locator('.ag2517-more img:visible').count(),2);await page.locator('.ag2517-more summary').click();
-   await page.locator('.ag2517-comparison').screenshot({path:path.join(out,`${live?'live':'candidate'}-ag2517-comparison-${engine}-${width}.png`)});
-   await page.locator('#docfa-nel-dwg').screenshot({path:path.join(out,`${live?'live':'candidate'}-ag2517-docfa-${engine}-${width}.png`)});
-   for(const id of ['abaco-planimetria','controlla-disegno','area-vano']){
-    const card=page.locator('#'+id),link=card.locator('[data-plan-zoom]'),natural=Number(await link.locator('img').getAttribute('width'));
-    await card.scrollIntoViewIfNeeded();
-    await link.locator('img').evaluate(async image=>{image.loading='eager';await image.decode();});
-    await page.evaluate(()=>document.activeElement?.blur());
-    await card.screenshot({path:path.join(out,`${live?'live':'candidate'}-ag2522-${id}-${engine}-${width}.png`)});
-    await link.click();await page.locator('[data-detail]').click();
-    await page.waitForFunction(()=>{const i=document.querySelector('.ag2517-viewer-canvas img');return i.complete&&i.naturalWidth>0;});
-    assert.equal(Math.round(await page.locator('.ag2517-viewer-canvas img').evaluate(i=>i.getBoundingClientRect().width)),natural);
-    assert.ok(await page.locator('.ag2517-viewer-canvas').evaluate(e=>e.scrollWidth>e.clientWidth));
-    if(id==='abaco-planimetria')await page.locator('.ag2517-viewer').screenshot({path:path.join(out,`${live?'live':'candidate'}-ag2522-abaco-zoom-${engine}-${width}.png`)});
-    await page.keyboard.press('Escape');assert.ok(await link.evaluate(e=>document.activeElement===e));
+   for(let index=0;index<5;index++){
+    const selector=page.locator('.examples [data-example]').nth(index);
+    await selector.click();
+    assert.equal(await selector.getAttribute('aria-pressed'),'true');
+    const panel=page.locator('#'+await selector.getAttribute('aria-controls'));
+    assert.ok(await panel.isVisible());
+    assert.equal(await page.locator('.examples figure:visible').count(),1);
+    const link=panel.locator('[data-img]');
+    await link.click();
+    assert.ok(await page.locator('#zoom').isVisible());
+    await page.waitForFunction(()=>{const img=document.querySelector('#big');return img.complete&&img.naturalWidth>0;});
+    assert.equal(await page.locator('#big').getAttribute('alt'),await link.locator('img').getAttribute('alt'));
+    await page.locator('#plus').click();
+    assert.equal(await page.locator('#reset').innerText(),'150%');
+    await page.keyboard.press('Escape');
+    await page.locator('#zoom').waitFor({state:'hidden',timeout:5000});
+    assert.equal(await page.locator('#zoom').getAttribute('open'),null);
+    if(index>=3)await panel.screenshot({path:path.join(out,`${live?'live':'candidate'}-ag25-example-${index}-${engine}-${width}.png`)});
+   }
+   for(const id of ['compatibilita','installazione','assistenza','suggerimenti']){
+    const faq=page.locator('#'+id);await faq.locator('summary').click();assert.ok(await faq.locator('p').isVisible());
    }
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    if(width===1440){
