@@ -40,7 +40,25 @@ await p.goto(base+'/',{waitUntil:'networkidle'});assert.equal(await p.locator('m
 await p.locator('#servizi a[href="/servizi/"]').click();
 await p.waitForURL('**/servizi/');
 assert.ok(await p.locator('#software-e-formati').isVisible());
-assert.equal(await p.locator('a.job').count(),4);
+assert.deepEqual(await p.locator('a.job, .docfa-service #docfa').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),
+ ['3d','computo','mecc','docfa'].map(k=>'/preventivo/?servizio='+k+'#richiesta'));
+await p.locator('.docfa-service a[href="/portfolio/#planimetrie-docfa"]').click();
+await p.waitForURL('**/portfolio/#planimetrie-docfa');
+const drawings=p.locator('#planimetrie-docfa [data-img="docfa"]');
+await drawings.first().waitFor({state:'visible'});
+assert.equal(await drawings.count(),2);
+assert.equal(await p.locator('.archive details.more[open]').count(),1);
+await drawings.first().click();
+await p.waitForFunction(()=>document.querySelector('#big').naturalWidth===2160);
+assert.ok((await p.locator('#big').getAttribute('src')).endsWith('/scala-e-servizi.webp'));
+await p.keyboard.press('ArrowRight');
+await p.locator('#big').evaluate(i=>i.decode());
+assert.ok((await p.locator('#big').getAttribute('src')).endsWith('/piano-quarto.webp'));
+await p.keyboard.press('Escape');
+await p.locator('#planimetrie-docfa a[data-cta=quote_request]').click();
+await p.waitForURL('**/preventivo/?servizio=docfa#richiesta');
+assert.equal(await p.locator('#topic').inputValue(),'docfa');
+assert.equal(posts.length,2);
 for(const route of ['/','/disegnatore-online/']){
  await p.goto(base+route+'?utm_source=qa#recensioni',{waitUntil:'networkidle'});
  assert.equal(await p.locator('#reviewsCarousel .review-card').count(),6);
