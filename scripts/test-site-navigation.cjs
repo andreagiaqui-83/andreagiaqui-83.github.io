@@ -40,14 +40,26 @@ test('Plugin installer remains byte-identical to the selected release source',()
  const packages=fs.readdirSync('downloads',{recursive:true}).filter(name=>/\.(exe|zip)$/i.test(name)).map(name=>'downloads/'+name).sort();
  assert.deepEqual(packages,Object.keys(expected).sort(),'Only the selected release installer may be present');
 });
-test('Commercial offer integrates custom interior design and preserves anchors and request contracts',()=>{
- const d=docs.get('index.html');for(const id of ['render','interior-design','modulo','nuvole-di-punti','tariffe'])assert.ok(d.getElementById(id),id);
- assert.ok(d.querySelector('#render > .property-offer #interior-design'));assert.equal(d.querySelectorAll('.interior-style-card,.interior-custom,.interior-section').length,0);assert.equal(d.querySelector('#interior-design a').getAttribute('href'),'/preventivo/?servizio=interior-design');assert.equal(d.querySelectorAll('input[type=file],#quoteForm').length,0);
+test('Home directs readers to focused services without duplicating rates or FAQs',()=>{
+ const d=docs.get('index.html');
+ assert.equal(d.querySelector('main details.more,main #tariffe,main #faq,main input[type=file],#quoteForm'),null);
+ assert.ok(d.querySelector('#servizi a[href="/servizi/"]'));assert.ok(d.querySelector('#servizi a[href="/nuvole-di-punti-cad-bim/"]'));
  assert.ok(d.querySelector('link[href*="assets/studio/studio.css"]'));assert.ok(d.querySelector('script[src*="site-header.js"]'));
- const text=d.querySelector('#render').textContent;for(const term of ['agenzie immobiliari','property manager','Planimetrie commerciali 2D','Planimetrie 3D arredate','Virtual staging','walkthrough'])assert.ok(text.includes(term),term);
- const graph=JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent)['@graph'];const faq=graph.find(x=>x['@type']==='FAQPage').mainEntity;const visible=[...d.querySelectorAll('#faq details')];assert.equal(faq.length,visible.length);
- visible.forEach((x,i)=>{assert.equal(faq[i].name,x.querySelector('summary').textContent);assert.equal(faq[i].acceptedAnswer.text,(x.querySelector('.faq-answer')||x.querySelector('p')).textContent.replace(/\s+/g,' ').trim());});
- assert.ok(d.querySelector('#tariffe').textContent.includes('15 €'));assert.ok(d.querySelector('#nuvole-di-punti a[href*="servizio=nuvole"]'));
+ const graph=JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+ assert.equal(graph.some(x=>x['@type']==='FAQPage'),false);
+ const services=docs.get('servizi/index.html');
+ assert.ok(services.querySelector('#docfa[href*="servizio=docfa"]'));
+ assert.match(services.getElementById('software-e-formati').textContent,/DWG.*DXF.*IFC.*PDF/);
+ const render=docs.get('render-planimetrie-commerciali/index.html');
+ assert.match(render.getElementById('interior-design').textContent,/virtual staging/i);
+ assert.ok(render.querySelector('a[href*="servizio=immobili"]'));
+ for(const slug of ['nuvole-di-punti-cad-bim','pdf-in-dwg'])assert.equal(docs.get(slug+'/index.html').querySelector('main .more'),null);
+ assert.match(docs.get('nuvole-di-punti-cad-bim/index.html').getElementById('materiale-utile').textContent,/foto interne ed esterne.*planimetrie/);
+ const quote=docs.get('preventivo/index.html');
+ assert.equal(quote.querySelectorAll('details.quote-panel').length,2);
+ assert.equal(quote.querySelectorAll('.quote-price-card .quote-price-link').length,4);
+ assert.match(quote.querySelector('.price-example').textContent,/40 €.*60 €/);
+ assert.equal(quote.querySelectorAll('#faq h3').length,2);
 });
 
 test('Homepage usa un solo header globale e separa gli strumenti AutoCAD dal portfolio',()=>{
