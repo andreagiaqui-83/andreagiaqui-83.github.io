@@ -4,7 +4,7 @@ const entries=JSON.parse(fs.readFileSync('scripts/site-pages.json','utf8'));
 for(const entry of entries)if(entry.studio)require('./sync-studio.cjs')(entry,'footer');
 const files=entries.filter(page=>page.kind!=='artifact'&&!page.studio).map(page=>page.file);
 const footer=fs.readFileSync('partials/site-footer.html','utf8').trim();
-const css='<link rel="stylesheet" href="/assets/site-footer.css?v=20261101-social-uniform">';
+const css='<link rel="stylesheet" href="/assets/site-footer.css?v=20261220-ag">';
 const check=process.argv.includes('--check');
 for(const file of files){const before=fs.readFileSync(file,'utf8');let after=before;
  if(/<footer\b[\s\S]*?<\/footer>/.test(after))after=after.replace(/<footer\b[\s\S]*?<\/footer>/,()=>footer);

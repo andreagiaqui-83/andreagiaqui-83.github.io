@@ -68,3 +68,50 @@ test('Commercial floor plans show three pairs, with full-size drawings and separ
  }
  assert.equal(sources.size,12);
 });
+
+test('Every case leads straight to its own quote topic, including 3D floor plans in both drafts',()=>{
+ const js=fs.readFileSync('assets/direct-quote.js','utf8');
+ const quote=fs.readFileSync('preventivo/index.html','utf8');
+ const expected={
+  scansioni:['dwg','DWG'], schizzi:['dwg','DWG'], ifc:['revit','Revit'],
+  'restituzione-nuvola':['nuvole','nuvola di punti'], 'sezioni-storiche':['sezioni','sezioni architettoniche'],
+  riqualificazione:['energia','riqualificazione energetica'], commerciali:['plan3d','planimetria 3D arredata']
+ };
+ const base='https://andreagiaquinto.it';
+ for(const [slug,[key,label]] of Object.entries(expected)){
+  const page=new JSDOM(fs.readFileSync('portfolio/'+slug+'/index.html','utf8')).window;
+  const d=page.document,main=d.querySelector('.study');
+  const links=[...main.querySelectorAll('a[href^="/preventivo/"]')];
+  assert.equal(links.length,2,slug);
+  assert.ok(main.querySelector('.gallery').compareDocumentPosition(main.querySelector('.story')) & page.Node.DOCUMENT_POSITION_FOLLOWING);
+  for(const a of links)assert.equal(a.getAttribute('href'),'/preventivo/?servizio='+key+'#richiesta',slug);
+  const win=new JSDOM(quote,{url:base+links[0].getAttribute('href'),runScripts:'outside-only'}).window;
+  win.eval(js);
+  const panel=win.document.getElementById('richiesta');
+  assert.equal(panel.querySelector('#topic').value,key);
+  const email=new URL(panel.querySelector('[data-cta=quote_email]').href);
+  const wa=new URL(panel.querySelector('[data-cta=quote_whatsapp]').href);
+  for(const s of [panel.querySelector('.direct-topic strong').textContent,email.searchParams.get('subject'),email.searchParams.get('body'),wa.searchParams.get('text')]){
+    assert.ok(s.includes(label),slug+' '+s);
+    if(key==='plan3d')assert.doesNotMatch(s,/2D/);
+  }
+  win.close();page.close();
+ }
+});
+test('The site uses the AG signature, the mobile wordmark and both localized product logos',()=>{
+ for(const page of JSON.parse(fs.readFileSync('scripts/site-pages.json','utf8')).filter(e=>e.kind!=='artifact')){
+  const win=new JSDOM(fs.readFileSync(page.file,'utf8')).window,d=win.document;
+  for(const selector of ['.sg-brand[href="/"] img','footer a[href="/"] img']){
+   const mark=d.querySelector(selector);
+   assert.equal(mark?.alt,'Andrea Giaquinto',page.file);
+   assert.match(mark.src,/^\/assets\/brand\/andrea-.*\.svg$/);
+  }
+  assert.equal(d.querySelectorAll('link[rel=apple-touch-icon]').length,1);
+  if(page.studio==='it')assert.ok(d.querySelector('.sg-brand source[media][srcset$="andrea-compatto.svg"]'));
+  if(page.studio&&page.file.endsWith('ag-cad-tools/index.html')){
+   assert.ok(d.querySelector('h1 img[src="/assets/brand/ag-cad-tools.svg"]'));
+   assert.ok(d.querySelector('#download + .product-invite a[href="/disegnatore-online/"]'));
+  }
+  win.close();
+ }
+});

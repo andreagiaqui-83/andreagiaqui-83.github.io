@@ -39,6 +39,11 @@ const quoteText={
  computo:'Vorrei un computo delle finiture per due appartamenti. Ho le tavole e il capitolato. Quali documenti ti servono?',
  mecc:'Ho uno schizzo quotato di una staffa. Vorrei il modello 3D e una tavola quotata in DWG.',
  docfa:'Cerco supporto grafico per tre planimetrie. Fornisco le misure e le indicazioni del professionista che seguirà la pratica DOCFA.',
+ plan3d:'Ho la pianta quotata di un appartamento. Vorrei due viste 3D arredate per confrontare lo stato attuale e la proposta.',
+ energia:'Ho le piante di un edificio. Mi servono i prospetti prima e dopo la riqualificazione e un abaco dei serramenti.',
+ sezioni:'Ho fotografie di due sezioni con quote leggibili. Posso mandarti un esempio per valutare il ridisegno in DWG?',
+ 'pdf-dwg':'Ho una scansione con una misura di riferimento. Mi serve un DWG quotato con i layer del mio studio.',
+ 'pdf-revit':'Ho piante e sezioni in PDF. Mi serve il modello Revit con le viste di piano e la sezione della scala.',
  studio:'Cerchiamo un disegnatore per aggiornare le tavole di più commesse. Possiamo partire da un file campione?',
  lezioni:'Vorrei usare i primi 30 minuti per capire come impostare un layout con due scale di stampa diverse.',
  plugin:'Uso AG CAD Tools 2.5 su AutoCAD 2026 italiano. Vorrei chiarire come verificare le superfici di un vano.'
@@ -54,7 +59,7 @@ const quoteText={
       select.add(new Option(label,value));
       select.value=value;
     }
-    example.textContent=quoteText[current]|| (topic?'Mi serve un preventivo per '+label+'. Posso inviarti il materiale di partenza e indicarti la data di consegna?':general);
+    example.textContent=quoteText[current]||quoteText[value]|| (topic?'Mi serve un preventivo per '+label+'. Posso inviarti il materiale di partenza e indicarti la data di consegna?':general);
     row.hidden=!topic;
     row.querySelector('strong').textContent=label;
     const message=encodeURIComponent('Buongiorno Andrea, vorrei informazioni'+(value==='plugin'||value==='lezioni'?'':' e un preventivo')+(topic?' per '+label:' per un lavoro di disegno tecnico')+'.');

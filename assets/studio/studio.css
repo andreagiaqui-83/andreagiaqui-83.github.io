@@ -458,3 +458,90 @@ form .form-status{font-weight:700}
  .bar .topquote.btn{font-size:12px!important;padding-inline:8px}
  .bar .brand{gap:4px}
 }
+
+/* Identity across the three applications: full signature, compact signature and product. */
+.bar .brand{min-width:0;min-height:44px;width:clamp(182px,17vw,235px);flex:0 1 auto}
+.bar .brand picture,.bar .brand img,.bottom .footlogo img{display:block;width:100%;height:auto}
+.bottom .footlogo{width:min(100%,218px);display:flex;align-items:center;min-height:44px}
+.bottom>div{min-width:0}
+.procopy h1.product-signature{margin:0 0 17px;position:relative;width:min(100%,430px)}
+.product-signature img{display:block;width:100%;height:auto}
+.product-signature span{position:absolute;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap;overflow:hidden}
+.studio-invite{display:flex;gap:24px;align-items:center;justify-content:space-between;margin-top:30px;background:#edf7f4;padding:22px 26px;border-radius:12px}
+.studio-invite h2{color:var(--ink);font-size:clamp(21px,2vw,27px);line-height:1.2;letter-spacing:-.025em;margin:0}
+.studio-invite p{font-size:16px;line-height:1.55;max-width:70ch;margin:8px 0 0;color:var(--txt)}
+.studio-invite .textlink{flex:none;color:var(--teal);margin:0;align-self:center;white-space:normal}
+.product-invite{margin-top:42px}
+.studio-invite a span{font-size:19px;margin-left:4px}
+/* Contact methods directly follow the question. Keep the content order without CSS as well. */
+.contact.quote-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px 6%;align-items:start;padding-bottom:48px}
+.quote-layout>*{min-width:0}
+.quote-layout #richiesta{grid-column:2;grid-row:1/4}
+.quote-layout #simulazione,.quote-layout #tariffe{grid-column:1;margin:0}
+.quote-layout #tariffe{border-bottom:1px solid var(--rule)}
+.quote-layout .direct-topic{overflow-wrap:anywhere}
+.quote-layout .direct-topic span{display:block;color:var(--muted);font-size:14px}
+.quote-layout .direct-topic strong{display:block}
+.quote-layout .direct-topic strong:first-letter{text-transform:uppercase}
+.quote-layout #topic{width:100%;min-width:0;max-width:100%}
+.quote-layout .quote-info .intro{margin-top:18px}
+.quote-layout .channel{min-width:0}
+/* Paired artwork stays contiguous. Each case opens as a single keyboard-accessible gallery. */
+.case-study .case-lead{font-size:clamp(16px,1.28vw,19px);color:var(--txt);line-height:1.55;margin:14px 0 24px;max-width:75ch}
+.case-study .case-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:100%;margin:0}
+.case-preview.three-views{max-width:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+.case-preview .view{aspect-ratio:1.56;border-radius:11px}
+.case-preview .view img{padding:4px}
+.case-preview.three-views .view{aspect-ratio:1.1}
+.case-preview figcaption{font-size:16px;line-height:1.4;margin-top:10px;font-weight:700;color:#075c59}
+.case-study .story{margin:32px 0}
+.case-study .story h2{font-size:19px;line-height:1.35;letter-spacing:-.02em}
+.case-study .story p{margin-top:10px}
+.case-study .actions{margin:22px 0 25px}
+.case-study .case-extra{font-size:clamp(22px,2.1vw,30px);margin:42px 0 20px;letter-spacing:-.025em}
+.case-other figure:only-child{grid-column:1/-1;max-width:930px}
+.case-other figure:only-child .view{aspect-ratio:1.8}
+.case-study .gallery figure{min-width:0}
+.case-study .view:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.case-study .plan-lead{margin-bottom:20px}
+.case-study .plan-lead+.plan-pair{padding-top:20px;padding-bottom:0}
+@media(min-width:1101px) and (max-width:1240px){
+ .bar .brand{width:175px}
+}
+@media(max-width:900px){
+ .studio-invite{align-items:flex-start;flex-direction:column;gap:12px}
+ .studio-invite .textlink{align-self:flex-start}
+}
+@media(max-width:760px){
+ .bar .brand{width:min(45vw,200px)}
+ .bottom .footlogo{max-width:186px}
+ .procopy h1.product-signature{width:min(100%,365px)}
+ .studio-invite{padding:19px 17px;margin-top:22px}
+ .studio-invite p{font-size:15px}
+ .contact.quote-layout{display:flex;align-items:stretch;gap:17px;padding-bottom:32px}
+ .quote-layout .quote-info .intro{margin-top:12px}
+ .quote-layout #tariffe{margin-top:0}
+ .quote-layout #richiesta{scroll-margin-top:-13px}
+ .case-study h1{font-size:clamp(29px,8.7vw,39px);line-height:1.13}
+ .case-study .case-lead{margin:13px 0 18px;font-size:15px}
+ .case-study .case-preview{gap:15px 10px}
+ .case-preview.three-views{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .case-preview.three-views figure:last-child{grid-column:1/-1}
+ .case-preview.three-views figure:last-child .view{aspect-ratio:2}
+ .case-preview .view{aspect-ratio:1.1;border-radius:8px}
+ .case-preview .view img{padding:1px}
+ .case-preview .magnify{width:25px;height:25px;top:auto;bottom:4px;right:4px}
+ .case-preview .magnify svg{width:14px;height:14px}
+ .case-preview figcaption{font-size:14px;line-height:1.38;margin-top:7px}
+ .case-study .actions{margin:18px 0 24px}
+ .case-study .story{gap:17px;margin-block:24px}
+ .case-study .story p{margin-top:6px}
+ .case-study .case-extra{margin:30px 0 15px}
+}
+@media(max-width:550px){
+ .case-study .actions .btn{width:100%;justify-content:center}
+ .case-study .actions .textlink{margin:0 auto}
+}
+@media(max-width:359px){
+ .bar .brand{width:41vw}
+}

@@ -44,7 +44,7 @@ assert.equal(await p.locator('a.job').count(),4);
 for(const route of ['/','/disegnatore-online/']){
  await p.goto(base+route+'?utm_source=qa#recensioni',{waitUntil:'networkidle'});
  assert.equal(await p.locator('#reviewsCarousel .review-card').count(),6);
- assert.equal(await p.locator('.review-by b').first().textContent(),'Stefano');
+ assert.deepEqual((await p.locator('.review-by b').allTextContents()).slice(0,2),['Francesca','Carmela']);
 await p.locator('#reviewsNext').click();await p.waitForFunction(()=>document.querySelector('#reviewsCarousel').scrollLeft>0);
 await p.locator('#reviewsPrev').click();await p.waitForFunction(()=>document.querySelector('#reviewsCarousel').scrollLeft<2&&document.querySelector('#reviewsPrev').disabled);
  assert.equal(await p.locator('#reviewForm,[data-review-copy],#lascia-recensione').count(),0);

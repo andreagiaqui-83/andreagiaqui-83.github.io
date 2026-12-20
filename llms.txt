@@ -9,7 +9,7 @@
 - [Da PDF e immagini a Revit/BIM](https://andreagiaquinto.it/pdf-in-revit-bim/): modellazione geometrica e informazioni concordate.
 - [Nuvole di punti in CAD e BIM](https://andreagiaquinto.it/nuvole-di-punti-cad-bim/): restituzione da rilievi forniti dal committente; approfondimento su scanner terrestre/SLAM, formati E57 e RCP/RCS, preparazione e controlli in AutoCAD e Revit.
 - [Render e planimetrie commerciali](https://andreagiaquinto.it/render-planimetrie-commerciali/): visualizzazioni e interior design su misura.
-- [Disegnatore online](https://andreagiaquinto.it/disegnatore-online/): metodo, vantaggi, collaborazione da remoto e limiti dell'automazione.
+- [Disegnatore online](https://andreagiaquinto.it/disegnatore-online/): collaborazione a distanza con studi tecnici, prima tavola, template, controlli e revisioni.
 - [Preventivo online](https://andreagiaquinto.it/preventivo/): tariffe indicative e preventivi tramite email, telefono o WhatsApp. È sufficiente descrivere il progetto.
 - [Portfolio online](https://andreagiaquinto.it/portfolio/): selezione di lavori ed esercitazioni; consultazione esclusivamente online, immagini soggette a diritti di riproduzione.
 - [Lezioni e ripetizioni AutoCAD](https://andreagiaquinto.it/lezioni-autocad/): lezioni individuali online.
