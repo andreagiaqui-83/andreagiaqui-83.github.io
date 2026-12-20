@@ -34,4 +34,4 @@ Le tariffe sono indicative e trattabili; ambito, tempi, formati e oneri vengono 
 - [Dagli schizzi alle tavole comparative in AutoCAD](https://andreagiaquinto.it/portfolio/schizzi/).
 - [Sezioni CAD di un complesso storico](https://andreagiaquinto.it/portfolio/sezioni-storiche/).
 - [Elaborati CAD per una riqualificazione energetica](https://andreagiaquinto.it/portfolio/riqualificazione/).
-- [Planimetrie commerciali di due appartamenti](https://andreagiaquinto.it/portfolio/commerciali/).
+- [Planimetrie commerciali 3D di tre appartamenti, stato attuale e proposta](https://andreagiaquinto.it/portfolio/commerciali/).
