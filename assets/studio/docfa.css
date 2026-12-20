@@ -1,0 +1,36 @@
+/* The two CAD drawings keep their original aspect ratio, including in the viewer. */
+#lavori-in-evidenza,.ag-portfolio #planimetrie-docfa{scroll-margin-top:-12px}
+.archive .docfa-case{font-family:var(--font);padding-top:17px}
+.docfa-case .ag-case-title h3{margin:6px 0 10px;font-weight:700}
+.docfa-case .ag-case-title .ag-eyebrow{margin-bottom:6px}
+.docfa-case .ag-case-title p:not(.ag-eyebrow){max-width:70ch;line-height:1.55}
+.docfa-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,36px);margin:24px 0 18px}
+.docfa-views figure{margin:0;min-width:0}
+.docfa-view{display:block;width:100%;position:relative;padding:0;border:1px solid #c9dcd9;border-radius:12px;background:white;cursor:zoom-in}
+.archive .docfa-view img{display:block;width:100%;height:auto;max-height:clamp(410px,59vh,660px);object-fit:contain}
+.docfa-view span{position:absolute;top:10px;right:10px;border:1px solid #c9dcd9;background:white;color:#006560;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
+.docfa-view:hover span,.docfa-view:focus-visible span{background:#006560;color:white}
+.docfa-view:focus-visible{outline:3px solid #007571;outline-offset:3px}
+.docfa-views figcaption{font-size:1rem;line-height:1.55;color:#385260;margin-top:12px}
+.docfa-views figcaption strong{display:block;font-size:1.08rem;color:#102e41;margin-bottom:4px}
+.docfa-actions{display:flex;gap:6px 26px;align-items:center;flex-wrap:wrap}
+.docfa-actions a:not(.btn){color:#00635f;font-weight:700;line-height:1.45;font-size:1rem;text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+.docfa-actions a.btn{color:white;background:#006560;text-align:center;line-height:1.4;padding:14px 20px}
+.docfa-actions a.btn:hover{background:#104144}
+.docfa-actions a:not(.btn):hover{color:#102e41}
+.docfa-service{display:grid;grid-template-columns:minmax(164px,27%) 1fr;align-items:center;gap:clamp(20px,3vw,44px);border-top:1px solid var(--rule);padding:28px 0 6px}
+.docfa-service img{display:block;max-height:180px;width:100%;height:auto;object-fit:cover;border:1px solid var(--rule);border-radius:10px}
+.docfa-service h3{font-size:1.3rem}
+.docfa-service p{font-size:1rem;margin:10px 0 4px;line-height:1.55;max-width:67ch}
+@media(max-width:760px){
+ #lavori-in-evidenza,.ag-portfolio #planimetrie-docfa{scroll-margin-top:-24px}
+ .docfa-service,.docfa-views{grid-template-columns:1fr}
+ .docfa-views{gap:26px;margin-top:16px}
+ .docfa-service{gap:16px}
+ .docfa-service img{max-height:205px}
+ .docfa-view span{width:28px;height:28px;top:5px;right:5px}
+ .docfa-view span svg{width:16px}
+ .docfa-actions{gap:4px 18px}
+ .docfa-case .docfa-actions{justify-content:center}
+ .docfa-case .docfa-actions a.btn{width:100%;padding-inline:10px}
+}

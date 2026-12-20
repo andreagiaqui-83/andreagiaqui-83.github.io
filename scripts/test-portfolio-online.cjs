@@ -27,7 +27,7 @@ test('Portfolio is online only and publishes presentation images, never source C
 test('Portfolio reorganisation preserves the four archive dividers and every existing case image',()=>{
  const d=new JSDOM(fs.readFileSync('portfolio/index.html','utf8')).window.document;
  const hash=require('node:crypto').createHash;
- assert.equal(d.querySelectorAll('.archive .ag-section>.ag-divider').length,4);assert.equal(d.querySelectorAll('.showcase .tile').length,7);
+ assert.equal(d.querySelectorAll('.archive .ag-section>.ag-divider').length,4);assert.equal(d.querySelectorAll('.showcase .tile').length,8);
  const existing=["base-cad","casa-copertura","casa-piano-primo","casa-piano-terra","casa-prospetto-est","casa-prospetto-nord","casa-prospetto-ovest","casa-prospetto-sud","casa-sezione-a","casa-sezione-b","commerciale-ampio-2d","commerciale-ampio-3d","commerciale-compatto-2d","commerciale-compatto-3d","dwg-editor","dwg-scansione","energia-abaco-serramenti","energia-documento-planimetrico","energia-modello-stato-fatto","energia-modello-stato-progetto","energia-piano-terra-confronto","energia-piano-tipo-confronto","energia-piante-catastali","energia-prospetti-principali","energia-render-stato-fatto","energia-render-stato-progetto","energia-render-stato-progetto","modello-ifc-revit","nuvola-planimetria","nuvola-sezione","render-alternativo","render-esterno","render-sezioni","scansione-annotata","scansione-base","scansione-piante","scansione-prospetti","scansione-sezioni","schizzo-primo","schizzo-terra","stato-comparativo","stato-fatto","stato-progetto","storico-sezione-ab-cad","storico-sezione-ab-fonte","storico-sezione-ab-render","storico-sezione-cd-cad","storico-sezione-cd-fonte","storico-sezione-cd-render","studio-ara-proiezioni","studio-ara-sezione-orizzontale","studio-ara-sezione-verticale","studio-base-pianta","studio-base-profilo","studio-obelisco","studio-pianta","studio-sezione-aperture","studio-solidi-parallelepipedo","studio-solidi-piramide-esagonale","studio-solidi-piramide-obliqua"];
  const current=[...d.querySelectorAll('.ag-case [data-zoom],.ag-exercise [data-zoom]')].map(e=>e.dataset.zoom);
  for(const id of new Set(existing)) assert.equal(current.filter(x=>x===id).length,existing.filter(x=>x===id).length,id);
@@ -114,4 +114,43 @@ test('The site uses the AG signature, the mobile wordmark and both localized pro
   }
   win.close();
  }
+});
+test('DOCFA opens from the CAD filter and services, with two responsive drawings and the correct quote drafts',()=>{
+ const win=new JSDOM(fs.readFileSync('portfolio/index.html','utf8'),{url:'https://andreagiaquinto.it/portfolio/#planimetrie-docfa',pretendToBeVisual:true,runScripts:'outside-only'}).window;
+ const d=win.document,caseEl=d.querySelector('#planimetrie-docfa');
+ win.HTMLElement.prototype.scrollIntoView=function(){};
+ win.eval(fs.readFileSync('assets/portfolio/portfolio.js','utf8'));
+ assert.equal(caseEl.closest('details').open,true);
+ assert.equal(d.querySelectorAll('.archive details.more[open]').length,1);
+ assert.ok(d.querySelector('.showcase .tile[data-group="dwg"][href="#planimetrie-docfa"]'));
+ const service=new JSDOM(fs.readFileSync('servizi/index.html','utf8')).window;
+ assert.ok(service.document.querySelector('a[href="/portfolio/#planimetrie-docfa"]'));
+ const files=new Set();
+ const drawings=caseEl.querySelectorAll('button[data-img="docfa"]');
+ assert.equal(drawings.length,2);
+ for(const view of drawings){
+  const img=view.querySelector('img');
+  assert.ok(img.alt.length>25);
+  for(const src of [img.getAttribute('src'),view.querySelector('source').getAttribute('srcset')]){
+   assert.match(src,/^\/assets\/portfolio\/docfa\/[a-z0-9-]+\.webp$/);
+   const payload=fs.readFileSync('.'+src);
+   assert.equal(payload.toString('ascii',8,12),'WEBP');
+   assert.equal(payload.toString('ascii',12,16),'VP8L');
+   assert.equal(payload.readUInt32LE(16)+20+(payload.readUInt32LE(16)%2),payload.length);
+   files.add(src);
+  }
+ }
+ assert.equal(files.size,4);
+ assert.equal(fs.readdirSync('assets/portfolio/docfa').filter(f=>!f.endsWith('.webp')).length,0);
+ const dest='/preventivo/?servizio=docfa#richiesta';
+ assert.equal(caseEl.querySelector('[data-cta=quote_request]').getAttribute('href'),dest);
+ assert.equal(service.document.querySelector('#docfa').getAttribute('href'),dest);
+ const quote=new JSDOM(fs.readFileSync('preventivo/index.html','utf8'),{url:'https://andreagiaquinto.it'+dest,runScripts:'outside-only'}).window;
+ quote.eval(fs.readFileSync('assets/direct-quote.js','utf8'));
+ assert.equal(quote.document.querySelector('#topic').value,'docfa');
+ for(const [cta,field] of [['quote_email','subject'],['quote_email','body'],['quote_whatsapp','text']]){
+  const href=quote.document.querySelector('[data-cta='+cta+']').href;
+  assert.match(new URL(href).searchParams.get(field),/planimetria DOCFA/);
+ }
+ quote.close();service.close();win.close();
 });
