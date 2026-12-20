@@ -60,7 +60,8 @@ if(!live)server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new U
     await page.locator('#plus').click();
     assert.equal(await page.locator('#reset').innerText(),'150%');
     await page.keyboard.press('Escape');
-    assert.ok(await page.locator('#zoom').isHidden());
+    await page.locator('#zoom').waitFor({state:'hidden',timeout:5000});
+    assert.equal(await page.locator('#zoom').getAttribute('open'),null);
     if(index>=3)await panel.screenshot({path:path.join(out,`${live?'live':'candidate'}-ag25-example-${index}-${engine}-${width}.png`)});
    }
    for(const id of ['compatibilita','installazione','assistenza','suggerimenti']){
