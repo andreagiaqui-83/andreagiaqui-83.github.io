@@ -5,7 +5,7 @@ const docs=new Map(entries.map(e=>[e.file,new JSDOM(fs.readFileSync(e.file,'utf8
 const origin='https://andreagiaquinto.it';
 test('Every public page has unique IDs and valid internal resources, links and anchors',()=>{
  for(const [file,d] of docs){
-  assert.equal(d.documentElement.lang,'it',file);assert.equal(d.querySelectorAll('h1').length,1,file);
+  assert.equal(d.documentElement.lang,file==='en/ag-cad-tools/index.html'?'en':'it',file);assert.equal(d.querySelectorAll('h1').length,1,file);
   const ids=[...d.querySelectorAll('[id]')].map(e=>e.id);assert.equal(ids.length,new Set(ids).size,file+' duplicate IDs');
   // The immutable guide resolves legacy fragment aliases in its own script.
   const base=new URL('/'+file,origin);

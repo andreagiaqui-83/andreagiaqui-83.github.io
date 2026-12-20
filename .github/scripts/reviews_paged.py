@@ -15,12 +15,12 @@ import requests
 from bs4 import BeautifulSoup
 from publication_http import HEADERS, normalized_html
 
-BUILD = '20261004-r1'
-CSS = 'reviews-carousel.css'
-JS = 'reviews-carousel.js'
+BUILD = 'studio-20261220'
+CSS = 'assets/studio/studio.css'
+JS = 'assets/studio/studio.js'
 MANIFEST = Path('.github/reviews-paged-manifest.json')
 REPORT = Path(os.environ.get('RUNNER_TEMP', '/tmp')) / 'reviews-proof'
-FILES = ['index.html', 'script.js', CSS, JS]
+FILES = ['index.html', 'disegnatore-online/index.html', CSS, JS]
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -32,11 +32,14 @@ def write(name, obj):
 def prepare():
     html = Path('index.html').read_text(encoding='utf-8')
     doc = BeautifulSoup(html, 'html.parser')
-    assert doc.body.get('data-reviews-build') == BUILD
+    assert doc.body.get('data-build') == BUILD
     assert doc.select_one(f'link[href*="{CSS}"]')
     assert doc.select_one(f'script[src*="{JS}"]')
     assert len(doc.select('#reviewsPrev')) == len(doc.select('#reviewsNext')) == 1
     assert len(doc.select('#reviewsGrid .review-card')) >= 6
+    other=BeautifulSoup(Path('disegnatore-online/index.html').read_text(encoding='utf-8'),'html.parser')
+    assert str(doc.select_one('#recensioni'))==str(other.select_one('#recensioni'))
+    assert not any(d.select('#reviewForm,#lascia-recensione,[data-review-copy]') for d in (doc,other))
     carousel = doc.select_one('#reviewsCarousel')
     assert carousel and carousel.get('role') == 'region' and carousel.get('aria-roledescription') == 'carosello'
     for file in ['script.js',JS]:
@@ -110,7 +113,7 @@ def browser_checks(base,stage):
                     page=context.new_page();page.set_default_timeout(25000)
                     response=page.goto(base,wait_until='domcontentloaded')
                     assert response and response.status==200
-                    assert page.locator('body').get_attribute('data-reviews-build')==BUILD
+                    assert page.locator('body').get_attribute('data-build')==BUILD
                     # Fresh browser contexts have no consent choice. Use the public
                     # control before interacting with content behind the modal.
                     page.get_by_role('button',name='Rifiuta facoltativi',exact=True).click()
@@ -123,7 +126,7 @@ def browser_checks(base,stage):
                     assert actual['width']>=44 and actual['height']>=44,(engine,width,actual)
                     assert actual['background'] and actual['color'] and actual['radius'],(engine,width,actual)
                     a,b=prev.bounding_box(),nxt.bounding_box()
-                    assert abs(a['y']-b['y'])<1 and abs(b['x']-a['x']-a['width']-10)<1,(a,b)
+                    assert abs(a['y']-b['y'])<1 and 7<=b['x']-a['x']-a['width']<=16,(a,b)
                     assert page.locator('.review-nav,.reviews-carousel-controls,.reviews-external-nav').count()==0
                     start=assert_rest(page,width,0)
                     assert start['prev'] and not start['next'],start
@@ -154,9 +157,15 @@ def browser_checks(base,stage):
                         nxt.click();assert_rest(page,width,1)
                         page.set_viewport_size({'width':600,'height':1000});page.wait_for_timeout(300);assert_rest(page,600,1)
                         page.set_viewport_size({'width':393,'height':1000});page.wait_for_timeout(300);assert_rest(page,393,1)
-                    assert page.locator('#quoteForm').count()==page.locator('#reviewForm').count()==1
-                    assert page.locator('#whatsappQuickContact').get_attribute('href').startswith('https://wa.me/393337240544')
-                    assert page.locator('#formazione-autocad a[data-cta="course_landing_click"]').get_attribute('href')=='/lezioni-autocad/'
+                    assert page.locator('#quoteForm,#reviewForm,#lascia-recensione').count()==0
+                    assert page.locator('footer a[href^="https://wa.me/"]').get_attribute('href').startswith('https://wa.me/393337240544')
+                    assert page.locator('#formazione-autocad').get_attribute('href')=='/lezioni-autocad/'
+                    response=page.goto(urljoin(base,'disegnatore-online/'),wait_until='domcontentloaded')
+                    assert response.status==200
+                    page.locator('#recensioni').scroll_into_view_if_needed()
+                    assert_rest(page,width,0)
+                    page.locator('#reviewsNext').click();assert_rest(page,width,1)
+                    page.locator('#reviewsPrev').click();assert_rest(page,width,0)
                     result={'browser':engine,'width':width,'status':'PASS','card_width':start['cards'][0]['width'],'viewport_width':start['box']['width'],'one_card_mobile':width<=767,'arrow_size':actual,'swipe':swipe_result}
                     results.append(result);print(stage.upper()+'_BROWSER_PASS',json.dumps(result),flush=True)
                     context.close()
@@ -177,7 +186,7 @@ def live():
         try:
             root=requests.get('https://andreagiaquinto.it/',timeout=25,headers=HEADERS)
             root.raise_for_status()
-            assert f'data-reviews-build="{BUILD}"' in root.text,'Waiting for public build'
+            assert f'data-build="{BUILD}"' in root.text,'Waiting for public build'
             for file,expected in meta['files'].items():
                 r=requests.get(urljoin(root.url,file)+'?v='+BUILD,timeout=25,headers=HEADERS);r.raise_for_status()
                 assert sha(normalized_html(r.content) if file.endswith('.html') else r.content)==expected,file

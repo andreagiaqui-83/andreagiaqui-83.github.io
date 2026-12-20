@@ -38,9 +38,11 @@ if(!live)server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new U
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base+'/ag-cad-tools/?ag_test=1',{waitUntil:'networkidle'});
    const reject=page.getByRole('button',{name:'Rifiuta facoltativi'});if(await reject.isVisible())await reject.click();
-   assert.match(await page.locator('h1').innerText(),/2\.5/);
+   assert.match(await page.locator('h1').innerText(),/AG CAD Tools/);
+   assert.match(await page.locator('.brandhero').innerText(),/2\.5/);
+   await page.locator('#comandi-personali').evaluate(e=>e.closest('details').open=true);
    assert.match(await page.locator('#comandi-personali').innerText(),/1 a 128 strati/);
-   const a=page.locator('.hero a[download]');assert.equal(await a.getAttribute('href'),'/downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe');
+   const a=page.locator('.brandhero a[download]');assert.equal(await a.getAttribute('href'),'/downloads/ag-cad-tools/AG_CAD_Tools_2.5_Setup.exe');
    assert.equal(await page.locator('#download a[download="Guida_AG_CAD_Tools_2.5.html"]').getAttribute('href'),'/downloads/ag-cad-tools/Guida_AG_CAD_Tools_2.5.html.download');
    await page.screenshot({path:path.join(out,`${live?'live':'candidate'}-ag25-${engine}-${width}.png`)});
    const selector=page.locator('.ag2517-selector');assert.equal(await selector.locator('[aria-pressed=true]').innerText(),'Comparativo');
@@ -94,8 +96,8 @@ if(!live)server=http.createServer((req,res)=>{try{let p=decodeURIComponent(new U
    await page.goto(base+'/downloads/ag-cad-tools/AG_CAD_Tools_Help.html?ag_test=1',{waitUntil:'networkidle'});
    await page.screenshot({path:path.join(out,`${live?'live':'candidate'}-ag25-guide-${engine}-${width}.png`)});
    await page.goto(base+'/?ag_test=1',{waitUntil:'networkidle'});
-   assert.match(await page.locator('.home-promo--tools').innerText(),/2\.5 definitiva/);
-   assert.equal(await page.locator('.home-promo--tools img').getAttribute('src'),'/assets/plugins/ag2517/piano-primo-comparativo.webp');
+   assert.match(await page.locator('.choose a[href="/ag-cad-tools/"]').innerText(),/AG CAD Tools/);
+   assert.equal(await page.locator('.choose a[href="/en/ag-cad-tools/"]').count(),1);
    assert.deepEqual(errors,[]);records.push({engine,width,anchors:true,search:true,supportCards:4,home:true});await context.close();
   }
  }

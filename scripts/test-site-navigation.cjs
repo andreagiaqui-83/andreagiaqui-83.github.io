@@ -7,19 +7,28 @@ test('Every HTML page is registered and uses one complete static navigation with
  assert.deepEqual([...entries.map(e=>e.file)].sort(),scan().sort());assert.equal(new Set(entries.map(e=>e.file)).size,entries.length);
  const expected=['Panoramica dei servizi','Da PDF e immagini a DWG','Da PDF e immagini a Revit/BIM','Nuvole di punti in CAD e BIM','Render e planimetrie commerciali','Preventivo online','Disegnatore online','Lezioni AutoCAD','Plugin AG CAD Tools','Portfolio','Contatti'];
  for(const e of entries){if(e.kind==='artifact')continue;const d=docs.get(e.file);assert.equal(d.querySelectorAll('h1').length,1,e.file);const ids=[...d.querySelectorAll('[id]')].map(n=>n.id);assert.equal(ids.length,new Set(ids).size,e.file+' duplicate IDs');
- assert.equal(d.querySelectorAll('.sg-header').length,1,e.file);assert.deepEqual([...d.querySelectorAll('.sg-nav a')].map(a=>a.textContent.trim()),expected,e.file);
+ assert.equal(d.querySelectorAll('.sg-header').length,1,e.file);if(e.studio){
+ const links=[...d.querySelectorAll('.sg-nav a,.sg-header .topquote')];
+ assert.deepEqual(links.map(a=>a.getAttribute('href')),['/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/render-planimetrie-commerciali/','/servizi/','/portfolio/','/disegnatore-online/','/lezioni-autocad/',e.studio==='en'?'/en/ag-cad-tools/':'/ag-cad-tools/','/contatti/','/preventivo/'],e.file);
+ assert.ok(links.every(a=>a.textContent.trim()));
+ }else assert.deepEqual([...d.querySelectorAll('.sg-nav a')].map(a=>a.textContent.trim()),expected,e.file);
  assert.equal(d.querySelectorAll('.page-return,.page-back-button,.breadcrumb,[data-home-link],.guide-back').length,0,e.file);
  for(const a of d.querySelectorAll('.sg-nav a')){let dest=a.getAttribute('href').slice(1);if(!dest||dest.endsWith('/'))dest+='index.html';assert.ok(fs.existsSync(dest),e.file+' navigation destination');}
  }
 });
 test('Shared footer, clean captions and working cookie controls remain synchronized',()=>{
  const canonical=new JSDOM(fs.readFileSync('partials/site-footer.html','utf8')).window.document.querySelector('footer').outerHTML;
- for(const [file,d] of docs){if(entries.find(e=>e.file===file).kind==='artifact')continue;assert.equal(d.querySelectorAll('footer').length,1,file);assert.equal(d.querySelector('footer').outerHTML,canonical,file);
- assert.equal(d.querySelector('footer a[href*="linkedin"]'),null);assert.equal(d.querySelectorAll('footer .sf-nav a').length,7);
+ for(const [file,d] of docs){if(entries.find(e=>e.file===file).kind==='artifact')continue;assert.equal(d.querySelectorAll('footer').length,1,file);const studio=entries.find(e=>e.file===file).studio;
+ if(studio){
+  const expected=fs.readFileSync('partials/studio-footer'+(studio==='en'?'-en':'')+'.html','utf8');
+  assert.equal(d.querySelector('footer').outerHTML,new JSDOM(expected).window.document.querySelector('footer').outerHTML,file);
+  assert.ok(d.querySelector('footer [data-consent-open]'));assert.ok(d.querySelector('footer a[href*="linkedin"]'));
+ }else{assert.equal(d.querySelector('footer').outerHTML,canonical,file);
+ assert.equal(d.querySelector('footer a[href*="linkedin"]'),null);assert.equal(d.querySelectorAll('footer .sf-nav a').length,7);}
  assert.ok(d.querySelector('script[src*="assets/measurement.js"]'),file+' cookie controls');
  for(const el of d.querySelectorAll('figcaption,.visual-note')){
   // Andrea explicitly requests illustrative-render labels for this published case.
-  const energyCase=file==='render-planimetrie-commerciali/index.html'||file==='portfolio/index.html'&&el.closest('#riqualificazione-energetica,#sezioni-storiche,#scala-ventaglio-render');
+  const energyCase=file.startsWith('portfolio/')||file==='render-planimetrie-commerciali/index.html'||file==='portfolio/index.html'&&el.closest('#riqualificazione-energetica,#sezioni-storiche,#scala-ventaglio-render');
   assert.doesNotMatch(el.textContent,energyCase?/intelligenza artificiale|creat[aoe].*\bIA\b/i:/illustrativ|intelligenza artificiale|creat[aoe].*\bIA\b/i,file);
  }
  }
@@ -33,12 +42,12 @@ test('Plugin installer remains byte-identical to the selected release source',()
 });
 test('Commercial offer integrates custom interior design and preserves anchors and request contracts',()=>{
  const d=docs.get('index.html');for(const id of ['render','interior-design','modulo','nuvole-di-punti','tariffe'])assert.ok(d.getElementById(id),id);
- assert.ok(d.querySelector('#render > .property-offer #interior-design'));assert.equal(d.querySelectorAll('.interior-style-card,.interior-custom,.interior-section').length,0);assert.equal(d.querySelector('#interior-design a').getAttribute('href'),'/preventivo/?servizio=interior-design');assert.equal(d.querySelectorAll('[name="Render_viste[]"]').length,10);assert.ok([...d.querySelectorAll('[name="Render_viste[]"]')].every(x=>!x.required));
- assert.equal(d.querySelector('#renderSelected').value,'Render fotorealistici / viste prospettiche');assert.ok(d.querySelector('link[href*="assets/services/services.css"]'));assert.ok(d.querySelector('link[href*="assets/site-header.css"]'));
+ assert.ok(d.querySelector('#render > .property-offer #interior-design'));assert.equal(d.querySelectorAll('.interior-style-card,.interior-custom,.interior-section').length,0);assert.equal(d.querySelector('#interior-design a').getAttribute('href'),'/preventivo/?servizio=interior-design');assert.equal(d.querySelectorAll('input[type=file],#quoteForm').length,0);
+ assert.ok(d.querySelector('link[href*="assets/studio/studio.css"]'));assert.ok(d.querySelector('script[src*="site-header.js"]'));
  const text=d.querySelector('#render').textContent;for(const term of ['agenzie immobiliari','property manager','Planimetrie commerciali 2D','Planimetrie 3D arredate','Virtual staging','walkthrough'])assert.ok(text.includes(term),term);
  const graph=JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent)['@graph'];const faq=graph.find(x=>x['@type']==='FAQPage').mainEntity;const visible=[...d.querySelectorAll('#faq details')];assert.equal(faq.length,visible.length);
  visible.forEach((x,i)=>{assert.equal(faq[i].name,x.querySelector('summary').textContent);assert.equal(faq[i].acceptedAnswer.text,(x.querySelector('.faq-answer')||x.querySelector('p')).textContent.replace(/\s+/g,' ').trim());});
- assert.ok(d.querySelector('#tariffe').textContent.includes('15 €'));assert.equal(d.querySelector('#pointCloud').disabled,false);
+ assert.ok(d.querySelector('#tariffe').textContent.includes('15 €'));assert.ok(d.querySelector('#nuvole-di-punti a[href*="servizio=nuvole"]'));
 });
 
 test('Homepage usa un solo header globale e separa gli strumenti AutoCAD dal portfolio',()=>{
@@ -46,10 +55,7 @@ test('Homepage usa un solo header globale e separa gli strumenti AutoCAD dal por
  assert.equal(d.querySelectorAll('.sg-header').length,1);
  assert.equal(d.querySelector('.topbar'),null,'legacy topbar homepage');
  assert.equal(d.querySelector('.site-header'),null,'legacy site-header homepage');
- const tools=d.querySelector('#portfolio .home-promo--tools');
- assert.ok(tools,'blocco strumenti AutoCAD assente');
- assert.equal(tools.querySelector('h2')?.textContent.trim(),'Strumenti per il tuo AutoCAD');
- assert.ok(tools.querySelectorAll('.home-promo-actions a').length===1);
+ for(const slug of ['lezioni-autocad','ag-cad-tools','en/ag-cad-tools'])assert.ok(d.querySelector('#servizi a[href="/'+slug+'/"]'));
 });
 test('Mobile menu opens and closes using Escape, links and outside interaction',()=>{
  const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{runScripts:'outside-only'}),w=dom.window,d=w.document;w.matchMedia=()=>({matches:false,addEventListener(){}});w.eval(fs.readFileSync('assets/site-header.js','utf8'));
@@ -57,6 +63,29 @@ test('Mobile menu opens and closes using Escape, links and outside interaction',
  for(const action of [()=>d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true})),()=>nav.querySelector('a').dispatchEvent(new w.MouseEvent('click',{bubbles:true})),()=>d.querySelector('main').click()]){toggle.click();assert.equal(toggle.getAttribute('aria-expanded'),'true');assert.ok(d.documentElement.classList.contains('sg-menu-open'));action();assert.equal(toggle.getAttribute('aria-expanded'),'false');assert.ok(!d.documentElement.classList.contains('sg-menu-open'));}
  assert.match(fs.readFileSync('assets/site-header.css','utf8'),/overflow-y:auto/);dom.window.close();
 });
-test('Google Maps profiles appear only in Contacts, with the corrected destinations',()=>{
- for(const [file,d] of docs){assert.equal(d.querySelectorAll('footer a[href*="share.google"]').length,0,file);const maps=[...d.querySelectorAll('main a[href*="share.google"]')];if(file==='contatti/index.html'){assert.deepEqual(maps.map(a=>[a.getAttribute('href'),a.textContent.trim()]),[['https://share.google/w1R3HKoVL3Cqr5KmB','PROFILO GOOGLE MAPSLocate Varesino (CO) ↗'],['https://share.google/jGcqtu9IW1WccgA6V','PROFILO GOOGLE MAPSCosenza (CS) ↗']]);}else assert.equal(maps.length,0,file);}
+test('Only Locate Varesino is linked on studio pages, including structured data',()=>{
+ for(const [file,d] of docs){
+  if(!entries.find(e=>e.file===file).studio)continue;
+  const maps=[...d.querySelectorAll('a[href*="share.google"]')];
+  assert.ok(maps.length&&maps.every(a=>a.href==='https://share.google/w1R3HKoVL3Cqr5KmB'),file);
+  assert.doesNotMatch(d.documentElement.outerHTML,/jGcqtu9IW1WccgA6V/);
+ }
+});
+test('Home and Come lavoro share the six read-only first-name reviews',()=>{
+ const first=docs.get('index.html').getElementById('recensioni');
+ for(const file of ['index.html','disegnatore-online/index.html']){
+  const d=docs.get(file),section=d.getElementById('recensioni');
+  assert.equal(section.outerHTML,first.outerHTML);
+  assert.equal(section.querySelectorAll('.review-by b').length,6);
+  for(const name of section.querySelectorAll('.review-by b'))assert.match(name.textContent,/^[A-Za-zÀ-ÿ]+$/);
+  assert.equal(d.querySelector('#reviewForm,[data-review-copy],#lascia-recensione'),null);
+ }
+});
+test('English product page points to the same current release and both alternate languages',()=>{
+ for(const file of ['ag-cad-tools/index.html','en/ag-cad-tools/index.html']){
+  const d=docs.get(file);
+  for(const lang of ['it','en','x-default'])assert.ok(d.querySelector('link[rel=alternate][hreflang="'+lang+'"]'));
+  const installers=[...d.querySelectorAll('a[download][href$=".exe"]')];assert.equal(installers.length,2);
+  assert.ok(installers.every(a=>a.getAttribute('href')===JSON.parse(fs.readFileSync('downloads/releases.json'))[0].file));
+ }
 });

@@ -112,7 +112,7 @@ test('Thresholding remains visible in collector status; truncated data is reject
 test('Index inspection keeps the stored verdict and canonical, and never submits URLs for indexing',()=>{
  const {ctx,writes}=setup({}),calls=[];ctx.ensureSiteSheet_=()=>{};ctx.dateOffset_=()=> '2026-12-03';ctx.detectSearchConsoleSite_=()=> 'https://andreagiaquinto.it/';
  ctx.gscFetch_=(url,method,body)=>{calls.push({url,method,body});return {inspectionResult:{indexStatusResult:{verdict:'NEUTRAL',coverageState:'Discovered - currently not indexed',googleCanonical:'https://andreagiaquinto.it/pdf-in-dwg/'}}};};
- ctx.collectServiceIndexing_(cfg);assert.equal(calls.length,12);assert.ok(calls.every(c=>c.url.endsWith('/urlInspection/index:inspect')));assert.equal(writes[0].rows.length,12);assert.deepEqual(writes[0].rows.map(r=>r[1]).join(' ').split(' ').sort(),JSON.parse(fs.readFileSync('scripts/sitemap-content.json')).map(r=>r.url).sort());assert.equal(writes[0].rows[0][3],'NEUTRAL');assert.equal(writes[0].rows[0][5],'');
+ ctx.collectServiceIndexing_(cfg);assert.equal(calls.length,21);assert.ok(calls.every(c=>c.url.endsWith('/urlInspection/index:inspect')));assert.equal(writes[0].rows.length,21);assert.deepEqual(writes[0].rows.map(r=>r[1]).join(' ').split(' ').sort(),JSON.parse(fs.readFileSync('scripts/sitemap-content.json')).map(r=>r.url).sort());assert.equal(writes[0].rows[0][3],'NEUTRAL');assert.equal(writes[0].rows[0][5],'');
  ctx.gscFetch_=()=>({});assert.throws(()=>ctx.collectServiceIndexing_(cfg),/senza stato/);assert.equal(writes.length,1);
 });
 

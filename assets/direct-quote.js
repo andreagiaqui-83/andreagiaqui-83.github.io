@@ -2,6 +2,8 @@
   'use strict';
   // Only public service labels are allowed into the draft. Never reflect free text.
   const topics = new Map([
+    ['studio','collaborazione con lo studio'], ['lezioni','lezioni di AutoCAD'], ['plugin','AG CAD Tools'],
+    ['dwg','ridisegno da PDF, foto o schizzi in DWG'], ['3d','AutoCAD 3D'], ['mecc','disegno meccanico'],
     ['autocad-2d','AutoCAD 2D'], ['autocad-3d','AutoCAD 3D'], ['revit-bim','Revit e BIM'],
     ['pdf-dwg','ridisegno da PDF o scansione a DWG'], ['pdf-revit','modello Revit da PDF'],
     ['nuvole','restituzione CAD o BIM da nuvola di punti'], ['scan-cad','Scan to CAD 2D'],
@@ -20,18 +22,51 @@
     ['computo_est','computo-estimativo'], ['interior','interior-design'],
     ['virtual','virtual-staging'], ['commercial2d','planimetria-commerciale']
   ]);
-  const key = new URLSearchParams(location.search).get('servizio');
-  const topic = topics.get(aliases.get(key) || key);
-  if (topic) {
-    const row = document.querySelector('.direct-topic');
-    row.querySelector('strong').textContent = topic;
-    row.querySelector('a').textContent = 'Scrivi senza argomento';
-    row.hidden = false;
-    const message = encodeURIComponent('Ciao Andrea, vorrei informazioni e un preventivo per questo lavoro (' + topic + ').');
-    const email = document.querySelector('[data-cta="quote_email"]');
-    email.href = 'mailto:andrea.giaqui@gmail.com?subject=' + encodeURIComponent('Preventivo | ' + topic) + '&body=' + message;
-    document.querySelector('[data-cta="quote_whatsapp"]').href = 'https://wa.me/393337240544?text=' + message;
+
+  const select=document.getElementById('topic');
+  const email=document.querySelector('[data-cta="quote_email"]');
+  const wa=document.querySelector('[data-cta="quote_whatsapp"]');
+  const row=document.querySelector('.direct-topic');
+  const example=document.getElementById('quote-example');
+  const general=example.textContent;
+const quoteText={
+ '':'Ho due piante in PDF. Mi servono le tavole in DWG con quote, layout e cartiglio dello studio entro fine mese.',
+ dwg:'Ho un rilievo su carta di un appartamento di 90 m². Vorrei una pianta quotata in DWG e un PDF in scala 1:50 entro venerdì.',
+ revit:'Ho piante e sezioni di una casa a due piani. Cerco un modello dello stato di fatto in Revit 2025 con la scala e la copertura.',
+ nuvole:'Ho una nuvola E57 registrata di due piani. Mi servono le piante e tre sezioni in DWG. Come posso inviarti un estratto?',
+ render:'Ho un DWG e le foto di un trilocale. Ho bisogno di una planimetria arredata e di una vista della zona giorno.',
+ '3d':'Ho disegni quotati di una scala. Mi serve un modello solido in AutoCAD da inserire nel mio progetto.',
+ computo:'Vorrei un computo delle finiture per due appartamenti. Ho le tavole e il capitolato. Quali documenti ti servono?',
+ mecc:'Ho uno schizzo quotato di una staffa. Vorrei il modello 3D e una tavola quotata in DWG.',
+ docfa:'Cerco supporto grafico per tre planimetrie. Fornisco le misure e le indicazioni del professionista che seguirà la pratica DOCFA.',
+ studio:'Cerchiamo un disegnatore per aggiornare le tavole di più commesse. Possiamo partire da un file campione?',
+ lezioni:'Vorrei usare i primi 30 minuti per capire come impostare un layout con due scale di stampa diverse.',
+ plugin:'Uso AG CAD Tools 2.5 su AutoCAD 2026 italiano. Vorrei chiarire come verificare le superfici di un vano.'
+};
+
+  function apply(key){
+    const value=aliases.get(key)||key;
+    const topic=topics.get(value);
+    const label=topic||'';
+    const current=[...select.options].some(o=>o.value===key)?key:'';
+    select.value=current;
+    if(topic&&!current){
+      select.add(new Option(label,value));
+      select.value=value;
+    }
+    example.textContent=quoteText[current]|| (topic?'Mi serve un preventivo per '+label+'. Posso inviarti il materiale di partenza e indicarti la data di consegna?':general);
+    row.hidden=!topic;
+    row.querySelector('strong').textContent=label;
+    const message=encodeURIComponent('Buongiorno Andrea, vorrei informazioni'+(value==='plugin'||value==='lezioni'?'':' e un preventivo')+(topic?' per '+label:' per un lavoro di disegno tecnico')+'.');
+    email.href='mailto:andrea.giaqui@gmail.com?subject='+encodeURIComponent((['plugin','lezioni'].includes(value)?'Informazioni':'Preventivo')+(topic?' | '+label:''))+'&body='+message;
+    wa.href='https://wa.me/393337240544?text='+message;
   }
+  select.addEventListener('change',()=>{
+   const url=new URL(location.href);
+   if(select.value)url.searchParams.set('servizio',select.value);else url.searchParams.delete('servizio');
+   history.replaceState(null,'',url);apply(select.value);
+  });
+  apply(new URLSearchParams(location.search).get('servizio')||'');
   function showPrices() {
     if (location.hash === '#tariffe') document.getElementById('tariffe').open = true;
   }

@@ -59,10 +59,18 @@ async function run(){
     return {total:document.images.length,broken:bad};
    });
    const pageWidths=entry.file==='ag-cad-tools/index.html'?[...widths,364,801]:widths;
-   for(const width of pageWidths){report.current={file:entry.file,engine,stage:'layout',width};await page.setViewportSize({width,height:900});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const contentLayout=await checkContentLayout(page);if(contentLayout.length)report.issues.push({file:entry.file,engine,width,type:'content-layout',nodes:contentLayout});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);row.widths.push({width,overflow});if(overflow)report.issues.push({file:entry.file,engine,width,type:'overflow',nodes:await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='fixed'}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,class:e.className,rect:e.getBoundingClientRect().toJSON()})))});
+   for(const width of pageWidths){report.current={file:entry.file,engine,stage:'layout',width};await page.setViewportSize({width,height:900});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const contentLayout=await checkContentLayout(page);
+    if(entry.file==='portfolio/index.html'){
+      const archive=page.locator('.archive details.more');
+      await archive.evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+      const gutters=await page.locator('.ag-service-link').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect()).map(r=>[r.left,r.right,innerWidth]));
+      if(!gutters.length||gutters.some(([l,r,w])=>l<16||r>w-16||r<=l))contentLayout.push({type:'expanded-portfolio-gutter',gutters});
+      await archive.evaluateAll(nodes=>nodes.forEach(n=>n.open=false));
+    }
+    if(contentLayout.length)report.issues.push({file:entry.file,engine,width,type:'content-layout',nodes:contentLayout});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);row.widths.push({width,overflow});if(overflow)report.issues.push({file:entry.file,engine,width,type:'overflow',nodes:await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='fixed'}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,class:e.className,rect:e.getBoundingClientRect().toJSON()})))});
     if(entry.file==='ag-cad-tools/index.html'&&width===364){
      // Double the actual label size, even if inherited body sizes are in pixels.
-     const labels=page.locator('main .project-panel .wrap > div > a');
+     const labels=page.locator('main .projectnote a,main .extra-downloads a');
      const original=await labels.evaluateAll(links=>links.map(a=>{
       const style=a.getAttribute('style');
       a.style.setProperty('font-size',2*parseFloat(getComputedStyle(a).fontSize)+'px','important');
@@ -75,19 +83,21 @@ async function run(){
       await labels.evaluateAll((links,styles)=>links.forEach((a,i)=>styles[i]===null?a.removeAttribute('style'):a.setAttribute('style',styles[i])),original);
      }
     }
-    if(engine==='chromium'&&[390,1440].includes(width)){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,`${live?'live':'local'}-${entry.file.replace(/[^a-z0-9]/gi,'-')}-${width}.png`)});const modifiedSection=entry.file==='index.html'?'#pdf-dwg-revit':entry.file==='preventivo/index.html'?'.quote-hero':entry.file==='ag-cad-tools/index.html'?'.ag-ribbon-showcase':entry.file==='nuvole-di-punti-cad-bim/index.html'?'#dal-rilievo-al-cad-bim':null;if(modifiedSection)await page.locator(modifiedSection).screenshot({path:path.join(out,`${live?'live':'local'}-updated-${entry.file==='index.html'?'pdf-cad':entry.file==='preventivo/index.html'?'preventivo':entry.file==='nuvole-di-punti-cad-bim/index.html'?'pointcloud-guide':'ag-ribbon'}-${width}.png`)});}
+    if(engine==='chromium'&&[390,1440].includes(width)){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,`${live?'live':'local'}-${entry.file.replace(/[^a-z0-9]/gi,'-')}-${width}.png`)});if(entry.studio)await page.evaluate(()=>document.querySelectorAll('details.more').forEach(el=>el.open=true));const modifiedSection=entry.file==='index.html'?'#pdf-dwg-revit':entry.file==='preventivo/index.html'?'.direct-quote':entry.file==='ag-cad-tools/index.html'?'.ag-ribbon-showcase':entry.file==='nuvole-di-punti-cad-bim/index.html'?'#dal-rilievo-al-cad-bim':null;if(modifiedSection)await page.locator(modifiedSection).screenshot({path:path.join(out,`${live?'live':'local'}-updated-${entry.file==='index.html'?'pdf-cad':entry.file==='preventivo/index.html'?'preventivo':entry.file==='nuvole-di-punti-cad-bim/index.html'?'pointcloud-guide':'ag-ribbon'}-${width}.png`)});}
     if(engine==='chromium'&&[390,1440].includes(width)){
-      const updated=entry.file==='pdf-in-dwg/index.html'?'.di-human':entry.file==='portfolio/index.html'?'.ag-service-link':entry.file==='disegnatore-online/index.html'?'#intelligenza-artificiale':null;
+      if(entry.studio)await page.evaluate(()=>document.querySelectorAll('details.more').forEach(el=>el.open=true));
+      const updated=entry.file==='pdf-in-dwg/index.html'?'.di-human':entry.file==='portfolio/index.html'?'.showcase':entry.file==='disegnatore-online/index.html'?'#intelligenza-artificiale':null;
       if(updated)await page.locator(updated).first().screenshot({path:path.join(out,`${live?'live':'local'}-nov30-${entry.file.replace(/[^a-z0-9]/gi,'-')}-${width}.png`)});
       if(await page.locator('.service-summary').count())await page.locator('.service-summary').screenshot({path:path.join(out,`${live?'live':'local'}-brief-${entry.file.replace(/[^a-z0-9]/gi,'-')}-${width}.png`)});
     }
     if(engine==='chromium'&&entry.file==='nuvole-di-punti-cad-bim/index.html'&&[390,1440].includes(width)){const toggle=page.locator('.pc-formats summary');await toggle.click();await page.locator('.pc-formats').screenshot({path:path.join(out,`${live?'live':'local'}-pointcloud-formats-${width}.png`)});await toggle.click();}
-    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){await page.locator('.ag-page-index').screenshot({path:path.join(out,`${live?'live':'local'}-ag-index-${width}.png`)});}
+    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){await page.locator('.brandhero').screenshot({path:path.join(out,`${live?'live':'local'}-ag-index-${width}.png`)});}
     if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'&&[390,1440].includes(width)){for(const [selector,name] of [['#comandi-personali','tool-examples'],['.ag2517-comparison','comparison'],['#docfa-nel-dwg','docfa']])await page.locator(selector).screenshot({path:path.join(out,`${live?'live':'local'}-ag25-${name}-${width}.png`)});}
     if(engine==='chromium'&&entry.file==='disegnatore-online/index.html'&&[390,1440].includes(width)){for(const [selector,name] of [['.project-intro','intro'],['.project-example','example'],['.project-compare','comparison'],['.project-scope','administration'],['#metodo-di-lavoro .wm-intro','method-intro'],['#metodo-di-lavoro .wm-process','method-process'],['#metodo-di-lavoro .wm-quality-grid','method-quality']])await page.locator(selector).screenshot({path:path.join(out,`${live?'live':'local'}-collaboration-${name}-${width}.png`)});}
+    if(engine==='chromium'&&entry.studio&&[390,1440].includes(width))await page.evaluate(()=>document.querySelectorAll('details.more').forEach(el=>el.open=false));
    }
    if(engine==='chromium'&&entry.file==='ag-cad-tools/index.html'){
-    for(const width of [390,1440]){await page.setViewportSize({width,height:900});await page.locator('.ag-ribbon-zoom summary').click();await page.locator('.ag-ribbon-showcase').screenshot({path:path.join(out,`${live?'live':'local'}-ag-ribbon-enlarged-${width}.png`)});await page.locator('.ag-ribbon-zoom summary').click();}
+    for(const width of [390,1440]){await page.setViewportSize({width,height:900});await page.locator('.ag-ribbon-showcase').evaluate(e=>e.closest('details').open=true);await page.locator('.ag-ribbon-zoom summary').click();await page.locator('.ag-ribbon-showcase').screenshot({path:path.join(out,`${live?'live':'local'}-ag-ribbon-enlarged-${width}.png`)});await page.locator('.ag-ribbon-zoom summary').click();}
     const imagePage=await ctx.newPage();await imagePage.setViewportSize({width:1916,height:151});await imagePage.goto(base+'/assets/plugins/ag-cad-tools-ribbon-2.5.webp',{waitUntil:'networkidle'});await imagePage.screenshot({path:path.join(out,`${live?'live':'local'}-ag-ribbon-direct-image.png`)});await imagePage.close();
    }
    row.mobileMenu=await checkMobileMenu(page,{extended:['index.html','preventivo/index.html','lezioni-autocad/index.html','disegnatore-online/index.html'].includes(entry.file)});

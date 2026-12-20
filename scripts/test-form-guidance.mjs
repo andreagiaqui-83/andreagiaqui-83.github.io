@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {JSDOM} from 'jsdom';
 import worker from '../cloudflare-worker/src/index.js';
 const origin='https://andreagiaquinto.it';
-const html=fs.readFileSync('index.html','utf8');
+const html=fs.readFileSync('.github/fixtures/home-legacy.txt','utf8');
 const detailFields=['Render_personalizzato','Indicazioni_disegno_meccanico','Richiesta_personalizzata'];
 const outputs=['Elaborati AutoCAD 2D','Modello AutoCAD 3D','Modello Revit / BIM 3D','Disegno meccanico AutoCAD','Render fotorealistici / viste prospettiche','Interior Design','Altro'];
 function store(){

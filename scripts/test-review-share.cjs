@@ -3,8 +3,8 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {JSDOM}=require('jsdom');
 const code=fs.readFileSync('assets/review-share.js','utf8');
 for(const [file,url] of [['index.html','https://andreagiaquinto.it/#lascia-recensione']]){
- test(file+': copies only the direct review link, without submitting or exposing visitor parameters',async()=>{
-  const dom=new JSDOM(fs.readFileSync(file,'utf8'),{runScripts:'outside-only',url:url.replace('#','?email=private%40example.invalid&utm_source=internal#')});
+ test(file+': legacy form copies only the direct review link, without submitting or exposing visitor parameters',async()=>{
+  const dom=new JSDOM(fs.readFileSync('.github/fixtures/home-legacy.txt','utf8'),{runScripts:'outside-only',url:url.replace('#','?email=private%40example.invalid&utm_source=internal#')});
   const {window:w}=dom,d=w.document;let copied,submitted=0;
   d.querySelector('#reviewForm').addEventListener('submit',()=>submitted++);
   w.navigator.clipboard={writeText:async text=>{copied=text;}};
