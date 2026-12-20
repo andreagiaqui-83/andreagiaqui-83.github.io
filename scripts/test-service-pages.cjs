@@ -24,14 +24,21 @@ test('Each service has distinct metadata, matching visible FAQs and valid contex
  }
  assert.equal(titles.size,4);
 });
-test('Checks and project terms are in the main content, with an accessible AI answer',()=>{
+test('Checks and project terms are in the main content, with four concise collaboration FAQs',()=>{
  const d=read('disegnatore-online/index.html');
  assert.equal(d.querySelector('main details.more'),null);
  assert.equal(d.querySelectorAll('#metodo-di-lavoro .steps li').length,3);
  assert.match(d.querySelector('#metodo-di-lavoro').textContent,/scala di stampa/);
  assert.match(d.querySelector('#compenso-a-progetto').textContent,/revisioni incluse/);
  assert.match(d.querySelector('#collaborazione-da-remoto').textContent,/tavola campione/);
- assert.match(d.querySelector('#faq #intelligenza-artificiale').textContent,/Controllo personalmente/);
+ assert.equal(d.querySelectorAll('#faq details').length,4);
+ assert.doesNotMatch(d.documentElement.textContent,/intelligenza artificiale/i);
+});
+test('The contact profile distinguishes AutoCAD experience and certification from junior BIM skills',()=>{
+ const profile=read('contatti/index.html').querySelector('.contact');
+ assert.match(profile.textContent,/BIM junior/);
+ assert.match(profile.textContent,/AutoCAD da oltre 25 anni/);
+ assert.match(profile.textContent,/Autodesk Certified User \(ACU\)/);
 });
 test('Services disclosure restores keyboard focus and never strands the mobile menu lock',()=>{const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{runScripts:'outside-only'}),w=dom.window,d=w.document;w.matchMedia=()=>({matches:false,addEventListener(){}});w.eval(fs.readFileSync('assets/site-header.js','utf8'));const b=d.querySelector('.sg-toggle'),services=d.querySelector('.sg-services');b.click();services.open=true;d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert.equal(services.open,false);assert.equal(d.activeElement,services.querySelector('summary'));assert.equal(b.getAttribute('aria-expanded'),'true');d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert.equal(b.getAttribute('aria-expanded'),'false');assert.ok(!d.documentElement.classList.contains('sg-menu-open'));b.click();services.open=true;services.querySelector('a[href="/pdf-in-dwg/"]').click();assert.equal(services.open,false);assert.ok(!d.documentElement.classList.contains('sg-menu-open'));dom.window.close();});
 test('Discovery files follow the canonical site and authoritative plugin release',()=>{cp.execFileSync(process.execPath,['scripts/build-release-metadata.cjs','--check']);cp.execFileSync(process.execPath,['scripts/update-sitemap.cjs','--check']);for(const slug of slugs){assert.ok(fs.readFileSync('sitemap.xml','utf8').includes('/'+slug+'/'));assert.ok(fs.readFileSync('llms.txt','utf8').includes('/'+slug+'/'));}assert.doesNotMatch(fs.readFileSync('llms.txt','utf8'),/recensioni\/|yqarch-italiano\/|downloads\/portfolio/);});

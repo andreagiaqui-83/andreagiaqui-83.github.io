@@ -43,3 +43,28 @@ test('A direct link opens its drawing group without opening unrelated galleries'
  assert.equal(d.querySelector('#prospetti-laterali').querySelectorAll('img').length,2);
  dom.window.close();
 });
+
+test('Commercial floor plans show three pairs, with full-size drawings and separate mobile renditions',()=>{
+ const d=new JSDOM(fs.readFileSync('portfolio/commerciali/index.html','utf8')).window.document;
+ assert.equal(d.querySelectorAll('main .plan-pair').length,3);
+ assert.equal(d.querySelectorAll('main a[href$=".pdf"],main object,main iframe').length,0);
+ const sources=new Set();
+ for(const pair of d.querySelectorAll('main .plan-pair')){
+  assert.deepEqual([...pair.querySelectorAll('figcaption')].map(e=>e.textContent),['Stato attuale','Proposta']);
+  const views=pair.querySelectorAll('[data-img]');
+  assert.equal(views.length,2);
+  assert.equal(views[0].dataset.img,views[1].dataset.img);
+  for(const view of views){
+   const image=view.querySelector('img');
+   assert.ok(image.alt.startsWith(view.closest('figure').querySelector('figcaption').textContent));
+   for(const path of [image.getAttribute('src'),view.querySelector('source').getAttribute('srcset')]){
+    assert.ok(path.startsWith('/assets/portfolio/confronti/'));
+    const bytes=fs.readFileSync('.'+path);
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    assert.equal(bytes.toString('ascii',12,16),'VP8 ');
+    sources.add(path);
+   }
+  }
+ }
+ assert.equal(sources.size,12);
+});

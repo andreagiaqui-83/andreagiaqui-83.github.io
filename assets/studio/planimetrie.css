@@ -1,0 +1,30 @@
+/* Comparisons share the existing project gallery and zoom controls. */
+.plans .plan-lead{max-width:65ch;color:var(--txt);font-size:clamp(16px,1.35vw,19px);margin-top:16px}
+.plans .story h2{font-size:19px;line-height:1.35}
+.plan-pair{border-top:1px solid var(--rule);padding:clamp(28px,3.8vw,52px) 0}
+.plan-info{display:flex;align-items:flex-start;gap:clamp(14px,1.5vw,24px);margin-bottom:24px}
+.plan-info>span{display:grid;place-items:center;min-width:44px;min-height:44px;background:#dff4ee;color:#005c56;font-weight:800;border-radius:50%}
+.plan-info h2{font-size:clamp(23px,2.2vw,32px);line-height:1.21;letter-spacing:-.03em}
+.plan-info p{max-width:76ch;color:var(--txt);margin-top:10px}
+.plan-pair .gallery{gap:clamp(16px,1.9vw,26px)}
+.plan-pair figure{border:1px solid #d5e0df;border-radius:14px;overflow:hidden;background:white}
+.plan-pair .gallery figcaption{font-size:16px;font-weight:750;color:#254657;background:#ebf1f3;padding:11px 18px;margin:0}
+.plan-pair .gallery .proposal figcaption{background:#dff4ee;color:#005c56}
+.plan-pair .gallery .view{aspect-ratio:4/3;width:100%;border:0;border-radius:0}
+.plan-pair .gallery .view img{padding:0}
+.plan-pair .view:focus-visible{outline-offset:-5px}
+.plan-pair figure:focus-within{box-shadow:0 0 0 3px #006e69}
+.plan-pair .view .magnify{top:auto;bottom:10px;right:10px;left:auto}
+.plans .plan-caption{color:var(--muted);font-size:14px;line-height:1.6}
+@media(max-width:760px){
+ .plan-pair .gallery{grid-template-columns:1fr}
+ .plan-pair .gallery figcaption{font-size:15px;padding:8px 14px}
+ .plan-info{margin-bottom:18px;display:grid;grid-template-columns:34px 1fr;gap:10px 12px}
+ .plan-info>div{display:contents}
+ .plan-info>span{min-width:34px;min-height:34px;font-size:14px}
+ .plan-info p{grid-column:1/-1;margin:0}
+ .plan-info h2{align-self:center}
+ .plans .story{gap:16px;margin-top:24px}
+ .plans .actions{margin-bottom:30px}
+ .plans .closecase{padding:20px}
+}
