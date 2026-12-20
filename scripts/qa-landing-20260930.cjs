@@ -15,7 +15,7 @@ const activeBrowsers=new Set();
  if(!live){const missing=await fetch(base+'/__qa_missing_resource__.txt');assert.equal(missing.status,404,'Test server must handle absent files without crashing');}
  for(const [engine,type] of Object.entries({chromium,firefox,webkit}).filter(([name])=>(process.env.QA_ENGINES||'chromium,firefox,webkit').split(',').includes(name))){
   const browser=await type.launch(engine==='chromium'&&process.env.QA_BROWSER_OPTIONS?JSON.parse(process.env.QA_BROWSER_OPTIONS):{});activeBrowsers.add(browser);
-  for(const entry of entries){const widths=entry.file==='index.html'?[320,360,390,430,768,1024,1440,1920]:[320,1440];
+  for(const entry of entries){const widths=['index.html','render-planimetrie-commerciali/index.html'].includes(entry.file)?[320,360,390,430,768,1024,1440,1920]:[320,1440];
    for(const width of widths){
     const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'}),page=await ctx.newPage(),errors=[],google=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',async route=>{if(await mockEdgeTelemetry(route))return;const req=route.request(),u=req.url();if(/google-analytics\.com|googletagmanager\.com|googleadservices\.com/.test(u)){google.push(u);return route.fulfill({status:200,body:''});}if(u.includes('cad-bim-preventivi.andrea-giaqui.workers.dev')){if(req.method()!=='GET')writes.push(req.postData());return route.fulfill({json:{ok:true,reviews:[],comments:[]}});}assert.ok(['GET','HEAD','OPTIONS'].includes(req.method()),'Unexpected write '+u);return route.continue();});
@@ -28,8 +28,9 @@ const activeBrowsers=new Set();
     await page.locator('footer [data-consent-open]').click();assert.ok(await reject.isVisible());await reject.click();await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
     const violations=await page.evaluate(async()=>{const include=['.site-footer','.sg-header'];if(document.querySelector('#render'))include.push('#render');return(await axe.run({include:include.filter(s=>document.querySelector(s))},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)}));});assert.deepEqual(violations,[],JSON.stringify({engine,file:entry.file,width}));
     if(engine==='chromium'&&[320,390,768,1440].includes(width)){
-     if(entry.file==='index.html')for(const id of ['render','interior-design']){
-  await page.locator('#'+id).evaluate(n=>n.closest('details').open=true);
+     if(entry.file==='index.html')assert.equal(await page.locator('main details.more,#render,#interior-design').count(),0);
+     if(entry.file==='render-planimetrie-commerciali/index.html')for(const id of ['render','interior-design']){
+  assert.ok(await page.locator('#'+id).isVisible());
   await page.locator('#'+id).screenshot({animations:'disabled',path:path.join(out,`${live?'live':'candidate'}-${id}-${width}.png`)});}
      if(entry.kind!=='landing'){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({animations:'disabled',path:path.join(out,`${live?'live':'candidate'}-${safeName(entry.file)}-${width}.png`)});}
     }
