@@ -326,6 +326,7 @@ p.simnote,.librarybox figcaption{font-size:14px;line-height:1.5;color:var(--mute
 @media print{#recensioni .reviews-toolbar{display:none}#recensioni #reviewsGrid{flex-wrap:wrap}#recensioni #reviewsGrid>.review-card{flex-basis:calc((100% - 18px)/2);break-inside:avoid}#recensioni #reviewsCarousel{contain:none;overflow:visible!important}}
 
 /* Shared contact, pricing and technical details */
+.adaptive{display:contents}.profileart>.adaptive>img{aspect-ratio:2;object-fit:cover}
 .sg-menu-open{overflow:hidden}
 header.sg-header{z-index:90}
 nav.sg-open{max-height:calc(100dvh - 92px);overscroll-behavior:contain}
