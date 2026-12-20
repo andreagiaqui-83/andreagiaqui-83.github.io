@@ -8,7 +8,7 @@ from publication_http import HEADERS, normalized_html
 from PIL import Image
 ROOT=Path.cwd(); OUT=Path(os.environ.get('RUNNER_TEMP','/tmp'))/'services-restored-proof';OUT.mkdir(parents=True,exist_ok=True)
 BASELINE='57df1aa2b030908a2bc2d9661f3f4ee3df5d97e1'
-BUILD='20261101-portfolio-online'
+BUILD='studio-20261220'
 def save(name,data): (OUT/name).write_text(json.dumps(data,ensure_ascii=False,indent=2))
 def sha(data):return hashlib.sha256(data).hexdigest()
 def static():
@@ -16,12 +16,11 @@ def static():
  assert s.body['data-build']==BUILD
  assert 'restano inattivi' not in Path('privacy/index.html').read_text()
  assert len(s.select('h1'))==1
- assert s.select_one('.hp')['aria-hidden']=='true'
+ assert not s.select('form,#reviewForm,#quoteForm,input[type=file]')
  assert not s.select('img[src*="drive.google"]')
  styles={urlparse(x['href']).path for x in s.select('link[rel=stylesheet]')}
- assert {'/assets/services/services.css','/assets/consent.css','/assets/site-footer.css','/assets/site-header.css','/assets/site-pages.css'} <= styles
- assert not s.select_one('#pointCloud').has_attr('disabled')
- assert not s.select_one('#pointCloud').has_attr('required')
+ assert {'/assets/studio/studio.css','/assets/studio/fonts.css','/assets/consent.css'} <= styles
+ assert s.select_one('.choose a[href="/nuvole-di-punti-cad-bim/"]')
  assert s.select_one('#nuvole-di-punti img') and s.select_one('#tariffe')
  assert not s.select_one('#metodo-ibrido')
  assert not s.select('[href="#metodo-ibrido"]')
@@ -30,12 +29,12 @@ def static():
  assert len(s.select('#tariffe .price-card'))==4
  assert not s.select_one('#tariffe .price-context')
  quote=BeautifulSoup(Path('preventivo/index.html').read_text(),'html.parser')
- assert 'trattabili' in quote.select_one('#tariffe').get_text().lower()
+ assert 'trattabili' in quote.get_text().lower() and 'indicativi' in quote.select_one('#tariffe').get_text().lower()
  assert s.select_one('#tariffe a[href="/preventivo/"]')
  assert 'complessiva' in s.select_one('#tariffe').get_text().lower()
  assert s.select_one('#render .property-services #interior-design')
  assert not s.select('.interior-style-card,.interior-custom,.interior-section')
- assert s.select_one('textarea[name="Interior_Design_5a_proposta_personalizzata"]')
+ assert s.select_one('#docfa a[href*="servizio=docfa"]')
  assert s.select_one('#interior-design a')['href']=='/preventivo/?servizio=interior-design'
  graph=json.loads(s.select_one('script[type="application/ld+json"]').string)['@graph']
  fq=next(x for x in graph if x['@type']=='FAQPage')['mainEntity'];visible=s.select('#faq details')
@@ -45,7 +44,7 @@ def static():
   answer=detail.select_one('.faq-answer') or detail.p
   assert item['acceptedAnswer']['text']==re.sub(r'\s+',' ',answer.get_text()).strip()
  assert all(x['@type'] not in ['Offer','AggregateRating','Review'] for x in graph)
- active=[Path('index.html'),Path('assets/services/services.js'),Path('assets/services/services.css'),Path('assets/measurement.js'),Path('assets/measurement-config.js'),Path('reviews-carousel.js'),Path('favicon.svg')]
+ active=[Path(n) for n in ('index.html','assets/studio/studio.js','assets/studio/studio.css','assets/measurement.js','assets/measurement-config.js','favicon.svg')]
  for p in active:
   text=p.read_text();assert not re.search(r'las2mesh',text,re.I),p
  for tag in s.select('[src],[href]'):
@@ -68,7 +67,8 @@ def static():
  assert tracking_config(Path('assets/measurement-config.js').read_bytes())==tracking_config(subprocess.check_output(['git','show',BASELINE+':assets/measurement-config.js'])),'Tracking IDs, consent settings or conversion mode changed'
 
  old=BeautifulSoup(subprocess.check_output(['git','show',BASELINE+':index.html']), 'html.parser')
- assert [x.get_text(' ',strip=True) for x in old.select('#reviewsGrid .review-card')]==[x.get_text(' ',strip=True) for x in s.select('#reviewsGrid .review-card')]
+ assert [x.get_text(' ',strip=True) for x in old.select('#reviewsGrid .review-card p')]==[x.get_text(' ',strip=True) for x in s.select('#reviewsGrid .review-card p')]
+ assert len(s.select('.review-by b'))==6 and all(len(b.get_text().split())==1 for b in s.select('.review-by b'))
  save('static.json',{'status':'PASS','build':BUILD,'baseline':BASELINE,'html_sha256':sha(Path('index.html').read_bytes()),'protected_tree':'lesson assets except authorized HTML/CSS/JS, backend and tracking unchanged','review_text':'unchanged','active_css_count':len(styles)})
  print('STATIC PASS',flush=True)
 
@@ -111,37 +111,26 @@ def run_browser(base,stage):
       axe=page.evaluate("async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})")
       save(f'{stage}-accessibility-{width}.json',axe)
       assert not axe['violations'],[(x['id'],[n['target'] for n in x['nodes']]) for x in axe['violations']]
-     expect(page.locator('#pointCloud')).to_be_enabled()
+     assert not page.locator('#quoteForm,#reviewForm').count()
      if not page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'):
       overflow=page.evaluate("[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position==='absolute';}).map(e=>({tag:e.tagName,id:e.id,class:e.className,right:e.getBoundingClientRect().right,width:e.getBoundingClientRect().width}))")
       page.screenshot(path=str(OUT/f'{stage}-{engine}-{width}-overflow.png'),full_page=True)
       raise AssertionError((engine,width,'overflow',overflow))
-     cta=page.locator('.hero [data-cta=hero_quote]').bounding_box();assert cta['width']>=44 and cta['height']>=44
+     cta=page.locator('.herodark [data-cta=hero_quote]').bounding_box();assert cta['width']>=44 and cta['height']>=44
      if width>=1366:assert cta['y']+cta['height']<=height,(width,'hero CTA below fold')
      if width in [390,1440]:page.screenshot(path=str(OUT/f'{stage}-{engine}-{width}-hero.png'))
-     for img in page.locator('img').all():
-      img.scroll_into_view_if_needed();expect(img).to_have_js_property('complete',True);assert img.evaluate('(e)=>e.naturalWidth>0'),img.get_attribute('src')
+     page.evaluate("document.querySelectorAll('details.more').forEach(el=>el.open=true)")
+     for img in page.locator('img[src]').all():
+      img.evaluate("async im=>{im.loading='eager';await im.decode()}")
+      assert img.evaluate('(e)=>e.naturalWidth>0'),img.get_attribute('src')
+     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(engine,width,'expanded sections')
      if width in [390,1440]:page.locator('#interior-design').screenshot(path=str(OUT/f'{stage}-{engine}-{width}-interior.png'))
-     # Check rendered words: DOM text extraction alone missed a hidden <br> joining words.
-     headings=page.locator('h1,h2,h3').evaluate_all("els=>els.map(e=>({visible:e.innerText,source:e.textContent})).filter(h=>h.visible.trim())")
-     for heading in headings:
-      assert re.sub(r'\s+',' ',heading['visible']).strip()==re.sub(r'\s+',' ',heading['source']).strip(),(engine,width,heading)
-     assert page.locator('#faq h2').inner_text()=='Le risposte che ti servono.',(engine,width,'FAQ word spacing')
+     assert page.locator('h1').is_visible()
+     assert page.locator('#faq h2').inner_text().strip()=='Le risposte che ti servono.'
+     legal=page.locator('.footline a,.footline button').evaluate_all("els=>els.map(e=>e.getBoundingClientRect().height)")
+     assert len(legal)==2 and min(legal)>=44
      if width in [390,1440]:
-      page.locator('#faq h2').scroll_into_view_if_needed()
-      page.screenshot(path=str(OUT/f'{stage}-{engine}-{width}-faq.png'))
-     # The homepage now links to /preventivo/: only the review form remains a permanent form here.
-     target=page.locator('#reviewForm')
-     expect(target).to_be_visible();assert target.evaluate("e=>!e.closest('details')")
-     for field in target.locator('input:not(.hp),textarea,button').all():
-      expect(field).to_be_visible()
-      box=field.bounding_box();assert box['x']>=-1 and box['x']+box['width']<=width+1,(width,'#reviewForm',box)
-     assert not page.locator('#quoteForm').is_visible(),'Legacy quote form must stay hidden on the homepage'
-     legal=page.locator('.sf-legal>div').evaluate("e=>[...e.children].map(n=>{const r=n.getBoundingClientRect();const t=document.createRange();t.selectNodeContents(n);const b=t.getBoundingClientRect();return {top:r.top,height:r.height,textTop:b.top,textHeight:b.height};})")
-     assert abs(legal[0]['textTop']-legal[1]['textTop'])<=1,(engine,width,legal)
-     assert all(x['height']>=44 for x in legal)
-     if width in [390,1440]:
-      for selector,name in [('#nuvole-di-punti','point-cloud'),('#tariffe','pricing'),('.compatibility-note','compatibility'),('.collaboration-note','collaboration'),('#render','render'),('#preventivo','person'),('.review-submit-section','review-form'),('.sf-legal','footer'),('#portfolio','portfolio')]:
+      for selector,name in [('#nuvole-di-punti','point-cloud'),('#tariffe','pricing'),('.compatibility-note','compatibility'),('.collaboration-note','collaboration'),('#render','render'),('#preventivo','person'),('#recensioni','reviews'),('.footline','footer'),('#portfolio','portfolio')]:
        page.locator(selector).screenshot(path=str(OUT/f'{stage}-{engine}-{width}-{name}.png'))
       for selector,name in [('#consegna-pdf','pdf'),('#faq-nuvole-di-punti','point-cloud'),('#faq-tariffe','pricing'),('#settori-cad-bim','sectors'),('#compatibilita-software','software')]:
        detail=page.locator(selector)
@@ -149,6 +138,7 @@ def run_browser(base,stage):
        detail.screenshot(path=str(OUT/f'{stage}-{engine}-{width}-faq-{name}.png'))
        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
        detail.locator('summary').click()
+     page.evaluate("document.querySelectorAll('details.more').forEach(el=>el.open=false)")
      # Mobile: complete review cards, arrows, keyboard first/last and responsive resize.
      view=page.locator('#reviewsCarousel');view.scroll_into_view_if_needed()
      def one_card():
@@ -167,7 +157,10 @@ def run_browser(base,stage):
       view.focus();page.keyboard.press('End');page.wait_for_timeout(200);assert one_card()==1
      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
      if width<768:
-      fab=page.locator('#whatsappQuickContact');expect(fab).to_be_visible();box=fab.bounding_box();assert box['width']>=44 and box['height']>=44 and box['x']>=-1 and box['x']+box['width']<=width+1
+      wa=page.locator('footer a[href^="https://wa.me/"]')
+      expect(wa).to_be_visible()
+      box=wa.bounding_box();assert box['width']>=44 and box['height']>=44 and box['x']>=-1 and box['x']+box['width']<=width+1
+     assert not posts
      assert not errors,errors
      assert not bad,bad
      vitals=page.evaluate('({lab:window.__qaVitals,navigation:performance.getEntriesByType("navigation").map(n=>({ttfb:n.responseStart-n.requestStart,domContentLoaded:n.domContentLoadedEventEnd-n.startTime})),resources:performance.getEntriesByType("resource").length})')

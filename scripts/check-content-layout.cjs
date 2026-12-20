@@ -21,7 +21,7 @@ module.exports=async function checkContentLayout(page){return page.evaluate(()=>
   for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const s=getComputedStyle(a);if(['auto','scroll'].includes(s.overflowX)&&a.scrollWidth>a.clientWidth+1){clipped=true;break}if(a.matches('.reviews-track,.reviews-slider,.ag-lightbox,.lightbox,[data-reviews-track]')){clipped=true;break}}
   if(!clipped&&(r.left < -1||r.right>innerWidth+1))issues.push({type:'text-edge',tag:e.tagName,class:e.className,text:e.textContent.trim().slice(0,80),left:r.left,right:r.right});
  }
- for(const e of document.querySelectorAll('.ag-service-link')){const r=e.getBoundingClientRect();if(r.left<16||r.right>innerWidth-16)issues.push({type:'portfolio-gutter',left:r.left,right:r.right});}
+ for(const e of document.querySelectorAll('.ag-service-link')){if(insideClosedDetails(e))continue;const r=e.getBoundingClientRect();if(r.left<16||r.right>innerWidth-16)issues.push({type:'portfolio-gutter',left:r.left,right:r.right});}
  // A full-width button can still put its label in a 44px icon column.
  // Measure the actual lines of text, independently of the CSS used for the row.
  if(document.body.dataset.pageType==='plugin-ag-cad-tools'){

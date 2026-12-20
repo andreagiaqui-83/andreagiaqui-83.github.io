@@ -59,7 +59,15 @@ async function run(){
     return {total:document.images.length,broken:bad};
    });
    const pageWidths=entry.file==='ag-cad-tools/index.html'?[...widths,364,801]:widths;
-   for(const width of pageWidths){report.current={file:entry.file,engine,stage:'layout',width};await page.setViewportSize({width,height:900});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const contentLayout=await checkContentLayout(page);if(contentLayout.length)report.issues.push({file:entry.file,engine,width,type:'content-layout',nodes:contentLayout});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);row.widths.push({width,overflow});if(overflow)report.issues.push({file:entry.file,engine,width,type:'overflow',nodes:await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='fixed'}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,class:e.className,rect:e.getBoundingClientRect().toJSON()})))});
+   for(const width of pageWidths){report.current={file:entry.file,engine,stage:'layout',width};await page.setViewportSize({width,height:900});await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const contentLayout=await checkContentLayout(page);
+    if(entry.file==='portfolio/index.html'){
+      const archive=page.locator('.archive details.more');
+      await archive.evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+      const gutters=await page.locator('.ag-service-link').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect()).map(r=>[r.left,r.right,innerWidth]));
+      if(!gutters.length||gutters.some(([l,r,w])=>l<16||r>w-16||r<=l))contentLayout.push({type:'expanded-portfolio-gutter',gutters});
+      await archive.evaluateAll(nodes=>nodes.forEach(n=>n.open=false));
+    }
+    if(contentLayout.length)report.issues.push({file:entry.file,engine,width,type:'content-layout',nodes:contentLayout});const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);row.widths.push({width,overflow});if(overflow)report.issues.push({file:entry.file,engine,width,type:'overflow',nodes:await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='fixed'}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,class:e.className,rect:e.getBoundingClientRect().toJSON()})))});
     if(entry.file==='ag-cad-tools/index.html'&&width===364){
      // Double the actual label size, even if inherited body sizes are in pixels.
      const labels=page.locator('main .projectnote a,main .extra-downloads a');

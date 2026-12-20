@@ -410,3 +410,37 @@ form .form-status{font-weight:700}
 .projectnote a,.extra-downloads :is(a,button){min-height:44px;min-width:44px;display:inline-flex;align-items:center;max-width:100%;white-space:normal}
 .projectnote .networks{flex-wrap:wrap;max-width:100%}
 @media(max-width:550px){.projectnote .networks{display:flex;flex-wrap:wrap;gap:4px 20px}.projectnote .networks a{max-width:100%;width:auto}}
+/* Word spacing and clear labels for expanded pricing and archive material */
+.sr-only:not(:focus){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+.ask .contact-options a,.ask .guide-link{display:grid;align-content:center;gap:3px;padding:12px 0;border-top:1px solid var(--rule);text-decoration:none}
+.ask .contact-options a>span,.ask .guide-link>span,.ask .field>small{display:block;color:var(--txt);font-weight:400;font-size:14px;line-height:1.55}
+.ask .contact-options strong,.ask .guide-link strong{text-decoration:underline;text-underline-offset:3px}
+.ask .privacy-row{display:flex;align-items:flex-start;gap:9px}
+.ask .privacy-row input{margin:2px 0 0;flex-shrink:0}
+.ask .form-panel form .field{font-size:15px}
+.ask .form-panel form .privacy-row{font-size:14px;font-weight:400}
+.ask .form-panel form .privacy-row a{display:inline}
+.ask .field>small{margin:4px 0}
+.history :is(.pricing-grid,.quote-pricing-grid,.services-grid,.property-services,.wm-tools,.wm-quality-grid,.pc-grid,.project-benefits,.wm-steps,.project-rate-list){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,252px),1fr));gap:16px;margin-block:24px;padding:0;list-style:none}
+.history :is(.pricing-grid,.services-grid,.property-services,.wm-steps,.quote-pricing-grid,.wm-quality-grid,.pc-grid,.wm-tools,.project-rate-list)>*{display:block;min-width:0;margin:0;padding:22px;border-radius:10px;background:var(--soft)}
+.history :is(.card-top,.wm-experience,.wm-chips,.pricing-request){display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap}
+.history :is(.card-top,.wm-step-number,.property-number,.project-number,.price-amount,.quote-price-amount){display:flex;color:var(--teal);font-size:15px;font-weight:700;letter-spacing:.015em}
+.history :is(.card-top,.wm-step-number,.property-number,.project-number){margin-bottom:14px}
+.history :is(.pricing-grid,.quote-pricing-grid,.services-grid,.property-services,.wm-steps,.wm-tools,.wm-quality-grid,.pc-grid) :is(h3,h4){margin-top:0;font-size:19px}
+.history :is(.wm-experience,.wm-ai-note,.compatibility-note,.collaboration-note,.pc-note,.di-human,.property-other,.quote-price-conditions){padding:clamp(16px,2.4vw,36px);border-left:3px solid var(--teal);background:var(--soft);margin:24px 0}
+.history .wm-experience strong{font-size:44px;color:var(--teal);line-height:1}
+.history .wm-experience small{font-size:15px;color:var(--muted)}
+.history .wm-steps li{margin:0}
+.history .wm-tools svg,.history .wm-tool-icon{max-width:48px}
+.history .wm-ai-note .wm-ai-mark{font-size:28px;font-weight:700;color:var(--teal)}
+.history .project-price-calculation>*{display:block;padding:8px 0}
+.history :is(.ag25-example,.wm-tool,.pc-card) a{overflow-wrap:anywhere}
+.history :is(.price-card,.quote-price-card) p{margin-bottom:0}
+.history .price-card :is(.free-session,.paid-session){border-top:1px solid var(--rule);margin:18px 0;padding-top:16px}
+.history .price-card :is(.free-session,.paid-session) strong{display:block;color:var(--teal);font-size:22px}
+.history .price-card :is(.free-session,.paid-session) span{display:block;font-size:13px;font-weight:700}
+.history .ag2517-selector button{margin:2px;padding:10px 12px}
+.history .ag2517-selector{flex-wrap:wrap}
+.history .ag2517-selector button[aria-pressed=true]{background:var(--ink);color:white}
+@media(min-width:1050px){.history .wm-steps,.history .pricing-grid,.history .quote-pricing-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:550px){.ask .contact-options a{padding:10px 0}.history .pricing-request{display:block}.history .btn{font-size:14px}}
