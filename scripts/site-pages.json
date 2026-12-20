@@ -1,19 +1,23 @@
 [
   {
     "file": "index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
   },
   {
     "file": "preventivo/index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
   },
   {
     "file": "disegnatore-online/index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
   },
   {
     "file": "lezioni-autocad/index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
   },
   {
     "file": "yqarch-italiano/index.html",
@@ -29,7 +33,8 @@
   },
   {
     "file": "privacy/index.html",
-    "kind": "service"
+    "kind": "service",
+    "studio": "it"
   },
   {
     "file": "404.html",
@@ -49,7 +54,8 @@
   },
   {
     "file": "ag-cad-tools/index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
   },
   {
     "file": "blockhub-cad/index.html",
@@ -57,11 +63,13 @@
   },
   {
     "file": "contatti/index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
   },
   {
     "file": "portfolio/index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
   },
   {
     "file": "downloads/ag-cad-tools/AG_CAD_Tools_Help.html",
@@ -81,18 +89,67 @@
   },
   {
     "file": "pdf-in-dwg/index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
   },
   {
     "file": "pdf-in-revit-bim/index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
   },
   {
     "file": "nuvole-di-punti-cad-bim/index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
   },
   {
     "file": "render-planimetrie-commerciali/index.html",
-    "kind": "landing"
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "servizi/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "portfolio/scansioni/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "portfolio/ifc/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "portfolio/restituzione-nuvola/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "portfolio/schizzi/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "portfolio/sezioni-storiche/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "portfolio/riqualificazione/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "portfolio/commerciali/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "en/ag-cad-tools/index.html",
+    "kind": "landing",
+    "studio": "en"
   }
 ]

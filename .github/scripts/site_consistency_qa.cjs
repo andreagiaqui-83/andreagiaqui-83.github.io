@@ -16,12 +16,16 @@ for(const[engine,type]of Object.entries({chromium,webkit,firefox}).filter(([name
  page.on('pageerror',e=>errors.push(e.message));
  const response=await page.goto(base+url,{waitUntil:'networkidle'});assert.equal(response.status(),200);
  const reject=page.getByRole('button',{name:'Rifiuta facoltativi'});if(await reject.isVisible())await reject.click();
- assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('.site-footer').count(),1);assert.equal(await page.locator('.sf-nav a').count(),7);assert.equal(await page.locator('.sf-role').innerText(),'Disegnatore CAD e BIM');
+ assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('.site-footer').count(),1);
+ if(await page.locator('.sg-header .topquote').count()){
+  assert.equal(await page.locator('.site-footer .networks a').count(),5);
+  assert.equal(await page.locator('.site-footer a[href="/privacy/"]').count(),1);
+ }else{assert.equal(await page.locator('.sf-nav a').count(),7);assert.equal(await page.locator('.sf-role').innerText(),'Disegnatore CAD e BIM');}
  for(const link of await page.locator('.site-footer a,.site-footer button').all()){await link.scrollIntoViewIfNeeded();const b=await link.boundingBox();assert.ok(b&&b.height>=43&&b.x>=-1&&b.x+b.width<=width+1,engine+' '+url+' '+width+' footer control');}
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),engine+' '+width+' '+url+' overflow');
  if(width===320||width===1440){await page.addScriptTag({path:path.join(process.cwd(),'node_modules/axe-core/axe.min.js')});const violations=await page.evaluate(async lesson=>(await axe.run(lesson?document:document.querySelector('.site-footer'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)})),lesson);assert.deepEqual(violations,[],engine+' '+url+' '+width);}
  if(engine==='chromium'&&(width===320||width===1440)){const name=url==='/'?'home':url.split('/').filter(Boolean)[0];await page.locator('.site-footer').screenshot({style:'.site-header,.topbar,.skip{visibility:hidden!important}',path:path.join(out,`${live?'live':'candidate'}-shared-${name}-${width}.png`)});}
- if(lesson){await page.locator('.site-footer').scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('.mobile-cta').classList.contains('is-hidden'));assert.equal(await page.locator('body').getAttribute('data-build'),fs.readFileSync('lezioni-autocad/index.html','utf8').match(/data-build="([^"]+)"/)[1]);const panel=page.locator('#recensioni');await panel.scrollIntoViewIfNeeded();
+ if(lesson){await page.locator('.site-footer').scrollIntoViewIfNeeded();assert.equal(await page.locator('.mobile-cta:visible').count(),0);assert.equal(await page.locator('body').getAttribute('data-build'),fs.readFileSync('lezioni-autocad/index.html','utf8').match(/data-build="([^"]+)"/)[1]);const panel=page.locator('#recensioni');await panel.scrollIntoViewIfNeeded();
  assert.equal(await page.locator('#reviewForm,#reviewsCarousel,.featured-review,[data-review-copy]').count(),0);
  const links=panel.locator('.lesson-reviews-actions a');assert.equal(await links.count(),2);
  const destinations=['https://www.letuelezioni.it/insegnanti/andrea-7596204.htm','https://www.letuelezioni.it/opinion/andrea-7596204'];
@@ -30,7 +34,7 @@ for(const[engine,type]of Object.entries({chromium,webkit,firefox}).filter(([name
  assert.equal(await page.locator('#lessonForm').count(),1);assert.equal(posts.length,0);
  if(engine==='chromium'&&[320,768,1440].includes(width))await panel.screenshot({path:path.join(out,`${live?'live':'candidate'}-lesson-reviews-${width}.png`)});
  }
- if(url==='/yqarch-italiano/'||url==='/ag-cad-tools/'){assert.equal(await page.locator('body').getAttribute('data-build'),fs.readFileSync('ag-cad-tools/index.html','utf8').match(/data-build="([^"]+)"/)[1]);for(const value of ['andrea.giaqui@gmail.com','3337240544']){await page.locator(`[data-copy="${value}"]`).click();assert.equal(await page.evaluate(()=>window.__copied),value);}}
+ if(url==='/yqarch-italiano/'||url==='/ag-cad-tools/'){assert.equal(await page.locator('body').getAttribute('data-build'),fs.readFileSync('ag-cad-tools/index.html','utf8').match(/data-build="([^"]+)"/)[1]);await page.locator('#sostieni').evaluate(e=>e.closest('details').open=true);for(const value of ['andrea.giaqui@gmail.com','3337240544']){await page.locator(`[data-copy="${value}"]`).click();assert.equal(await page.evaluate(()=>window.__copied),value);}}
  await page.locator('.site-footer [data-consent-open]').click();assert.ok(await page.getByRole('button',{name:'Rifiuta facoltativi'}).isVisible());await page.getByRole('button',{name:'Rifiuta facoltativi'}).click();assert.deepEqual(google,[]);assert.deepEqual(errors,[]);report.push({engine,width,url,status:'PASS'});await context.close();
  }}await browser.close();}
 fs.writeFileSync(path.join(out,(live?'live':'candidate')+'-site-consistency.json'),JSON.stringify(report,null,2));console.log('SITE CONSISTENCY VERIFIED',report.length);

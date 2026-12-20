@@ -4,6 +4,7 @@
 
 ## Servizi
 - [Servizi CAD e BIM](https://andreagiaquinto.it/): presentazione e tariffe indicative.
+- [Prestazioni e consegne](https://andreagiaquinto.it/servizi/).
 - [Da PDF e immagini a DWG](https://andreagiaquinto.it/pdf-in-dwg/): ridisegno e organizzazione di elaborati AutoCAD modificabili.
 - [Da PDF e immagini a Revit/BIM](https://andreagiaquinto.it/pdf-in-revit-bim/): modellazione geometrica e informazioni concordate.
 - [Nuvole di punti in CAD e BIM](https://andreagiaquinto.it/nuvole-di-punti-cad-bim/): restituzione da rilievi forniti dal committente; approfondimento su scanner terrestre/SLAM, formati E57 e RCP/RCS, preparazione e controlli in AutoCAD e Revit.
@@ -22,3 +23,15 @@
 
 ## Informazioni da contestualizzare
 Le tariffe sono indicative e trattabili; ambito, tempi, formati e oneri vengono concordati nel preventivo. Il servizio di disegno e modellazione non implica calcoli, certificazioni o validazioni specialistiche non concordati. I render sono visualizzazioni, non attestazioni di opere realizzate. Fare riferimento alle pagine pertinenti per dettagli e aggiornamenti.
+
+## AG CAD Tools in English
+- [Free version 2.5 for AutoCAD](https://andreagiaquinto.it/en/ag-cad-tools/). The bilingual setup is planned for 2.6.
+
+## Esempi di lavoro
+- [Da planimetria scansionata a DWG quotato](https://andreagiaquinto.it/portfolio/scansioni/).
+- [Dalla tavola scansionata al modello BIM di una casa](https://andreagiaquinto.it/portfolio/ifc/).
+- [Da nuvola di punti a pianta di piano in CAD](https://andreagiaquinto.it/portfolio/restituzione-nuvola/).
+- [Dagli schizzi alle tavole comparative in AutoCAD](https://andreagiaquinto.it/portfolio/schizzi/).
+- [Sezioni CAD di un complesso storico](https://andreagiaquinto.it/portfolio/sezioni-storiche/).
+- [Elaborati CAD per una riqualificazione energetica](https://andreagiaquinto.it/portfolio/riqualificazione/).
+- [Planimetrie commerciali di due appartamenti](https://andreagiaquinto.it/portfolio/commerciali/).

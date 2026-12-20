@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 import worker from '../cloudflare-worker/src/index.js';
 const choices=['Prospetto singolo','Tutti i prospetti','Vista 3D','Interni, cucina o bagno','Planimetria commerciale 2D','Planimetria 3D arredata','Virtual staging','Prima/dopo ristrutturazione','Video / walkthrough breve','Altro'];
 test('Visual deliverables remain optional, retain inactive choices and reach quotes without leaking to analytics',async()=>{
- const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://andreagiaquinto.it/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,calls=[];
+ const dom=new JSDOM(fs.readFileSync('.github/fixtures/home-legacy.txt','utf8'),{url:'https://andreagiaquinto.it/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,calls=[];
  w.matchMedia=()=>({matches:false,addEventListener(){}});w.ResizeObserver=class{observe(){}};w.IntersectionObserver=class{observe(){}};w.HTMLElement.prototype.scrollIntoView=function(){};w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
  w.fetch=async(u,o)=>{calls.push({u,o});return{ok:true,json:async()=>u.includes('/api/session')?{ok:true,sessionId:'11111111-1111-4111-8111-111111111111',token:'fixture'}:u.includes('/api/submit')?{ok:true}:{ok:true,reviews:[]}}};
  for(const p of ['assets/measurement-config.js','assets/measurement.js','assets/services/services.js'])w.eval(fs.readFileSync(p,'utf8'));

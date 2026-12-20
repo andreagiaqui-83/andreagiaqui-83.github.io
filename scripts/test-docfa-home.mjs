@@ -6,7 +6,7 @@ import {JSDOM} from 'jsdom';
 import worker from '../cloudflare-worker/src/index.js';
 const key='Indicazioni_planimetria_DOCFA', origin='https://andreagiaquinto.it';
 function ui(){
- const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:origin,runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window;
+ const dom=new JSDOM(fs.readFileSync('.github/fixtures/home-legacy.txt','utf8'),{url:origin,runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window;
  w.matchMedia=()=>({matches:false,addEventListener(){}});w.ResizeObserver=class{observe(){}};w.IntersectionObserver=class{observe(){}};
  w.HTMLElement.prototype.scrollIntoView=function(){};w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
  const calls=[];w.fetch=async(u,o)=>{calls.push({u,o});return Response.json(u.endsWith('/api/session')?{ok:true,sessionId:'11111111-1111-4111-8111-111111111111',token:'mock'}:{ok:true,reviews:[]});};

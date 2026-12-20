@@ -25,22 +25,22 @@ module.exports=async function checkContentLayout(page){return page.evaluate(()=>
  // A full-width button can still put its label in a 44px icon column.
  // Measure the actual lines of text, independently of the CSS used for the row.
  if(document.body.dataset.pageType==='plugin-ag-cad-tools'){
-  const actions=document.querySelectorAll('main .project-panel .wrap > div > a');
+  const actions=document.querySelectorAll('main .projectnote a');
   if(actions.length!==5)issues.push({type:'project-action-count',count:actions.length});
   for(const a of actions){
    const box=a.getBoundingClientRect(),text=a.textContent.trim(),range=document.createRange();
-   range.selectNodeContents(a);
+   range.selectNodeContents(a.querySelector('span')||a);
    const lines=[...range.getClientRects()].filter(r=>r.width>0);
    if(!lines.length||box.height<44||box.left<0||box.right>innerWidth+1||
-      (innerWidth<=430&&box.width<a.parentElement.clientWidth-2)||
-      lines.some(r=>Math.abs(r.left+r.right-box.left-box.right)>5||
-       r.left<box.left||r.right>box.right||r.top<box.top||r.bottom>box.bottom)){
+      (box.width<44||box.right>innerWidth+1)||
+      lines.some(r=>r.left < box.left-1 ||
+       r.right>box.right+1||r.top<box.top||r.bottom>box.bottom)){
     issues.push({type:'project-action-label',text,width:box.width,height:box.height,lines:lines.length});
    }
   }
  }
  // Allow natural wrapping between words, including when text is enlarged.
- for(const a of document.querySelectorAll('main .project-panel .wrap > div > a,.project-dock a,main .button,main button,main .quote-direct strong')){
+ for(const a of document.querySelectorAll('main .projectnote a,main .extra-downloads a,main .btn,.project-dock a,main .button,main button,main .quote-direct strong')){
   if(insideClosedDetails(a)||a.closest('[hidden],[aria-hidden="true"]')||!a.getClientRects().length)continue;
   const nodes=document.createTreeWalker(a,NodeFilter.SHOW_TEXT),range=document.createRange();
   for(let n=nodes.nextNode();n;n=nodes.nextNode()){

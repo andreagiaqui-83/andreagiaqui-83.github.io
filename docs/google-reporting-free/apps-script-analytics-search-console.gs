@@ -101,7 +101,9 @@ function collectServiceIndexing_(cfg) {
   const date=dateOffset_(0,cfg.TIMEZONE || 'Europe/Rome'), site=detectSearchConsoleSite_(cfg);
   ensureSiteSheet_('GSC_Indexing', ['Date','URL','CheckedAt','Verdict','Coverage','LastCrawl','GoogleCanonical','UserCanonical','FetchState']);
   const paths=['/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/render-planimetrie-commerciali/',
-    '/', '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/'];
+    '/', '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/',
+    '/servizi/', '/en/ag-cad-tools/', '/portfolio/scansioni/', '/portfolio/ifc/', '/portfolio/restituzione-nuvola/',
+    '/portfolio/schizzi/', '/portfolio/sezioni-storiche/', '/portfolio/riqualificazione/', '/portfolio/commerciali/'];
   const rows=paths.map(path=>{
     const url='https://'+cfg.SITE_DOMAIN+path;
     const data=gscFetch_('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect','post',{inspectionUrl:url,siteUrl:site,languageCode:'it-IT'});
@@ -347,7 +349,9 @@ function collectEntrances_(startDate, endDate, dates, cfg, history) {
   const data = ga4Run_(['date','landingPage'], ['sessions','engagedSessions'], startDate, endDate, siteHostFilter_(cfg), cfg);
   if (history && (!(data.rows || []).length || reportWarnings_.length)) throw new Error('Dati di ingresso incompleti. Storico conservato.');
   const known = new Set(['/','/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/render-planimetrie-commerciali/',
-    '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/']);
+    '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/',
+    '/servizi/', '/en/ag-cad-tools/', '/portfolio/scansioni/', '/portfolio/ifc/', '/portfolio/restituzione-nuvola/',
+    '/portfolio/schizzi/', '/portfolio/sezioni-storiche/', '/portfolio/riqualificazione/', '/portfolio/commerciali/']);
   const summary = new Map();
   for (const r of data.rows || []) {
     const date=ga4DateIso_(r.dimensionValues[0].value);

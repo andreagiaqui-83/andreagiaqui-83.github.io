@@ -1,6 +1,8 @@
 // Keep crawlable footer HTML and functioning cookie controls in every public page.
 const fs=require('node:fs');
-const files=JSON.parse(fs.readFileSync('scripts/site-pages.json','utf8')).filter(page=>page.kind!=='artifact').map(page=>page.file);
+const entries=JSON.parse(fs.readFileSync('scripts/site-pages.json','utf8'));
+for(const entry of entries)if(entry.studio)require('./sync-studio.cjs')(entry,'footer');
+const files=entries.filter(page=>page.kind!=='artifact'&&!page.studio).map(page=>page.file);
 const footer=fs.readFileSync('partials/site-footer.html','utf8').trim();
 const css='<link rel="stylesheet" href="/assets/site-footer.css?v=20261101-social-uniform">';
 const check=process.argv.includes('--check');

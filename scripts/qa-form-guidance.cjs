@@ -12,12 +12,17 @@ async function context(width,js=true){const ctx=await browser.newContext({viewpo
 async function reject(page){const b=page.getByRole('button',{name:'Rifiuta facoltativi'});if(await b.isVisible())await b.click();}
 async function axe(page,include){await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});const v=await page.evaluate(async include=>(await axe.run({include},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)})),include);assert.deepEqual(v,[]);}
 (async()=>{await start();try{
- for(const [engine,type] of Object.entries({chromium,firefox,webkit})){
-  browser=await type.launch();
+ for(const [engine,type] of Object.entries({chromium,firefox,webkit}).filter(([name])=>(process.env.QA_ENGINES||'chromium,firefox,webkit').split(',').includes(name))){
+  browser=await type.launch(engine==='chromium'&&process.env.QA_BROWSER_OPTIONS?JSON.parse(process.env.QA_BROWSER_OPTIONS):{});
   for(const width of widths){
    const env=await context(width),page=await env.ctx.newPage();
    let response=await page.goto(base+'/',{waitUntil:'networkidle'});assert.equal(response.status(),200);await reject(page);
-   const reviewLink=page.locator('#recensioni a[href="#lascia-recensione"]');assert.equal(await reviewLink.count(),1);await reviewLink.click();assert.equal(new URL(page.url()).hash,'#lascia-recensione');assert.equal(await page.locator('#reviewForm').isVisible(),true);assert.equal(env.writes.length,0);
+   for(const route of ['/','/disegnatore-online/']){
+    if(route!=='/')await page.goto(base+route,{waitUntil:'networkidle'});
+    assert.equal(await page.locator('#recensioni .review-card').count(),6);
+    assert.equal(await page.locator('#reviewForm,#lascia-recensione,[data-review-copy]').count(),0);
+    assert.equal(env.writes.length,0);
+   }
    response=await page.goto(base+'/preventivo/?servizio=scan-bim',{waitUntil:'networkidle'});assert.equal(response.status(),200);await reject(page);
    assert.match(await page.locator('.direct-topic').innerText(),/Scan to BIM/);
    assert.equal(await page.locator('main form,input[type=file]').count(),0);
