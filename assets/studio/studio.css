@@ -445,3 +445,16 @@ form .form-status{font-weight:700}
 .history .ag2517-selector button[aria-pressed=true]{background:var(--ink);color:white}
 @media(min-width:1050px){.history .wm-steps,.history .pricing-grid,.history .quote-pricing-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:550px){.ask .contact-options a{padding:10px 0}.history .pricing-request{display:block}.history .btn{font-size:14px}}
+
+/* A metrically close fallback keeps phone navigation stable during font loading. */
+:root{--font:Manrope,Arial,sans-serif}
+@media(max-width:359px){
+ .bar{gap:6px}
+ .bar .brand svg{display:none}
+ .bar .topquote.btn{font-size:12px!important;padding-inline:6px}
+ .bar .brand small{letter-spacing:.11em}
+}
+@media(min-width:360px) and (max-width:415px){
+ .bar .topquote.btn{font-size:12px!important;padding-inline:8px}
+ .bar .brand{gap:4px}
+}
