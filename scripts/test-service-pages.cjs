@@ -18,7 +18,16 @@ test('Each service has distinct metadata, matching visible FAQs and valid contex
  for(const a of d.querySelectorAll('main a[href^="/"]')){const u=new URL(a.href,'https://andreagiaquinto.it');const file=u.pathname.slice(1)+(u.pathname.endsWith('/')?'index.html':'');assert.ok(fs.existsSync(file),slug+' '+a.href);if(u.hash)assert.ok(read(file).getElementById(u.hash.slice(1)),a.href);assert.ok(!u.search.includes('utm_'),'Internal links must not reset attribution');}
  for(const im of d.querySelectorAll('main img')){const imagePath=new URL(im.getAttribute('src'),'https://andreagiaquinto.it').pathname.slice(1);assert.ok(fs.existsSync(imagePath),slug+' '+imagePath);assert.ok(im.hasAttribute('width')&&im.hasAttribute('height')&&im.alt);}
  const quote=[...d.querySelectorAll('main a[href^="/preventivo/"]')];
- assert.ok(quote.length>=2);assert.ok(quote.every(a=>a.href==='/preventivo/?servizio='+['pdf-dwg','pdf-revit','nuvole','immobili'][slugs.indexOf(slug)]+'#richiesta'));
+ const service=['pdf-dwg','pdf-revit','nuvole','immobili'][slugs.indexOf(slug)];
+ const scan=quote.filter(a=>a.dataset.cta==='estimate_scan-bim');
+ assert.equal(scan.length,slug==='pdf-in-revit-bim'?1:0);
+ if(scan.length){
+  assert.ok(scan[0].closest('.ag-job'));
+  assert.equal(scan[0].href,'/preventivo/?servizio=scan-bim#richiesta');
+ }
+ const standard=quote.filter(a=>!scan.includes(a));
+ assert.ok(standard.length>=2);
+ assert.ok(standard.every(a=>a.href==='/preventivo/?servizio='+service+'#richiesta'));
  if(slug==='pdf-in-dwg')assert.ok(d.querySelector('a[href="/portfolio/scansioni/"]'));
  for(const dest of ['/disegnatore-online/#metodo-di-lavoro','/contatti/','mailto:andrea.giaqui@gmail.com'])assert.ok(d.querySelector(`main a[href="${dest}"]`));
  }
@@ -34,9 +43,12 @@ test('Checks and project terms are in the main content, with four concise collab
  assert.equal(d.querySelectorAll('#faq details').length,4);
  assert.doesNotMatch(d.documentElement.textContent,/intelligenza artificiale/i);
 });
-test('The contact profile distinguishes AutoCAD experience and certification from junior BIM skills',()=>{
+test('The contact profile distinguishes AutoCAD experience and certification from Revit modelling',()=>{
  const profile=read('contatti/index.html').querySelector('.contact');
- assert.match(profile.textContent,/BIM junior/);
+ assert.match(profile.textContent,/Disegnatore AutoCAD e modellatore Revit/);
+ assert.ok(profile.querySelector('a[href="/pdf-in-revit-bim/"]'));
+ assert.ok(profile.querySelector('a[href="/pdf-in-dwg/"]'));
+ assert.doesNotMatch(profile.textContent,/Revit da oltre 25 anni|certificazione [^.]*Revit/i);
  assert.match(profile.textContent,/AutoCAD da oltre 25 anni/);
  assert.match(profile.textContent,/Autodesk Certified User \(ACU\)/);
 });
