@@ -43,10 +43,10 @@ test('The fan staircase uses real 25 cm treads and every derived export is curre
 
 test('Large images load only on zoom and the lightbox can return to its trigger',()=>{
  const dom=new JSDOM(html(),{url:'https://andreagiaquinto.it/portfolio/',runScripts:'outside-only',pretendToBeVisual:true});
- const w=dom.window,d=w.document,dialog=d.querySelector('dialog');
+ const w=dom.window,d=w.document,dialog=d.querySelector('dialog.ag-lightbox');
  dialog.showModal=()=>dialog.setAttribute('open','');dialog.close=()=>{dialog.removeAttribute('open');dialog.dispatchEvent(new w.Event('close'));};
  w.HTMLElement.prototype.scrollIntoView=function(){};
- assert.equal(d.querySelector('dialog img').getAttribute('src'),null);
+ assert.equal(dialog.querySelector('img').getAttribute('src'),null);
  w.eval(fs.readFileSync('assets/portfolio/portfolio.js','utf8'));
  for(const selector of ['#scala-due-rampe [data-full-src]','#scala-ventaglio-render [data-full-src]']){
   const trigger=d.querySelector(selector);trigger.click();

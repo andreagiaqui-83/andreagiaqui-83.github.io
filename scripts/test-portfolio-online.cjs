@@ -27,7 +27,7 @@ test('Portfolio is online only and publishes presentation images, never source C
 test('Portfolio reorganisation preserves the four archive dividers and every existing case image',()=>{
  const d=new JSDOM(fs.readFileSync('portfolio/index.html','utf8')).window.document;
  const hash=require('node:crypto').createHash;
- assert.equal(d.querySelectorAll('.archive .ag-section>.ag-divider').length,4);assert.equal(d.querySelectorAll('.showcase .tile').length,9);
+ assert.equal(d.querySelectorAll('.archive .ag-section>.ag-divider').length,4);assert.equal(d.querySelectorAll('.showcase .tile').length,10);
  const existing=["base-cad","casa-copertura","casa-piano-primo","casa-piano-terra","casa-prospetto-est","casa-prospetto-nord","casa-prospetto-ovest","casa-prospetto-sud","casa-sezione-a","casa-sezione-b","commerciale-ampio-2d","commerciale-ampio-3d","commerciale-compatto-2d","commerciale-compatto-3d","dwg-editor","dwg-scansione","energia-abaco-serramenti","energia-documento-planimetrico","energia-modello-stato-fatto","energia-modello-stato-progetto","energia-piano-terra-confronto","energia-piano-tipo-confronto","energia-piante-catastali","energia-prospetti-principali","energia-render-stato-fatto","energia-render-stato-progetto","energia-render-stato-progetto","modello-ifc-revit","nuvola-planimetria","nuvola-sezione","render-alternativo","render-esterno","render-sezioni","scansione-annotata","scansione-base","scansione-piante","scansione-prospetti","scansione-sezioni","schizzo-primo","schizzo-terra","stato-comparativo","stato-fatto","stato-progetto","storico-sezione-ab-cad","storico-sezione-ab-fonte","storico-sezione-ab-render","storico-sezione-cd-cad","storico-sezione-cd-fonte","storico-sezione-cd-render","studio-ara-proiezioni","studio-ara-sezione-orizzontale","studio-ara-sezione-verticale","studio-base-pianta","studio-base-profilo","studio-obelisco","studio-pianta","studio-sezione-aperture","studio-solidi-parallelepipedo","studio-solidi-piramide-esagonale","studio-solidi-piramide-obliqua"];
  const current=[...d.querySelectorAll('.ag-case [data-zoom],.ag-exercise [data-zoom]')].map(e=>e.dataset.zoom);
  for(const id of new Set(existing)) assert.equal(current.filter(x=>x===id).length,existing.filter(x=>x===id).length,id);
@@ -191,6 +191,44 @@ test('Residential case keeps five public sheets per building, with full-size dim
    assert.equal(selected[0].querySelector('strong').textContent,v.textContent);
    assert.ok(selected[0].querySelector('img').src.includes('/residenze/'+'abc'[index]+'-'));
   }
+ }
+ dom.window.close();
+});
+
+test('Torre di Pisa opens via point clouds and exposes only two aggregated IFC schedules',()=>{
+ const dom=new JSDOM(fs.readFileSync('portfolio/index.html','utf8'),{
+  url:'https://andreagiaquinto.it/portfolio/#torre-di-pisa',runScripts:'outside-only',pretendToBeVisual:true
+ });
+ const d=dom.window.document;
+ dom.window.HTMLElement.prototype.scrollIntoView=function(){};
+ dom.window.eval(fs.readFileSync('assets/portfolio/portfolio.js','utf8'));
+ dom.window.eval(fs.readFileSync('assets/portfolio/torre.js','utf8'));
+ const item=d.getElementById('torre-di-pisa');
+ assert.ok(item.closest('details').open);
+ assert.ok(d.querySelector('.showcase .tile[data-group="nuvole"][href="#torre-di-pisa"]'));
+ assert.match(fs.readFileSync('nuvole-di-punti-cad-bim/index.html','utf8'),/href="\/portfolio\/#torre-di-pisa"/);
+ assert.ok(item.querySelector('a[href="/preventivo/?servizio=nuvole#richiesta"]'));
+ assert.equal(item.querySelectorAll('[data-p]').length,9);
+ assert.equal(item.querySelectorAll('.tp-four [data-open]').length,4);
+ assert.equal(item.querySelectorAll('.tp-drawings [data-open]').length,3);
+ for(const img of item.querySelectorAll('img[src]')){
+  const src=img.getAttribute('src');
+  assert.match(src,/^\/assets\/portfolio\/torre\/[a-z0-9]+-sm\.webp$/);
+  for(const path of [src,src.replace('-sm.','.')])assert.ok(fs.existsSync('.'+path),path);
+ }
+ const schedule=item.querySelector('#tp-schedule'),next=item.querySelector('#tp-nextrow');
+ assert.deepEqual([...schedule.options].map(o=>o.text),['A01 · Tipologie','A03 · Abbinamenti materiali']);
+ for(const [index,count] of [[0,22],[1,12]]){
+  schedule.selectedIndex=index;
+  schedule.dispatchEvent(new dom.window.Event('change'));
+  const totals=[];
+  for(let page=0;page<5;page++){
+   totals.push(...Array.from(item.querySelectorAll('#tp-alist tr'),tr=>Number(tr.lastElementChild.textContent)));
+   if(next.disabled)break;
+   next.click();
+  }
+  assert.equal(totals.length,count);
+  assert.equal(totals.reduce((a,b)=>a+b,0),501);
  }
  dom.window.close();
 });
