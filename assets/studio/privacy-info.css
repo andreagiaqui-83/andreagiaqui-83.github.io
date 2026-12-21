@@ -1,0 +1,55 @@
+/* Privacy e cookie */
+#privacy{padding-top:clamp(34px,4vw,70px);padding-bottom:clamp(54px,7vw,100px);overflow-wrap:anywhere;line-height:1.67}
+#privacy .notice-head{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);align-items:center;gap:clamp(24px,5vw,86px);padding-bottom:clamp(28px,4vw,56px);border-bottom:1px solid var(--rule)}
+#privacy h1{font-size:clamp(2.4rem,4.6vw,4.5rem);line-height:1.1;margin:.3em 0;letter-spacing:-.05em}
+#privacy .intro{color:var(--txt);line-height:1.58;margin:16px 0 0;max-width:60ch}
+#privacy .notice-choice{background:#edf5f2;padding:clamp(18px,2.1vw,30px);border-radius:14px}
+#privacy .notice-choice p{font-size:.94rem;color:var(--txt);line-height:1.52;margin-top:12px}
+#privacy button.btn{max-width:100%;height:auto;min-height:48px;line-height:1.35;white-space:normal;text-align:center;padding:13px 20px}
+#privacy .notice-choice button{width:100%}
+#privacy .notice-layout{display:grid;grid-template-columns:minmax(218px,.9fr) minmax(0,2.45fr);gap:clamp(44px,6.2vw,94px);padding-top:clamp(30px,4vw,54px);max-width:1180px}
+#privacy .notice-index{display:block;white-space:normal;min-width:0;align-self:start;position:sticky;top:106px;max-height:calc(100dvh - 130px);overflow:auto;font-size:.95rem}
+#privacy .notice-index p{font-weight:750;margin:0 0 10px}
+#privacy .notice-index ol{margin:0;padding:0;list-style:none;counter-reset:parts}
+#privacy .notice-index li{border-top:1px solid var(--rule);counter-increment:parts}
+#privacy .notice-index a{white-space:normal;min-height:46px;line-height:1.38;display:flex;align-items:center;gap:12px;font-weight:600;padding:10px 4px;color:var(--ink)}
+#privacy .notice-index a::before{content:counter(parts,decimal-leading-zero);color:var(--teal);font-weight:700;font-size:.82rem}
+#privacy .notice-index a:hover,#privacy .notice-index a:focus-visible{background:var(--soft);color:var(--teal);outline-offset:-2px}
+#privacy .notice-text{min-width:0;max-width:74ch;color:var(--txt);font-size:clamp(1rem,1.15vw,1.09rem)}
+#privacy .notice-text h2{color:var(--ink);font-size:clamp(1.55rem,2.2vw,2.1rem);letter-spacing:-.035em;line-height:1.22;margin:0 0 16px}
+#privacy .notice-text h3{font-size:1.15em;color:var(--ink);letter-spacing:-.02em;line-height:1.35;margin:1.45em 0 .45em}
+#privacy :is([id],section){scroll-margin-top:106px}
+#privacy .notice-text section+section{padding-top:32px;margin-top:32px;border-top:1px solid var(--rule)}
+#privacy .notice-text :is(p,details,dl)+p{margin-top:1em}
+#privacy .notice-text a{color:var(--teal);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px;font-weight:650}
+#privacy .notice-text strong{color:var(--ink)}
+#privacy .notice-text :is(details,dl){margin-top:20px;padding:0 22px;background:#f2f6f5;border-radius:10px}
+#privacy summary{padding:15px 0;color:var(--teal);font-weight:700;line-height:1.5;cursor:pointer}
+#privacy details[open]{padding-bottom:20px}
+#privacy .notice-text dl{padding-block:20px}
+#privacy dt{font-weight:750;color:var(--ink)}
+#privacy dd{margin:4px 0 0}
+#privacy dd+dt{margin-top:18px;padding-top:18px;border-top:1px solid #d0dfdc}
+#privacy code{font:500 .92em ui-monospace,monospace;color:#164b4a}
+#privacy .notice-text button,#privacy .notice-up{margin-top:22px}
+#privacy .notice-up{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:900px){
+ #privacy .notice-head,#privacy .notice-layout{grid-template-columns:minmax(0,1fr);gap:26px}
+ #privacy .notice-layout{padding-top:26px}
+ #privacy .notice-index{position:static;max-height:none;overflow:visible}
+ #privacy .notice-index ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+ #privacy .notice-choice{display:flex;align-items:center;gap:20px}
+ #privacy .notice-choice button{width:auto;flex-shrink:0;max-width:55%}
+ #privacy .notice-choice p{margin:0}
+}
+@media(max-width:620px){
+ #privacy .notice-choice{display:block}
+ #privacy .notice-choice p{margin-top:12px}
+ #privacy .notice-choice button,#privacy .notice-text button{width:100%;max-width:100%;padding-inline:10px}
+ #privacy .notice-index a{padding:10px 0;gap:7px;line-height:1.35;font-size:.9rem}
+ #privacy .notice-index ol{column-gap:12px}
+ #privacy .notice-text :is(details,dl){padding-inline:15px}
+ #privacy .notice-text section+section{margin-top:25px;padding-top:25px}
+}
+@media(max-width:470px){#privacy .notice-index ol{display:block}#privacy .notice-index a{font-size:.96rem;gap:14px}}
+@media print{#privacy .notice-head,#privacy .notice-layout{display:block}#privacy .notice-index,#privacy .notice-choice,#privacy .notice-up,#privacy .btn{display:none}#privacy .notice-text{max-width:none}}

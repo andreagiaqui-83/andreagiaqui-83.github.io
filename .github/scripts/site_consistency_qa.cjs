@@ -15,12 +15,32 @@ for(const[engine,type]of Object.entries({chromium,webkit,firefox}).filter(([name
  await page.route('**/*',async route=>{if(await mockEdgeTelemetry(route))return;const req=route.request(),u=req.url();if(/google-analytics\.com|googletagmanager\.com|googleadservices\.com/.test(u)){google.push(u);return route.fulfill({status:200,body:''});}if(u.includes('cad-bim-preventivi.andrea-giaqui.workers.dev')){if(req.method()==='POST'){posts.push(req.postDataJSON());return route.fulfill({status:failReview?503:200,json:{ok:!failReview}});}return route.fulfill({json:{ok:true,reviews:[],comments:[],nextCursor:null}});}if(!['GET','HEAD','OPTIONS'].includes(req.method()))throw new Error('Unexpected real write');await route.continue();});
  page.on('pageerror',e=>errors.push(e.message));
  const response=await page.goto(base+url,{waitUntil:'networkidle'});assert.equal(response.status(),200);
- const reject=page.getByRole('button',{name:'Rifiuta facoltativi'});if(await reject.isVisible())await reject.click();
+ const reject=page.getByRole('button',{name:'Rifiuta facoltativi'});
+ if(url==='/privacy/'){
+  assert.equal(await reject.isVisible(),false,'Read the policy before making a choice');
+  const index=page.locator('#privacy .notice-index');
+  assert.ok(await index.isVisible());
+  assert.equal(await index.locator('a').count(),7);
+  assert.ok(await index.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  assert.ok(await index.locator('a').evaluateAll(links=>links.every(a=>document.getElementById(a.hash.slice(1))&&a.scrollWidth<=a.clientWidth+1)));
+  await page.locator('#privacy .notice-choice [data-consent-open]').click();
+  assert.ok(await reject.isVisible());
+  assert.equal(await page.locator('#ag-analytics').isChecked(),false);
+  assert.equal(await page.locator('#ag-marketing').isDisabled(),true);
+  await page.locator('#ag-analytics').check();
+  assert.equal(await page.locator('#ag-marketing').isEnabled(),true);
+  assert.equal(await page.locator('#ag-marketing').isChecked(),false);
+ }
+ if(await reject.isVisible())await reject.click();
  assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('.site-footer').count(),1);
  if(await page.locator('.sg-header .topquote').count()){
   assert.equal(await page.locator('.site-footer .networks a').count(),5);
   assert.equal(await page.locator('.site-footer a[href="/privacy/"]').count(),1);
- }else{assert.equal(await page.locator('.sf-nav a').count(),7);assert.equal(await page.locator('.sf-role').innerText(),'Disegnatore CAD e BIM');}
+ }else{assert.equal(await page.locator('.sf-nav a').count(),7); }
+ const identity=page.locator('.site-footer .ag-identity');
+ assert.deepEqual(await identity.locator('p').allTextContents(),['Disegnatore CAD e BIM Autocad e Revit','Online in tutta Italia']);
+ assert.deepEqual(await identity.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['mailto:andrea.giaqui@gmail.com','tel:+393337240544']);
+ if(url==='/')assert.equal(await page.locator('.startcopy .networks').count(),0);
  for(const link of await page.locator('.site-footer a,.site-footer button').all()){await link.scrollIntoViewIfNeeded();const b=await link.boundingBox();assert.ok(b&&b.height>=43&&b.x>=-1&&b.x+b.width<=width+1,engine+' '+url+' '+width+' footer control');}
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),engine+' '+width+' '+url+' overflow');
  if(width===320||width===1440){await page.addScriptTag({path:path.join(process.cwd(),'node_modules/axe-core/axe.min.js')});const violations=await page.evaluate(async lesson=>(await axe.run(lesson?document:document.querySelector('.site-footer'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)})),lesson);assert.deepEqual(violations,[],engine+' '+url+' '+width);}
