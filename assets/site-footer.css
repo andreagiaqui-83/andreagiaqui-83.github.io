@@ -28,3 +28,15 @@ footer.site-footer{display:block;position:relative;background:#0b2130;color:#edf
 .sf-map-secondary{margin-top:7px}.sf-locations{margin:8px 0 0;color:#9fb6c2;font-size:13px;line-height:1.45}
 
 .site-footer .sf-name img{display:block;width:205px;max-width:100%;height:auto}
+
+/* One address per line in each footer, including narrow layouts. */
+.site-footer .ag-identity{min-width:0;max-width:100%;margin:0;line-height:1.55}
+.site-footer .ag-identity p{font-size:.92rem;margin:0;color:#d4e4e6;line-height:1.6}
+.site-footer .ag-identity p:first-child{color:#fff;font-weight:650;text-wrap:balance}
+.site-footer .ag-identity a{display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;padding:4px 0;font-size:.92rem;color:#c5f3e7;overflow-wrap:anywhere;letter-spacing:normal}
+.site-footer .ag-identity a:hover,.site-footer .ag-identity a:focus-visible{color:white;text-decoration:underline;text-underline-offset:4px}
+
+.site-footer .sf-top{grid-template-columns:minmax(0,1.18fr) minmax(430px,1fr)}
+.site-footer .sf-identity,.site-footer .sf-contacts{min-width:0}
+.site-footer .sf-social{margin-top:10px}
+@media(max-width:950px){.site-footer .sf-top{grid-template-columns:1fr;gap:26px}}

@@ -8,6 +8,10 @@
   // even without a separate AW tag. Other pages keep their existing behavior.
   const importConsent = !!ga4 && cfg.conversionMode === 'ga4_import' && ['services','preventivo'].includes(document.body.dataset.pageType);
   const marketingEnabled = !!ads || importConsent;
+  // Privacy is a preference centre, not an additional advertising page.
+  const privacyPage = document.body.dataset.pageType === 'privacy' && /^\/privacy\/(index\.html)?$/.test(location.pathname);
+  const allowAdPreference = marketingEnabled || (privacyPage && !!ga4 && cfg.conversionMode === 'ga4_import');
+  const adNeedsAnalytics = allowAdPreference && !ads;
   // Explicit, tab-scoped QA opt-out. Never infer internal traffic from location,
   // referrer or repeat visits. The flag is not included in measurement URLs.
   const testKey = 'ag_measurement_test';
@@ -28,10 +32,22 @@
   gtag('set', 'url_passthrough', false);
   let choice = {analytics:false, marketing:false}, loaded = false, configuredGA = false, configuredAds = false;
   const sent = new Set();
-  function readChoice() {
+  function readChoice(forSettings=false) {
     try {
       const value = JSON.parse(localStorage.getItem(key));
-      if (value?.version === cfg.consentVersion && value.expires > Date.now()) return {analytics:value.analytics === true, marketing:value.marketing === true && marketingEnabled};
+      if (value?.version !== cfg.consentVersion) return null;
+      if (value.expires > Date.now()) return {
+        analytics:value.analytics === true,
+        marketing:value.marketing === true && (forSettings ? allowAdPreference : marketingEnabled) && (!adNeedsAnalytics || value.analytics === true)
+      };
+      // Never extend a positive choice beyond its expiry. Suppress early prompts
+      // when six calendar months span more than the 180-day opt-in window.
+      if(Number.isFinite(value.updated)){
+        const reminder=new Date(value.updated);
+        reminder.setMonth(reminder.getMonth()+6);
+        if(reminder.getTime()>Date.now())return {analytics:false,marketing:false};
+      }
+      localStorage.removeItem(key);
     } catch (_) {}
     return null;
   }
@@ -83,10 +99,13 @@
     }
   }
   function save(next) {
-    const revoked = (choice.analytics && !next.analytics) || (choice.marketing && !next.marketing);
-    choice = {analytics:next.analytics === true && !!ga4,marketing:next.marketing === true && marketingEnabled};
+    const analytics=next.analytics === true && !!ga4;
+    const marketing=next.marketing === true && allowAdPreference && (!adNeedsAnalytics || analytics);
+    const previousSettings=readChoice(true);
+    const revoked = (choice.analytics && !analytics) || ((choice.marketing || previousSettings?.marketing) && !marketing);
+    choice = {analytics,marketing:marketing && marketingEnabled};
     updateConsent();
-    try {localStorage.setItem(key,JSON.stringify({...choice,version:cfg.consentVersion,updated:Date.now(),expires:Date.now()+ (cfg.consentMaxAgeDays || 180)*86400000}));} catch (_) {}
+    try {localStorage.setItem(key,JSON.stringify({analytics,marketing,version:cfg.consentVersion,updated:Date.now(),expires:Date.now()+ (cfg.consentMaxAgeDays || 180)*86400000}));} catch (_) {}
     if (revoked) {
       if (ga4) window['ga-disable-'+ga4] = !choice.analytics;
       purgeCookies();
@@ -126,11 +145,25 @@
     dialog.innerHTML='<h2 id="ag-consent-title">Le tue preferenze cookie</h2><p>Il sito funziona anche senza cookie statistici o pubblicitari. Puoi cambiare scelta in qualsiasi momento dal link a fondo pagina.</p><div class="ag-consent-options"><label><input type="checkbox" checked disabled> Necessari <small>Funzioni del sito e memorizzazione delle preferenze.</small></label><label><input id="ag-analytics" type="checkbox"> Statistiche <small>Misurazione delle visite e dell’utilizzo con Google Analytics.</small></label><label><input id="ag-marketing" type="checkbox"> Misurazione pubblicitaria <small>Attribuzione delle richieste alle campagne Google Ads. Nessuna personalizzazione pubblicitaria.</small></label></div><p class="ag-consent-inactive" hidden>Nessun servizio Google di misurazione è attualmente attivo.</p><a href="/privacy/">Leggi l’informativa privacy e cookie</a><div class="ag-consent-actions"><button type="button" data-choice="reject">Rifiuta facoltativi</button><button type="button" data-choice="all">Accetta tutti</button><button type="button" data-choice="save">Salva preferenze</button></div><button type="button" class="ag-consent-close" aria-label="Chiudi senza accettare">Chiudi</button>';
     document.body.append(dialog);
     const analytics=dialog.querySelector('#ag-analytics'),marketing=dialog.querySelector('#ag-marketing');
-    analytics.disabled=!ga4;marketing.disabled=!marketingEnabled;
-    if(importConsent)marketing.parentElement.querySelector('small').textContent += ' Richiede anche il consenso alle statistiche.';
+    analytics.disabled=!ga4;marketing.disabled=!allowAdPreference;
+    if(adNeedsAnalytics)marketing.parentElement.querySelector('small').textContent += ' Solo su Home e Preventivo. Richiede anche il consenso alle statistiche.';
+    if(privacyPage)dialog.querySelector('a[href="/privacy/"]').hidden=true;
+    function syncCategories(){
+      if(!adNeedsAnalytics)return;
+      if(!analytics.checked)marketing.checked=false;
+      marketing.disabled=!analytics.checked;
+    }
+    analytics.addEventListener('change',syncCategories);
     dialog.querySelector('.ag-consent-inactive').hidden=!!(ga4||ads);
     function close() {dialog.close();document.dispatchEvent(new Event('ag:consentclose'));}
-    function open() {analytics.checked=choice.analytics;marketing.checked=choice.marketing;dialog.showModal();document.dispatchEvent(new Event('ag:consentopen'));}
+    function open() {
+      const current=readChoice(true)||choice;
+      analytics.checked=current.analytics;
+      marketing.checked=current.marketing;
+      syncCategories();
+      dialog.showModal();
+      document.dispatchEvent(new Event('ag:consentopen'));
+    }
     dialog.querySelectorAll('[data-choice]').forEach(button=>button.addEventListener('click',()=>{
       const action=button.dataset.choice;
       save(action==='all'?{analytics:true,marketing:true}:action==='reject'?{analytics:false,marketing:false}:{analytics:analytics.checked,marketing:marketing.checked});close();
@@ -141,7 +174,7 @@
     return open;
   }
   const previous=readChoice();if(previous){choice=previous;updateConsent();configure();}
-  const openConsent=makeDialog();if(!previous&&(ga4||ads))openConsent();
+  const openConsent=makeDialog();if(!previous&&!privacyPage&&(ga4||ads))openConsent();
   function trackReviewClick(anchor) {
     if (!anchor || document.body.dataset.pageType !== 'autocad_lessons') return;
     const destinations = {

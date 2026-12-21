@@ -545,3 +545,24 @@ form .form-status{font-weight:700}
 @media(max-width:359px){
  .bar .brand{width:41vw}
 }
+
+/* One address per line in each footer, including narrow layouts. */
+.site-footer .ag-identity{min-width:0;max-width:100%;margin:0;line-height:1.55}
+.site-footer .ag-identity p{font-size:.92rem;margin:0;color:#d4e4e6;line-height:1.6}
+.site-footer .ag-identity p:first-child{color:#fff;font-weight:650;text-wrap:balance}
+.site-footer .ag-identity a{display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;padding:4px 0;font-size:.92rem;color:#c5f3e7;overflow-wrap:anywhere;letter-spacing:normal}
+.site-footer .ag-identity a:hover,.site-footer .ag-identity a:focus-visible{color:white;text-decoration:underline;text-underline-offset:4px}
+
+@media(min-width:761px) and (max-width:1100px){
+ .site-footer .wrap.bottom{grid-template-columns:minmax(210px,1.5fr) repeat(3,minmax(0,1fr));gap:18px}
+}
+@media(max-width:760px){
+ .site-footer .wrap.bottom{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+ .site-footer .bottom>div:first-child{grid-column:1/-1}
+ .site-footer .bottom>div:first-child .footlogo{margin-bottom:10px}
+ .site-footer .bottom>div a{max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:420px){.site-footer .wrap.bottom{column-gap:12px}.site-footer .bottom b{font-size:.88rem}}
+#portfolio .works-note{border-left:3px solid #347974;background:#f1f6f5;color:#324d56;padding:15px 20px;margin-top:22px;border-radius:0 10px 10px 0;font-size:.965rem;line-height:1.6;max-width:88ch}
+#portfolio .works-note p+p{margin-top:5px;color:var(--ink)}
+@media(max-width:540px){#portfolio .works-note{padding:12px 14px;font-size:.93rem}}
