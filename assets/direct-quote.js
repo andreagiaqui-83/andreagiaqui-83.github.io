@@ -29,14 +29,29 @@
   const row=document.querySelector('.direct-topic');
   const example=document.getElementById('quote-example');
   const general=example.textContent;
-const quoteText={
+  const contact=document.querySelector('.ag-write');
+  const routes=new Map([['studio','collaborazione'],['lezioni','lezioni'],['plugin','ag-cad-tools']]);
+  const quoteText={
  '':'Ho due piante in PDF. Mi servono le tavole in DWG con quote, layout e cartiglio dello studio entro fine mese.',
+ 'autocad-2d':'Devo aggiornare una pianta in AutoCAD con le modifiche segnate su PDF. Puoi usare gli stili di quota del mio DWG?',
+ 'autocad-3d':'Ho pianta e prospetti in DWG. Mi serve un modello 3D in AutoCAD per ricavare due sezioni trasversali.',
+ 'scan-cad':'Ho una nuvola di punti in E57. Vorrei piante e sezioni quotate in DWG in scala 1:50.',
+ scan3d:'Ho il rilievo di una scala in formato RCP. Mi serve il modello 3D della scala in AutoCAD.',
+ 'scan-bim':'Ho una nuvola di punti di un edificio a tre piani. Mi serve un modello Revit con muri, solai e aperture. Possiamo partire da un piano campione?',
+ 'computo-estimativo':'Ho un elenco di lavorazioni e un prezzario regionale. Vorrei un computo metrico estimativo per la ristrutturazione di un appartamento.',
+ mech2d:'Ho le misure di una piastra forata. Mi servono le viste quotate e una sezione in DWG.',
+ mech3d:'Ho la tavola di un supporto meccanico. Vorrei ricostruire il pezzo come solido 3D.',
+ immobili:'Ho la pianta di un appartamento da vendere. Vorrei una planimetria commerciale e un render del soggiorno.',
+ 'planimetria-commerciale':'Vorrei una planimetria commerciale 2D a colori per un annuncio. Posso mandarti la pianta in PDF?',
+ 'interior-design':'Ho le misure e le foto del soggiorno. Vorrei confrontare due proposte di arredo.',
+ 'virtual-staging':'Ho le foto di un appartamento vuoto. Puoi arredare virtualmente la zona giorno e la camera?',
+ video:'Vorrei un video del percorso fra ingresso e zona giorno. Ho già il modello 3D.',
  dwg:'Ho un rilievo su carta di un appartamento di 90 m². Vorrei una pianta quotata in DWG e un PDF in scala 1:50 entro venerdì.',
- revit:'Ho piante e sezioni di una casa a due piani. Cerco un modello dello stato di fatto in Revit 2025 con la scala e la copertura.',
+ 'revit-bim':'Ho piante e sezioni di una casa a due piani. Cerco un modello dello stato di fatto in Revit 2025 con la scala e la copertura.',
  nuvole:'Ho una nuvola E57 registrata di due piani. Mi servono le piante e tre sezioni in DWG. Come posso inviarti un estratto?',
  render:'Ho un DWG e le foto di un trilocale. Ho bisogno di una planimetria arredata e di una vista della zona giorno.',
  '3d':'Ho disegni quotati di una scala. Mi serve un modello solido in AutoCAD da inserire nel mio progetto.',
- computo:'Vorrei un computo delle finiture per due appartamenti. Ho le tavole e il capitolato. Quali documenti ti servono?',
+ 'computo-metrico':'Vorrei un computo delle finiture per due appartamenti. Ho le tavole e il capitolato. Quali documenti ti servono?',
  mecc:'Ho uno schizzo quotato di una staffa. Vorrei il modello 3D e una tavola quotata in DWG.',
  docfa:'Cerco supporto grafico per tre planimetrie. Fornisco le misure e le indicazioni del professionista che seguirà la pratica DOCFA.',
  plan3d:'Ho la pianta quotata di un appartamento. Vorrei due viste 3D arredate per confrontare lo stato attuale e la proposta.',
@@ -53,13 +68,17 @@ const quoteText={
     const value=aliases.get(key)||key;
     const topic=topics.get(value);
     const label=topic||'';
-    const current=[...select.options].some(o=>o.value===key)?key:'';
-    select.value=current;
-    if(topic&&!current){
-      select.add(new Option(label,value));
-      select.value=value;
+    const existing=[...select.options].find(o=>o.value===key) ||
+                   [...select.options].find(o=>o.value===value);
+    if(topic&&!existing)select.add(new Option(label,value));
+    select.value=topic?(existing?.value||value):'';
+    example.textContent=topic?quoteText[value]:(quoteText['']||general);
+    if(contact){
+      const params=new URLSearchParams({argomento:routes.get(value)||'servizi'});
+      if(topic)params.set('servizio',value);
+      contact.href='/contatti/?'+params+'#contact-form';
+      contact.dataset.cta=topic?'quote_form_'+value:'quote_form';
     }
-    example.textContent=quoteText[current]||quoteText[value]|| (topic?'Mi serve un preventivo per '+label+'. Posso inviarti il materiale di partenza e indicarti la data di consegna?':general);
     row.hidden=!topic;
     row.querySelector('strong').textContent=label;
     const message=encodeURIComponent('Buongiorno Andrea, vorrei informazioni'+(value==='plugin'||value==='lezioni'?'':' e un preventivo')+(topic?' per '+label:' per un lavoro di disegno tecnico')+'.');
