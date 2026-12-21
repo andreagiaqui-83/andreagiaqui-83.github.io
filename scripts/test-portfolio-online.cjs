@@ -27,7 +27,7 @@ test('Portfolio is online only and publishes presentation images, never source C
 test('Portfolio reorganisation preserves the four archive dividers and every existing case image',()=>{
  const d=new JSDOM(fs.readFileSync('portfolio/index.html','utf8')).window.document;
  const hash=require('node:crypto').createHash;
- assert.equal(d.querySelectorAll('.archive .ag-section>.ag-divider').length,4);assert.equal(d.querySelectorAll('.showcase .tile').length,8);
+ assert.equal(d.querySelectorAll('.archive .ag-section>.ag-divider').length,4);assert.equal(d.querySelectorAll('.showcase .tile').length,9);
  const existing=["base-cad","casa-copertura","casa-piano-primo","casa-piano-terra","casa-prospetto-est","casa-prospetto-nord","casa-prospetto-ovest","casa-prospetto-sud","casa-sezione-a","casa-sezione-b","commerciale-ampio-2d","commerciale-ampio-3d","commerciale-compatto-2d","commerciale-compatto-3d","dwg-editor","dwg-scansione","energia-abaco-serramenti","energia-documento-planimetrico","energia-modello-stato-fatto","energia-modello-stato-progetto","energia-piano-terra-confronto","energia-piano-tipo-confronto","energia-piante-catastali","energia-prospetti-principali","energia-render-stato-fatto","energia-render-stato-progetto","energia-render-stato-progetto","modello-ifc-revit","nuvola-planimetria","nuvola-sezione","render-alternativo","render-esterno","render-sezioni","scansione-annotata","scansione-base","scansione-piante","scansione-prospetti","scansione-sezioni","schizzo-primo","schizzo-terra","stato-comparativo","stato-fatto","stato-progetto","storico-sezione-ab-cad","storico-sezione-ab-fonte","storico-sezione-ab-render","storico-sezione-cd-cad","storico-sezione-cd-fonte","storico-sezione-cd-render","studio-ara-proiezioni","studio-ara-sezione-orizzontale","studio-ara-sezione-verticale","studio-base-pianta","studio-base-profilo","studio-obelisco","studio-pianta","studio-sezione-aperture","studio-solidi-parallelepipedo","studio-solidi-piramide-esagonale","studio-solidi-piramide-obliqua"];
  const current=[...d.querySelectorAll('.ag-case [data-zoom],.ag-exercise [data-zoom]')].map(e=>e.dataset.zoom);
  for(const id of new Set(existing)) assert.equal(current.filter(x=>x===id).length,existing.filter(x=>x===id).length,id);
@@ -153,4 +153,44 @@ test('DOCFA opens from the CAD filter and services, with two responsive drawings
   assert.match(new URL(href).searchParams.get(field),/planimetria DOCFA/);
  }
  quote.close();service.close();win.close();
+});
+
+test('Residential case keeps five public sheets per building, with full-size dimensioned plans',()=>{
+ const dom=new JSDOM(fs.readFileSync('portfolio/index.html','utf8'),{url:'https://andreagiaquinto.it/portfolio/',runScripts:'outside-only'});
+ const d=dom.window.document;
+ const root=d.querySelector('#tre-edifici-residenziali');
+ assert.ok(d.querySelector('.showcase .tile[data-group="revit"][href="#tre-edifici-residenziali"]'));
+ assert.doesNotMatch(root.innerHTML,/abachi|dettagli|\.dxf|\.pdf|\.zip|\.ifc/i);
+ const sheets=[...root.querySelectorAll('.res-open')];
+ assert.equal(sheets.length,16);
+ const paths=new Set();
+ for(const a of sheets){
+  const img=a.querySelector('img');
+  assert.equal(img.src,a.href);
+  if(a.href.endsWith('-piante.webp'))assert.ok(img.width>=4500);
+  for(const src of [img.src,a.querySelector('source').srcset]){
+   const file=new URL(src,d.URL).pathname.slice(1);
+   assert.match(file,/^assets\/portfolio\/residenze\/[a-z0-9-]+\.webp$/);
+   const bytes=fs.readFileSync(file);
+   assert.equal(bytes.toString('ascii',8,12),'WEBP');
+   paths.add(file);
+  }
+ }
+ assert.equal(paths.size,32);
+ dom.window.eval(fs.readFileSync('assets/portfolio/residenze.js','utf8'));
+ const buildings=[...root.querySelectorAll('[data-building]')];
+ const views=[...root.querySelectorAll('[data-view]')];
+ assert.deepEqual(views.map(el=>el.textContent),['Modello 3D','Piante','Prospetti','Sezioni','Spaccato 3D']);
+ assert.equal(buildings.length,3);
+ for(const [index,b] of buildings.entries()){
+  b.click();
+  for(const v of views){
+   v.click();
+   const selected=root.querySelectorAll('.res-building:not([hidden]) .res-sheet:not([hidden])');
+   assert.equal(selected.length,1);
+   assert.equal(selected[0].querySelector('strong').textContent,v.textContent);
+   assert.ok(selected[0].querySelector('img').src.includes('/residenze/'+'abc'[index]+'-'));
+  }
+ }
+ dom.window.close();
 });
