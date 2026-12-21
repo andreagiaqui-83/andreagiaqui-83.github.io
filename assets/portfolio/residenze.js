@@ -18,7 +18,7 @@
   views.forEach((btn,i)=>btn.addEventListener('click',()=>show(building,i)));
   show(0,0);
   all('.res-controls').forEach(bar=>bar.hidden=false);
-  const modal=root.querySelector('dialog');
+  const modal=document.getElementById('res-viewer');
   if(!modal?.showModal)return;
   const pane=modal.querySelector('.res-pan'),image=pane.querySelector('img');
   const btn=Object.fromEntries(all('[data-action]',modal).map(el=>[el.dataset.action,el]));
