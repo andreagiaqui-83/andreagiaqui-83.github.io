@@ -48,3 +48,11 @@
 @media (max-width: 550px) {
   #home .tiles.home-cases { grid-template-columns: 1fr }
 }
+/* Reserve both lines while Manrope loads on narrow service pages. */
+@media (max-width: 480px) {
+  :is(#pdf-in-dwg, #pdf-in-revit-bim) .svc .actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
