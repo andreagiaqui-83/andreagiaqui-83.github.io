@@ -35,4 +35,5 @@ Le tariffe sono indicative e trattabili; ambito, tempi, formati e oneri vengono 
 - [Sezioni CAD di un complesso storico](https://andreagiaquinto.it/portfolio/sezioni-storiche/).
 - [Elaborati CAD per una riqualificazione energetica](https://andreagiaquinto.it/portfolio/riqualificazione/).
 - [Due planimetrie catastali in AutoCAD per DOCFA](https://andreagiaquinto.it/portfolio/#planimetrie-docfa). Supporto grafico per il professionista che presenta la pratica.
+- [Tre edifici residenziali](https://andreagiaquinto.it/portfolio/#tre-edifici-residenziali). Piante quotate, prospetti, sezioni e viste 3D da disegni AutoCAD.
 - [Planimetrie commerciali 3D di tre appartamenti, stato attuale e proposta](https://andreagiaquinto.it/portfolio/commerciali/).
