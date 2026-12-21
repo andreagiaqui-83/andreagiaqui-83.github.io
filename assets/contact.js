@@ -32,12 +32,21 @@
   };
   function service(){
     if(select.value==='collaborazione')return ['studio','Collaborazione con lo studio'];
-    if(select.value==='servizi')return services.get(params.get('servizio'))||['servizi',''];
+    if(select.value==='servizi')return services.get(select.selectedOptions[0].dataset.service)||['servizi',''];
     return null;
   }
   const placeholder=f.elements.message.placeholder;
-  const serviceOption=select.querySelector('[value="servizi"]');
-  const serviceLabel=serviceOption.textContent;
+  // The endpoint has a single 'servizi' topic. Carry the specific service in the message.
+  const key=params.get('servizio');
+  let chosen=null;
+  if(topic==='servizi'&&services.has(key)){
+    chosen=[...select.options].find(option=>option.dataset.service===key);
+    if(!chosen){
+      chosen=new Option(services.get(key)[1],'servizi');
+      chosen.dataset.service=key;
+      select.add(chosen,select.querySelector('[value="servizi"]').index+1);
+    }
+  }
   function showHint(){
     const [type,title]=service()||[];
     const prompt=prompts[type]||'Indica il materiale che hai, il risultato che ti serve e la data di consegna.';
@@ -45,11 +54,11 @@
       hint.hidden=!title;
       hint.textContent=title?title+' · '+prompt:'';
     }
-    serviceOption.textContent=select.value==='servizi'&&title?title:serviceLabel;
     f.elements.message.placeholder=title?'Descrivi il tuo progetto…':type?prompt:placeholder;
   }
   function init(){
-    if([...select.options].some(x=>x.value===topic))select.value=topic;
+    if(chosen)chosen.selected=true;
+    else if([...select.options].some(x=>x.value===topic))select.value=topic;
     showHint();
     b.disabled=false;
   }

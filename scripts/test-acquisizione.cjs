@@ -93,3 +93,21 @@ test('Contact measurement requires consent, a service topic and matching confirm
     w.close();
   }
 });
+test('Direct contact visitors can choose a CAD or BIM service and correct it before sending',()=>{
+  const w=open(formPage,'/contatti/');
+  w.eval(contact);
+  const f=w.document.querySelector('#contact-form'),hint=w.document.querySelector('#service-hint');
+  const select=f.elements.topic;
+  assert.equal(select.value,'informazioni');
+  assert.equal(hint.hidden,true);
+  for(const [key,pattern] of [['dwg',/DWG/],['revit-bim',/Revit/],['scan-cad',/Scan to CAD/],['scan-bim',/Scan to BIM/]]){
+    select.querySelector('[data-service="'+key+'"]').selected=true;
+    select.dispatchEvent(new w.Event('change'));
+    assert.equal(select.value,'servizi');
+    assert.match(hint.textContent,pattern);
+  }
+  select.value='informazioni';
+  select.dispatchEvent(new w.Event('change'));
+  assert.equal(hint.hidden,true);
+  w.close();
+});
