@@ -287,3 +287,24 @@ test('Pantheon opens from the point cloud service, compares four planes and pagi
   }
  }finally{dom.window.close()}
 });
+
+test('A direct Pantheon drawing link waits for the first cookie choice before opening the viewer',()=>{
+ const dom=new JSDOM(fs.readFileSync('portfolio/index.html','utf8'),{
+  url:'https://andreagiaquinto.it/portfolio/#pn-vista-d7',runScripts:'outside-only'
+ });
+ try{
+  const w=dom.window,d=w.document,viewer=d.getElementById('pn-viewer');
+  w.HTMLElement.prototype.scrollIntoView=function(){};
+  viewer.showModal=function(){this.setAttribute('open','')};
+  const consent=d.createElement('dialog');
+  consent.setAttribute('open','');
+  consent.className='ag-consent';
+  d.body.append(consent);
+  w.eval(fs.readFileSync('assets/portfolio/pantheon.js','utf8'));
+  assert.ok(!viewer.hasAttribute('open'));
+  consent.removeAttribute('open');
+  d.dispatchEvent(new w.Event('ag:consentclose'));
+  assert.ok(viewer.hasAttribute('open'));
+  assert.equal(d.getElementById('pn-big').getAttribute('src'),'/assets/portfolio/pantheon/d7.webp');
+ }finally{dom.window.close()}
+});

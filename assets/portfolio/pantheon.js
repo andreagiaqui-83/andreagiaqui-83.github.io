@@ -650,6 +650,11 @@ function anchor(){
  if(!location.hash.startsWith(prefix))return;
  const k=location.hash.slice(prefix.length);
  if(!Object.prototype.hasOwnProperty.call(names,k)||modal.open)return;
+ // Il link alla singola tavola rispetta la finestra delle preferenze al primo accesso.
+ if(document.querySelector('dialog.ag-consent[open]')){
+  document.addEventListener('ag:consentclose',anchor,{once:true});
+  return
+ }
  root.closest('details').open=true;root.scrollIntoView();openView(k)
 }
 window.addEventListener('hashchange',anchor);anchor();
