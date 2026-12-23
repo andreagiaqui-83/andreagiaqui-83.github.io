@@ -233,7 +233,7 @@ test('Torre di Pisa opens via point clouds and exposes only two aggregated IFC s
  dom.window.close();
 });
 
-test('Pantheon opens from the point cloud service, compares four planes and paginates seven schedules',()=>{
+test('Pantheon opens from the point cloud service, compares four planes and paginates six schedules',()=>{
  const dom=new JSDOM(fs.readFileSync('portfolio/index.html','utf8'),{
   url:'https://andreagiaquinto.it/portfolio/#pantheon',runScripts:'outside-only',pretendToBeVisual:true
  });
@@ -271,8 +271,11 @@ test('Pantheon opens from the point cloud service, compares four planes and pagi
    assert.ok(fs.existsSync('.'+src)&&fs.existsSync('.'+src.replace('.webp','-sm.webp')));
   }
   const schedule=el('schedule');
-  assert.equal(schedule.options.length,7);
-  for(const [i,count] of [6,11,12,20,5,12,20].entries()){
+  assert.deepEqual([...schedule.options].map(o=>o.text),['Colonne per zona','Ambienti e superfici','Elementi per categoria','Materiali associati','Moduli del pavimento','Parti per materiale']);
+  assert.doesNotMatch(fs.readFileSync('assets/portfolio/pantheon.js','utf8'),/["']Varianti["']|Un tipo può includere più varianti/i);
+  assert.doesNotMatch(item.innerHTML,/pn-notes|Come leggere le misure|Che cosa cambia tra le sezioni|Quali dati derivano dal rilievo|Tipi e varianti/i);
+  assert.equal(item.querySelector('.pn-steps p').textContent,'Una nuvola E57 con 6.183.306 punti a colori. Nessun disegno di partenza. Effettuate ricerche online per verificare le dimensioni, le geometrie e i materiali');
+  for(const [i,count] of [6,11,12,20,5,20].entries()){
    schedule.selectedIndex=i;
    schedule.dispatchEvent(new w.Event('change'));
    const rows=[];
@@ -282,7 +285,7 @@ test('Pantheon opens from the point cloud service, compares four planes and pagi
     el('nextrow').click();
    }
    assert.equal(rows.length,count);
-   const expected=[46,null,1428,null,99,null,2195][i];
+   const expected=[46,null,1428,null,99,2195][i];
    if(expected)assert.equal(rows.reduce((a,n)=>a+Number(n),0),expected);
   }
  }finally{dom.window.close()}
@@ -307,4 +310,98 @@ test('A direct Pantheon drawing link waits for the first cookie choice before op
   assert.ok(viewer.hasAttribute('open'));
   assert.equal(d.getElementById('pn-big').getAttribute('src'),'/assets/portfolio/pantheon/d7.webp');
  }finally{dom.window.close()}
+});
+
+// Pre-publication review includes every size and composite. Block the old
+// annotated copies even if one of them is reintroduced as a mobile image.
+test('Reviewed portfolio drawings do not revert to copies with working notes',()=>{
+ const {createHash}=require('node:crypto');
+ const annotated=new Set([
+  '23ec406e0c1ebaacb842756fc80475f3db7875b2fb73e7146375e73924106de1',
+  '3607a1072a7288ea255db22d11a8bddd76cdd7288b94dd195dea7221142f80d1',
+  '4f29257d72d69a54c333a59df5fb642d034073236af2acd33b55d4a4dae21d6f',
+  '3374bff4a39a03c64bf9ddf42c8c3dfea0de243caf8ae3f723394b44c1c911c4',
+  'fedea01ae019cdc19507de531e54b99fa9e5c1a1650f6a5c7b0009a067c2a809',
+  'ba45a3a06121e2c468fffd9bb15b2787dd6e0ff84a8cb65791955f805aac3908',
+  'c6f59aea713c2d95897010a412738599f86810b6b66d6c0e068446dd3d720aee',
+  '5344866868fe54b630626df67d3cd1cff5591364fb94dff6e60411c123b28cf6',
+  '692c7b6bdab2db48a7a7aa1f5470d0467530bc3d69c00933e8e352aa4131495c',
+  '32af8cc252d21a4703fd6fdfa380c7b8f17e38c04b3270afb54ed22310f63264',
+  'e6a544c46b01ea9e4d655462ab347c9e170ca562251ea711f26ec28ee870f5ea',
+  '9630f739e1e8cbb1e6b885956a622aa386fdff978329f640bf1261a2512e08ce',
+  '1ad2aa8144c71fcb59c98016b564a4b6fd61bd850fe84193c17b2d6bbe09b163',
+  '35abbd69a5f7f1e7ddbdcbd668f9bc6dffd60554cf4f9472ddb4679b84e99832',
+  'a050cb20045e65e53ac24d01a7e27bf69dd77feb262b82fe7cfea1134ccf51c1',
+  '94bb829665037a61db63292a8cc7cd74f2ae5d840ca3a59213e0d4318826f6b7',
+  '279e6f19515efeef967911022fb7a24882726f19aa514812d2e4219978419ff5',
+  '26b178393e4a0944325caf0954e837abc5db00b332959027b9a7bbe2212efb50',
+  'c558f32e143d378bebd5597da95956f10e93fbe12e536dd447990269bcf53eab',
+  'cf6ceb3ef034112ce462c4f642fcec980021eeb5fa1ad4ad0c90f9e11f1a0383',
+  '06ea9faac6a91d3292e38570768e3da81c16025c71480e763a5a0ffc0df3325b',
+  '14064843c4e0367fe21ca3979bbb07326bb85dd62c8fd130a747a8e204557c9c',
+  '6344aafb3d0d129489566f351bbc69aef4017525488643901d9e762d8d7872b4',
+  '3a9dda4c20f3bcf67b90f317d53eeb1438a3c33d79ea78f0273b19d130059ab4',
+  'd6f02d9f30471d0c0d7b827b297e1994a95dfbebef7c83d7a0b8e3bcde72ed38',
+  'cf41c2f3a0abbd34b453b4b1d8c1618283a6cdb199708716799d884069f5c7f5',
+  '08b6a4e18d3b98369869cf4432c024927071b98967f75a730b6b4e08294d9a5d',
+  '7b8a73911afbad8fe3c3870f933a3755a641850ea378c1ad0c040d3faefe704d',
+  '6a616e47714cb58a6bc1bf04ee4a0c532df55e588750e5f5a639f58bb6327177',
+  '34ed67203230d6e11cdbd48f44d1bdfef06ac207e3ee04e30823bd94dd087964',
+  'f3a0eea40106594cce215c88e5876e367dbc349463af099ae78b06e3d1a3940c',
+  'd851a1ebf0412f6f9dcc2ddaec8f3a9e126202e70806e83ad564e653e77737e0',
+  'b97828d8f37e25b21c0d90977559d99570004e3f6cb6526297d9152bb2bb9a68',
+  '5cd404a5d8ffce734d0f0335ce0834d34afd3f6e32db08b953542dd129bbfba6',
+  '7e6f1b49c4e9fbf609bd806637aa8124e4e70bec4f4c2c9d612349032aa4e695',
+  'cae01962aa671ee743ad4f5d0e4db7e0e2e1b4b56c61b9e2c95d712aceaa8daf',
+  'f0dea7511d62fc016fa664436c8a9f0562a1d0fd4825a9ae906a618cb5c3ab00',
+  'd4716ebf39dcf1a1f2ca54625ac3fdaaad525314b8ebc56ebffb84a12ce2a4ce',
+  '59a54222bae20e529d21169fd538d57be56b27827de8f03af9633c72cbce5e28',
+  '0076b4e3e3614d023ad9fe42a510379c8b37907680680c707dafd36dee450556',
+  'e90451a05e675f8423bb1d79b227cf5210f25428d59bd752b43b18bdbc8b6c73',
+  '65f1fd71e0ecbd98c3de1cd9c3b47ae47b7d320c12b8a531d8f8c2f0a3863900',
+  'a4796c0118a458b082cf5e08646524f9bd0104701e76ccaec47bd305c1a40712',
+  'a510d9a33dea190142673a9235e1c15242bfb270d0d82d94e86f2a5ac7da9352',
+  'cef9992546491a278d114a0a8124478b7dffb70c30210c4330ba4f9b1f2ee095',
+  '3a840ba20286b5e794cca4f248afa22442724080a5552a983a5fe0fbad128be5',
+  'f4bf63636e32d7e707180ca025d5c2a1ea394e43fff01af907bef297833c4a77',
+  'fc6197ee737c104f8216f3cffbf0728f24e24ff85fbac90607c85950e26e1aa5',
+  '4f4dfeb305596b555857d8f2c81091717e4bb29e253cf66c132de57501574a25',
+  '8ef3da7f1a1560375c261e1d1c7880b3c05451654cbdc99d67fdc1e8473d86bd',
+  'cbba135cb9c1426036ef6cbe2e005d72b7267cbe78ddd8810ebe0ce6932a0555',
+  'f590b50cc6683b5f66d9c9445924f2d6b7afc305bfd7b2224da923974f4132a6',
+  '9447f40e4a993be5bf4becccbec4d5f9259b0669ddcb803c3f9d75db91b2d847',
+  '4b47e67f198d4a5e64da0f6dcd62567e907a4baeac2629a4f4867f0cbb763e9e',
+  'a1b6c3049e47772cec4f8d1d14d3dc389931d9b7f3d2a889fee8ffc8c79aa0f0',
+  'd5cbb829580df9aeae56f35eb0ef07da699b1e2b206e3675cb9cc80f539d131f',
+  'd045c1a87e48877b5b4426ea652865dd08109b99ee80b87b5778fda41c14e854',
+  '597e4c024187f689714aa6822ab32517511cdf703f2541b22933c9c2d78f6616',
+  'fe0575a005697e4fddbdc74c006d09a90d2193762fa87a4f30f9788caaa0b8f6',
+  'c9f835642bbdab13797674c46960c9596de308b0e37326b46c60e81c80f35c0a',
+  '681d5eb5c5f6e52291d439f115ec2e0c1e997097db8eaaa293ba95065b7c669d',
+  '8c8f4ff8a1aa4d444ee89ec8bf272d87729d5eee9d32f87e6e9407d75004d823',
+  'aef8cf05a1dc3cd545309034523fe23cb7f436e5b71bef76e308b9407d3f9376',
+  '916a5d4e266ec44afcdefb1852823ce2e779f4db96b8cce869c9d40304245c65',
+  '2b454e275444ef5661c395e76b21d05dc08f6cea730aa682d8c1b66f455951f2',
+  'e73da06c627d95aa6fa911fadb84ac37c95cece69bbaad8fa250e34f38bf353e',
+  '7e9a5971a014de21331e4c6c79e2cfae9f5ccb45b3d97a0f5f9227ffca84e9b8',
+  'ccb420dabfdcd3c69a2a37e02bbc3673087b00c78220e849df4d3059fcf00669',
+  '2c5bc4a21275881512b39486093dc841c5318cbe6d298615a66908bb5e3650d3',
+  'fa3d3909913ce9afc3ce6f01391ef4dad4d8c72333d8fa07432239dd7b311d0c',
+  '3389cae5bbc3d18234f078f0d82cf1fc01e43fae39772f9e780c2bf9f8f9aa34',
+  '689865b8f1614838bebaf47e188fd8d1f1dc24324d8ba99ad0cc4b4c55dd6192',
+  '2eb634b8b9c484526542b6d9b124c2ef2ba3eab2a1c0a15ccb959381120e55b2',
+  'f3adb83d2476d135f062b98ce22fbb4a2a44e1e941d6e87afe0295c6e95eaabf',
+  '9ed0e62f2b48706c1c58667270e302510db6620921ad6e8056e9b5164e1e3128',
+  '83cd0208a46262d77cf1f9a6493ccc1abcadf259afb7f9f4720bd8c4a37bebba',
+  'dd5d7852cd39e70d0b9eab754c8eed078b52bb694ec2e77368952302a7122bd3',
+  '07d26bd158b6d13298285c2f752ced341801b8c20edf3f9216f98505176643f4',
+ ]);
+ for(const root of ['assets/portfolio','assets/studio/mobile']){
+  for(const name of fs.readdirSync(root,{recursive:true})){
+   if(!/\.(?:webp|png|jpe?g|avif|svg)$/i.test(name))continue;
+   const file=root+'/'+name;
+   const digest=createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+   assert.ok(!annotated.has(digest),'Ripristinata una copia con note al disegno in '+file);
+  }
+ }
 });
