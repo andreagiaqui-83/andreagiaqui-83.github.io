@@ -321,3 +321,6 @@ Sui dispositivi mobili lasciare liberi menu, consenso, campi, finestre e piè di
 
 ## 23 dicembre 2026 — Elaborati del portfolio senza note
 Per ogni lavoro nuovo o aggiornato rimuovere sempre dalle copie pubbliche tutte le note al disegno, di qualunque colore, comprese quelle a mano, i richiami associati, i testi di verifica e i commenti nei margini o nel cartiglio. Conservare geometrie, quote, assi, tracce, titoli, scale, legende e dati tecnici. Lavorare sugli elaborati senza alterare gli originali privati. Prima della pubblicazione controllare le immagini a piena risoluzione e tutte le versioni derivate, incluse miniature, viste per telefono e tavole composte. Verificare anche la galleria online dopo la pubblicazione.
+
+## 23 dicembre 2026 — Pantheon e Torre di Pisa
+Omettere ogni riferimento al numero di punti di queste due nuvole, compresi conteggi parziali e percentuali per le sezioni, nel testo, negli abachi, nei metadati e nelle immagini pubblicate. Controllare anche i cartigli, le miniature e gli ingrandimenti. Conservare le quote e le distanze misurate, insieme ai dati del modello e degli elementi architettonici.

@@ -274,7 +274,7 @@ test('Pantheon opens from the point cloud service, compares four planes and pagi
   assert.deepEqual([...schedule.options].map(o=>o.text),['Colonne per zona','Ambienti e superfici','Elementi per categoria','Materiali associati','Moduli del pavimento','Parti per materiale']);
   assert.doesNotMatch(fs.readFileSync('assets/portfolio/pantheon.js','utf8'),/["']Varianti["']|Un tipo può includere più varianti/i);
   assert.doesNotMatch(item.innerHTML,/pn-notes|Come leggere le misure|Che cosa cambia tra le sezioni|Quali dati derivano dal rilievo|Tipi e varianti/i);
-  assert.equal(item.querySelector('.pn-steps p').textContent,'Una nuvola E57 con 6.183.306 punti a colori. Nessun disegno di partenza. Effettuate ricerche online per verificare le dimensioni, le geometrie e i materiali');
+  assert.equal(item.querySelector('.pn-steps p').textContent,'Una nuvola E57 del Pantheon. Nessun disegno di partenza. Effettuate ricerche online per verificare le dimensioni, le geometrie e i materiali');
   for(const [i,count] of [6,11,12,20,5,20].entries()){
    schedule.selectedIndex=i;
    schedule.dispatchEvent(new w.Event('change'));
@@ -309,6 +309,22 @@ test('A direct Pantheon drawing link waits for the first cookie choice before op
   d.dispatchEvent(new w.Event('ag:consentclose'));
   assert.ok(viewer.hasAttribute('open'));
   assert.equal(d.getElementById('pn-big').getAttribute('src'),'/assets/portfolio/pantheon/d7.webp');
+ }finally{dom.window.close()}
+});
+
+// Point counts, including counts for a section, must stay out of both cases.
+test('Pantheon and Torre di Pisa omit point counts in the public copy and image labels',()=>{
+ const dom=new JSDOM(fs.readFileSync('portfolio/index.html','utf8'));
+ try{
+  for(const [id,script] of [['pantheon','pantheon'],['torre-di-pisa','torre']]){
+   const item=dom.window.document.getElementById(id);
+   const fields=[item.textContent, ...Array.from(item.querySelectorAll('[alt],[aria-label],[title]'),el=>
+    [el.getAttribute('alt'),el.getAttribute('aria-label'),el.getAttribute('title')].join(' ')),
+    fs.readFileSync('assets/portfolio/'+script+'.js','utf8')];
+   for(const value of fields){
+    assert.doesNotMatch(value,/\d[\d.,\s]*\s+(?:(?:milioni|migliaia)\s+di\s+)?punti\b|(?:numero\s+(?:di|dei)\s+punti|punti\s+(?:confrontati|rilevati|totali))\s*[:=]?\s*\d/iu);
+   }
+  }
  }finally{dom.window.close()}
 });
 
@@ -396,11 +412,39 @@ test('Reviewed portfolio drawings do not revert to copies with working notes',()
   'dd5d7852cd39e70d0b9eab754c8eed078b52bb694ec2e77368952302a7122bd3',
   '07d26bd158b6d13298285c2f752ced341801b8c20edf3f9216f98505176643f4',
  ]);
+ // Former sheets carry the point count in the title block, including thumbnails.
+ const withCounts=new Set([
+  'f8c831a68b5911a56979da9625e603eec22cc6d8eb2745868fd5d367674995ff',
+  'e0bc857a878b3023cfea86f38cb2f37b4dcb13bbebc48f7bd5d11e5a38fe7378',
+  '6455b0b25c0cabe08a26ac74342d99a817b68954c2f7245aefd2ce1ccd055e09',
+  'bd3538864f4e2b47c1e4ff3c6b4fcb55494ac5aa54c0b60b82d7d3d06076aa8a',
+  '950b1bd7ca8674442ac408a9a74e3efb9cab484eb2719fb556dc664325baa8da',
+  '8384f984738f3265c4882332b24a3558dcfd4ae8b8ae8235baf7512357def533',
+  'f7130ceb6f9700ed5e81763185678f754691c7ca7ab09a6440a71f13c12bbbb7',
+  '4eac4c4a6be0eef731e2a56fb232b3073df14ddeb7ff5b2d17d2b606559c85a2',
+  'f81cbe85228cf00447068e6e298ff6dac6db2bb42687e504b2929a90750cc655',
+  'c995232e05ad834dce56775647fe0c70f2f331f5cd8ff29ccf5afc066000914e',
+  'f40c08eafec7405bde63c1b3c20a37c03e60ce81f4f3ccf670ac67dc2c61ff0c',
+  'cf808df69fda52744f44d3a1b3d93682a5935c16388e71a71df8346d21f7d973',
+  '0e23336841fa9e3633bfebe6146ce922a5d4ea2486f03ccfd782a2acfe50626e',
+  'c8318ea941a37966e443c78660fe019e2f4cd2ef426674d25b14bec0d3b50360',
+  '5cb9e278b6d3d23dc6139d11d0325bb01a084c69103173f7a09e1a60b7fd6aa3',
+  '4bcc1fc335f8a4573e5e2c9efb5262f1fa25931c1022bb7917d4f61b6afdd503',
+  'bb6978ce5c8b8ec9fc0e866a94d8c0fc64a3812d0c6ad1264558b6304654ac88',
+  'e0894ba12d8a629631714e3d242e4bd21bacc73cf76a286ba657fe00bb2f5d80',
+  '738a464e32b99d1d404acccd77742f937202e40ebcdff71d8ec61db585ba3a81',
+  'e67b981b3c55fa93217f42288b34eef5b64ce94b16a90fdf0223f8d14eb9ca0e',
+  'f3b85d85dad6a24182ba4c33e000242488ee1953f4ba88291cba25d53a157eee',
+  '9056f4282ae58efb39df279e77d880b106d83409a02d599f40cd5cf5530f651b',
+  'cde60dd928cd9c18ebd0f169e60959cdaebc0851bb23af19a18f5a3e7ed35300',
+  '94795520ce0f6b06868998f72bf008d2e6be58dc223da9f8772acef230642e90',
+ ]);
  for(const root of ['assets/portfolio','assets/studio/mobile']){
   for(const name of fs.readdirSync(root,{recursive:true})){
    if(!/\.(?:webp|png|jpe?g|avif|svg)$/i.test(name))continue;
    const file=root+'/'+name;
    const digest=createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+   assert.ok(!withCounts.has(digest),'Ripristinata una copia con il conteggio dei punti in '+file);
    assert.ok(!annotated.has(digest),'Ripristinata una copia con note al disegno in '+file);
   }
  }
