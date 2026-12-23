@@ -8,7 +8,12 @@ for(const slug of ['ag-cad-tools','en/ag-cad-tools'])test(slug+': canonical, one
  assert.equal(d.querySelector('.more,#commenti,#comment-form,script[src*="/plugins/plugins.js"]'),null);
  assert.ok(d.querySelector('#interfaccia img[src$="ribbon-2.5.webp"]'));
  assert.ok(d.querySelector('#faq #compatibilita'));assert.ok(d.querySelector('#faq #assistenza a'));assert.ok(d.querySelector('#faq #suggerimenti a'));
- assert.equal(d.querySelectorAll('a.getplugin + a[href="#sostieni"]').length,2);
+ const actions=d.querySelector('.procopy .proactions');
+ assert.equal(actions.children.length,2);
+ assert.equal(actions.firstElementChild.dataset.jump,d.querySelector('.agdemo').id);
+ assert.ok(actions.querySelector('a.getplugin[download]'));
+ assert.ok(d.querySelector('.agdemo a[href="#download"]'));
+ assert.equal(d.querySelectorAll('#download a.getplugin + a[href="#sostieni"]').length,1);
 });
 test('Installer manifest matches the exact source bytes; EXEs retain their PE signatures',()=>{for(const r of JSON.parse(fs.readFileSync('downloads/releases.json'))){const file=fs.readFileSync('.'+r.file);assert.equal(file.length,r.bytes);assert.equal(file.subarray(0,2).toString(),r.file.endsWith('.zip')?'PK':'MZ');assert.equal(crypto.createHash('sha256').update(file).digest('hex'),r.sha256);}});
 for(const slug of ['ag-cad-tools','en/ag-cad-tools','contatti'])test(slug+': support is static and copies locally without sending anything',async()=>{
