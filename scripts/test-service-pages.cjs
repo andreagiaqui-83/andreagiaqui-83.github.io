@@ -25,7 +25,16 @@ test('Each service has distinct metadata, matching visible FAQs and valid contex
   assert.ok(scan[0].closest('.ag-job'));
   assert.equal(scan[0].href,'/preventivo/?servizio=scan-bim#richiesta');
  }
- const standard=quote.filter(a=>!scan.includes(a));
+ const choices=quote.filter(a=>a.closest('.examplestrip .ag-job'));
+ assert.deepEqual(choices.map(a=>a.getAttribute('href')),slug==='nuvole-di-punti-cad-bim'?
+  ['/preventivo/?servizio=scan-cad#richiesta','/preventivo/?servizio=scan-bim#richiesta']:[]);
+ const standard=quote.filter(a=>!scan.includes(a)&&!choices.includes(a));
+ if(['pdf-in-dwg','pdf-in-revit-bim'].includes(slug)){
+  const preview=d.querySelector('.svc a.ag-proof');
+  assert.equal(preview.getAttribute('href'),slug==='pdf-in-dwg'?'/portfolio/scansioni/':'/portfolio/ifc/');
+  assert.equal(preview.querySelectorAll('img[loading=eager]').length,2);
+  assert.ok(d.querySelector('.examplestrip a[href^="/preventivo/"]'));
+ }
  assert.ok(standard.length>=2);
  assert.ok(standard.every(a=>a.href==='/preventivo/?servizio='+service+'#richiesta'));
  if(slug==='pdf-in-dwg')assert.ok(d.querySelector('a[href="/portfolio/scansioni/"]'));

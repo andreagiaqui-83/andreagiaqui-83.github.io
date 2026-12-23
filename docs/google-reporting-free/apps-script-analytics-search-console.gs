@@ -140,7 +140,8 @@ function collectGa4Daily_(date, cfg) {
       andGroup: {
         expressions: [
           {filter: {fieldName: 'eventName', stringFilter: {matchType: 'EXACT', value: 'generate_lead', caseSensitive: true}}},
-          {filter: {fieldName: 'pagePathPlusQueryString', stringFilter: {matchType: 'BEGINS_WITH', value: cfg.LANDING_PATH, caseSensitive: false}}}
+          // Match the lesson entry cohort, including confirmations on the shared contact page.
+          landingFilter
         ]
       }
     };
@@ -175,7 +176,8 @@ function collectGa4Sources_(date, cfg) {
       andGroup: {
         expressions: [
           {filter: {fieldName: 'eventName', stringFilter: {matchType: 'EXACT', value: 'generate_lead', caseSensitive: true}}},
-          {filter: {fieldName: 'pagePathPlusQueryString', stringFilter: {matchType: 'BEGINS_WITH', value: cfg.LANDING_PATH, caseSensitive: false}}}
+          // Match the lesson entry cohort, including confirmations on the shared contact page.
+          landingFilter
         ]
       }
     };
@@ -266,7 +268,7 @@ function addSiteMeasurementSummary_(rows, generatedAt, date) {
   const total = (event, paths) => events.filter(r => r[2] === event && paths.includes(String(r[1]).replace(/index\.html$/, ''))).reduce((sum, r) => sum + Number(r[3] || 0), 0);
   const note = state[2] + ' Eventi misurati, non totale delle richieste ricevute via email.';
   addReportRow_(rows, generatedAt, date, 'GA4 sito', 'Preventivi confermati · service_quote_success', total('service_quote_success', ['/', '/preventivo/']), note);
-  addReportRow_(rows, generatedAt, date, 'GA4 sito', 'Richieste lezioni · generate_lead', total('generate_lead', ['/lezioni-autocad/']), note);
+  addReportRow_(rows, generatedAt, date, 'GA4 sito', 'Richieste lezioni · generate_lead', total('generate_lead', ['/lezioni-autocad/', '/contatti/']), note);
   if (date >= '2026-12-12') {
     for (const [event, label] of [['quote_phone_click','Telefono'],['quote_whatsapp_click','WhatsApp'],['quote_email_click','Email']]) {
       addReportRow_(rows, generatedAt, date, 'Preventivo · contatti', label, total(event, ['/preventivo/']), 'Clic sui recapiti principali. Non prova l’invio o la chiamata. ' + state[2]);

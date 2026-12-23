@@ -153,3 +153,25 @@ test('Manual entrance refresh keeps history when Analytics returns no rows',()=>
  assert.throws(()=>ctx.collectEntrances_('2026-09-14','2026-12-12',[],cfg,true),/Storico conservato/);
  assert.equal(changed,false);
 });
+
+test('Lesson confirmations on Contacts count once in the site total. Campaign breakdowns use the actual landing page',()=>{
+ const {ctx,calls}=setup({rowCount:0,rows:[]});
+ const day='2026-12-23';
+ ctx.rowsForDate_=(name)=>name==='GA4_Site_Status'?[[day,'OK','OK']]:[
+  [day,'/lezioni-autocad/','generate_lead',2,2],[day,'/contatti/','generate_lead',1,1],
+  [day,'/contatti/index.html','generate_lead',2,2],[day,'/contatti/','form_complete',7,0],
+  [day,'/contatti/','cta_click',10,0],[day,'/altro/','generate_lead',1,1]];
+ const rows=[];
+ ctx.addSiteMeasurementSummary_(rows,'now',day);
+ assert.equal(rows.find(r=>r[3].includes('generate_lead'))[4],5);
+ ctx.collectGa4Daily_(day,cfg);
+ ctx.collectGa4Sources_(day,cfg);
+ assert.equal(calls.length,4);
+ for(const i of [1,3]){
+  const terms=calls[i].request.dimensionFilter.andGroup.expressions;
+  assert.equal(terms[0].filter.stringFilter.value,'generate_lead');
+  assert.equal(terms[1].filter.fieldName,'landingPagePlusQueryString');
+  assert.equal(terms[1].filter.stringFilter.value,cfg.LANDING_PATH);
+  assert.deepEqual(terms[1],calls[i-1].request.dimensionFilter);
+ }
+});

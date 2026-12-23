@@ -59,7 +59,7 @@ test('Contact measurement requires consent, a service topic and matching confirm
     ['servizi','pdf-revit',true,'revit'],['servizi','pdf-dwg',true,'dwg'],
     ['servizi','scan-bim',true,'scan_bim'],['collaborazione','studio',true,'studio'],
     ['servizi','pdf-revit',false,null],['ag-cad-tools','plugin',true,null],
-    ['lezioni','lezioni',true,null],['informazioni','pdf-dwg',true,null]
+    ['lezioni','lezioni',true,'lezioni'],['lezioni','lezioni',false,null],['informazioni','pdf-dwg',true,null]
   ]){
     const w=open(formPage,'/contatti/?argomento='+kind+'&servizio='+key);
     const calls=[],events=[];
@@ -82,14 +82,19 @@ test('Contact measurement requires consent, a service topic and matching confirm
     };
     await submit();
     assert.equal(calls.length,1);
-    assert.ok(!events.some(([n])=>n==='form_complete'));
+    assert.ok(!events.some(([n])=>n==='form_complete'||n==='generate_lead'));
     assert.equal(fields.message.value,'Richiesta di prova per il progetto');
     if(kind==='servizi'&&key==='pdf-revit')assert.match(calls[0].message,/Revit/);
     await submit();await submit();
     assert.equal(calls.length,2);
     assert.equal(calls[0].requestId,calls[1].requestId);
     assert.equal(calls[0].topic,kind);
-    assert.deepEqual(events,category?['form_start','form_submit_attempt','form_error','form_submit_attempt','form_complete'].map(n=>[n,'contatto_'+category,'form_id']):[]);
+    const expected=category?['form_start','form_submit_attempt','form_error','form_submit_attempt','form_complete'].map(n=>[n,'contatto_'+category,'form_id']):[];
+    if(category==='lezioni'){
+      assert.equal(calls[0].message,'Richiesta di prova per il progetto');
+      expected.push(['generate_lead','contatto_lezioni','form_id,lead_id']);
+    }
+    assert.deepEqual(events,expected);
     w.close();
   }
 });
