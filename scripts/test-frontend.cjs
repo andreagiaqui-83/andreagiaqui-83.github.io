@@ -10,11 +10,20 @@ test('Lead is deduplicated and clicks never become leads',()=>{const w=fixture({
 test('Lessons open the shared contact form with the lesson topic and no duplicate submission path',()=>{
  const w=fixture(),d=w.document;
  assert.equal(d.querySelector('#lessonForm,script[src*="lezioni-autocad/assets/landing.js"],.ask'),null);
- const actions=d.querySelectorAll('main a[href="/contatti/?argomento=lezioni#scrivimi"]');
+ const actions=d.querySelectorAll('main a[href="/contatti/?argomento=lezioni#contact-form"]');
  assert.equal(actions.length,3);
+ assert.ok([...actions].every(a=>a.dataset.cta==='lesson_request'));
  const contact=new JSDOM(fs.readFileSync(root+'contatti/index.html','utf8'),{url:actions[0].href,runScripts:'outside-only'});
  contact.window.eval(fs.readFileSync(root+'assets/contact.js','utf8'));
  assert.equal(contact.window.document.querySelector('#contact-form [name=topic]').value,'lezioni');
+ const form=contact.window.document.querySelector(new URL(actions[0].href).hash);
+ assert.match(form.querySelector('#service-hint').textContent,/livello/);
+ assert.doesNotMatch(form.elements.message.placeholder,/AutoLISP/);
+ assert.equal(form.elements.message.getAttribute('aria-describedby'),'service-hint');
+ form.elements.topic.value='ag-cad-tools';
+ form.elements.topic.dispatchEvent(new contact.window.Event('change'));
+ assert.match(form.elements.message.placeholder,/AutoLISP/);
+ assert.ok(form.querySelector('#service-hint').hidden);
  contact.window.close();w.close();
 });
 

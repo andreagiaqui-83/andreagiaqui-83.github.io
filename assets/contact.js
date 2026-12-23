@@ -24,6 +24,7 @@
     ['computo-estimativo',['computo','Computo metrico estimativo']]
   ]);
   const prompts={
+    lezioni:'Dimmi a che livello sei, cosa vuoi imparare e in quali giorni e orari sei disponibile.',
     dwg:'Indica quante tavole hai, una misura nota, la scala di stampa e la scadenza.',
     revit:'Indica i disegni di partenza, la versione di Revit, le viste che ti servono e la scadenza.',
     scan_cad:'Indica formato della nuvola, superfici da restituire, elaborati e scadenza.',
@@ -31,11 +32,15 @@
     studio:'Descrivi il primo incarico, gli standard del tuo studio e le date di consegna.'
   };
   function service(){
+    if(select.value==='lezioni')return ['lezioni','Lezioni AutoCAD individuali'];
     if(select.value==='collaborazione')return ['studio','Collaborazione con lo studio'];
     if(select.value==='servizi')return services.get(select.selectedOptions[0].dataset.service)||['servizi',''];
     return null;
   }
+  const heading=document.getElementById('contact-heading');
+  const reference=document.getElementById('reference-hint');
   const placeholder=f.elements.message.placeholder;
+  const defaultHeading=heading.textContent, defaultReference=reference.textContent;
   // The endpoint has a single 'servizi' topic. Carry the specific service in the message.
   const key=params.get('servizio');
   let chosen=null;
@@ -54,7 +59,14 @@
       hint.hidden=!title;
       hint.textContent=title?title+' · '+prompt:'';
     }
-    f.elements.message.placeholder=title?'Descrivi il tuo progetto…':type?prompt:placeholder;
+    const lesson=type==='lezioni', plugin=select.value==='ag-cad-tools';
+    heading.textContent=lesson?'Richiedi i primi 30 minuti gratuiti':defaultHeading;
+    reference.textContent=plugin?'Puoi indicare la pagina originale della routine o un esempio. Non inserire link riservati.':defaultReference;
+    if(title)f.elements.message.setAttribute('aria-describedby',hint.id);
+    else f.elements.message.removeAttribute('aria-describedby');
+    f.elements.message.placeholder=lesson?'Per esempio, devo stampare una pianta in scala per un esame.':
+      plugin?'Descrivi la tua richiesta. Per un AutoLISP esistente indica anche autore e licenza.':
+      title?'Descrivi il tuo progetto…':type?prompt:placeholder;
   }
   function init(){
     if(chosen)chosen.selected=true;
@@ -68,11 +80,16 @@
     if(!context)return;
     try{
       const tracking=window.AGTracking;
-      if(tracking?.getConsent?.().analytics)tracking.track(name,{form_id:'contatto_'+context[0]});
+      if(!tracking?.getConsent?.().analytics)return false;
+      const data={form_id:'contatto_'+context[0]};
+      // Independent, local deduplication key. measurement.js omits it from GA4.
+      if(name==='generate_lead')data.lead_id=crypto.randomUUID();
+      tracking.track(name,data);
+      return true;
     }catch{ /* Measurement must not interrupt delivery. */ }
   }
   function start(){
-    if(!started&&service()&&!busy&&!sent){started=true;measure('form_start');}
+    if(!started&&!busy&&!sent&&measure('form_start'))started=true;
   }
   f.addEventListener('input',start);
   select.addEventListener('change',()=>{showHint();start();});
@@ -92,7 +109,7 @@
       const full=context[1]+'\n\n'+payload.message;
       if(full.length<=f.elements.message.maxLength)payload.message=full;
     }
-    measure('form_submit_attempt',context);
+    const measured=!payload.website&&measure('form_submit_attempt',context);
     try{
       const r=await fetch('https://cad-bim-preventivi.andrea-giaqui.workers.dev/api/contact',{
         method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',
@@ -100,12 +117,15 @@
       const d=await r.json();
       if(!r.ok||!d.ok||d.requestId!==id)throw Error(d.error||'Conferma non valida.');
       sent=true;
-      if(!payload.website)measure('form_complete',context);
+      if(measured){
+        measure('form_complete',context);
+        if(payload.topic==='lezioni')measure('generate_lead',context);
+      }
       f.reset();showHint();
       status('Messaggio ricevuto. Ti ricontatterò personalmente via email.');
       b.textContent='Messaggio inviato ✓';again.hidden=false;
     }catch(error){
-      measure('form_error',context);
+      if(measured)measure('form_error',context);
       status((error.name==='TimeoutError'?'La conferma tarda ad arrivare.':error.message)+' I dati restano nel modulo: puoi riprovare oppure usare email e WhatsApp.');
       b.disabled=false;b.textContent='Riprova l’invio';
     }finally{busy=false;f.removeAttribute('aria-busy');}

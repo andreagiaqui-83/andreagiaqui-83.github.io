@@ -44,6 +44,17 @@ function setRooms(root,selection){
 const selectionIn=root=>all('[data-room]',root).map(b=>b.getAttribute('aria-pressed')==='true');
 for(const parent of all('.agdemo')){
  setRooms(parent,[true,false]);
+ // Count a first deliberate interaction, never the default selection.
+ const demoId=parent.closest('article').lang==='en'?'plugin_demo_en':'plugin_demo_it';
+ const recordDemo=e=>{
+  if(!e.target.closest('[data-room],[data-both]'))return;
+  try{
+   if(!window.AGTracking?.getConsent?.().analytics)return;
+   window.AGTracking.track('cta_click',{cta_id:demoId});
+   parent.removeEventListener('click',recordDemo);
+  }catch{ /* The example works independently of measurement. */ }
+ };
+ parent.addEventListener('click',recordDemo);
  all('[data-room]',parent).forEach((b,i)=>b.onclick=()=>{const sel=selectionIn(parent);sel[i]=!sel[i];setRooms(parent,sel)});
  one('[data-both]',parent).onclick=()=>{const full=selectionIn(parent).every(Boolean);setRooms(parent,[!full,!full])};
 }
