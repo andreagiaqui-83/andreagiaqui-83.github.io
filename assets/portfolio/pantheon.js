@@ -343,76 +343,6 @@ const schedules=[
  ],
  [
   [
-   "Classe IFC",
-   "Tipi",
-   "Varianti"
-  ],
-  [
-   [
-    "IfcDiscreteAccessory",
-    56,
-    140
-   ],
-   [
-    "IfcWall",
-    20,
-    25
-   ],
-   [
-    "IfcMember",
-    18,
-    59
-   ],
-   [
-    "IfcCovering",
-    16,
-    164
-   ],
-   [
-    "IfcSlab",
-    14,
-    26
-   ],
-   [
-    "IfcBeam",
-    13,
-    46
-   ],
-   [
-    "IfcWindow",
-    8,
-    42
-   ],
-   [
-    "IfcColumn",
-    6,
-    46
-   ],
-   [
-    "IfcFurnishingElement",
-    2,
-    2
-   ],
-   [
-    "IfcRailing",
-    2,
-    2
-   ],
-   [
-    "IfcDoor",
-    2,
-    2
-   ],
-   [
-    "IfcStairFlight",
-    2,
-    3
-   ]
-  ],
-  "Un tipo può includere più varianti geometriche. Le colonne del pronao, ad esempio, appartengono a due tipi."
- ],
- [
-  [
    "Materiale",
    "Parti"
   ],
@@ -574,7 +504,7 @@ model('m9');
 function rows(tag,arr){let r=document.createElement('tr');for(const v of arr){const c=document.createElement(tag);c.textContent=v;if(tag==='th')c.scope='col';r.append(c)}return r}
 let pos=0,step=6;
 function renderTable(){
- const index=$('schedule').selectedIndex,[heads,rs,note]=schedules[[2,1,0,3,4,5,6][index]];
+ const index=$('schedule').selectedIndex,[heads,rs,note]=schedules[[2,1,0,3,4,5][index]];
  $('atop').replaceChildren(rows('th',heads));
  $('alist').replaceChildren(...rs.slice(pos,pos+step).map(r=>rows('td',r)));
  $('prerow').disabled=pos===0;$('nextrow').disabled=pos+step>=rs.length;

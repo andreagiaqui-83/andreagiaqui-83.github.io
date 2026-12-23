@@ -73,9 +73,9 @@
       "width": 2049,
       "height": 1029,
       "old_url": "/assets/portfolio/studio-solidi-parallelepipedo.webp",
-      "versioned_url": "/assets/portfolio/studio-solidi-parallelepipedo.webp?v=20261101-quote-senza-estensioni",
-      "output_sha256": "8ef3da7f1a1560375c261e1d1c7880b3c05451654cbdc99d67fdc1e8473d86bd",
-      "output_bytes": 21800,
+      "versioned_url": "/assets/portfolio/studio-solidi-parallelepipedo.webp?v=20261223-portfolio",
+      "output_sha256": "a260bae4b398a2eb4e8fa1ffb59b6567ae6789b8a24a96288362cc8412fe7e30",
+      "output_bytes": 20112,
       "dimensions_corrected": 7,
       "extension_lines_removed": 14,
       "source_drawing_operations": 124,
@@ -98,7 +98,13 @@
         118,
         119
       ],
-      "changed_pixel_count": 1648
+      "changed_pixel_count": 1648,
+      "export_20261101": {
+        "output_sha256": "8ef3da7f1a1560375c261e1d1c7880b3c05451654cbdc99d67fdc1e8473d86bd",
+        "output_bytes": 21800,
+        "versioned_url": "/assets/portfolio/studio-solidi-parallelepipedo.webp?v=20261101-quote-senza-estensioni"
+      },
+      "portfolio_revision": "2026-12-23. Removed working annotations in the WebP copy. All pixels outside the reviewed annotation areas match the November export."
     },
     {
       "key": "studio-solidi-piramide-obliqua",
@@ -110,9 +116,9 @@
       "width": 2049,
       "height": 1029,
       "old_url": "/assets/portfolio/studio-solidi-piramide-obliqua.webp",
-      "versioned_url": "/assets/portfolio/studio-solidi-piramide-obliqua.webp?v=20261101-quote-senza-estensioni",
-      "output_sha256": "cbba135cb9c1426036ef6cbe2e005d72b7267cbe78ddd8810ebe0ce6932a0555",
-      "output_bytes": 30930,
+      "versioned_url": "/assets/portfolio/studio-solidi-piramide-obliqua.webp?v=20261223-portfolio",
+      "output_sha256": "8adea84b9013fb775bafe6852c6dcd2b9a96e5053f6aea4b11b6418a0c63bf54",
+      "output_bytes": 29634,
       "dimensions_corrected": 7,
       "extension_lines_removed": 14,
       "source_drawing_operations": 129,
@@ -135,7 +141,13 @@
         123,
         124
       ],
-      "changed_pixel_count": 1765
+      "changed_pixel_count": 1765,
+      "export_20261101": {
+        "output_sha256": "cbba135cb9c1426036ef6cbe2e005d72b7267cbe78ddd8810ebe0ce6932a0555",
+        "output_bytes": 30930,
+        "versioned_url": "/assets/portfolio/studio-solidi-piramide-obliqua.webp?v=20261101-quote-senza-estensioni"
+      },
+      "portfolio_revision": "2026-12-23. Removed working annotations in the WebP copy. All pixels outside the reviewed annotation areas match the November export."
     },
     {
       "key": "studio-solidi-piramide-esagonale",
@@ -184,9 +196,9 @@
       "width": 1425,
       "height": 1468,
       "old_url": "/assets/portfolio/studio-ara-proiezioni.webp",
-      "versioned_url": "/assets/portfolio/studio-ara-proiezioni.webp?v=20261101-quote-senza-estensioni",
-      "output_sha256": "f4bf63636e32d7e707180ca025d5c2a1ea394e43fff01af907bef297833c4a77",
-      "output_bytes": 12770,
+      "versioned_url": "/assets/portfolio/studio-ara-proiezioni.webp?v=20261223-portfolio",
+      "output_sha256": "21906f117d5b6c5f47b5815bc441c6f2de26ef317d2bec4490533218093e1cac",
+      "output_bytes": 11754,
       "dimensions_corrected": 7,
       "extension_lines_removed": 14,
       "source_drawing_operations": 118,
@@ -209,7 +221,13 @@
         79,
         80
       ],
-      "changed_pixel_count": 2231
+      "changed_pixel_count": 2231,
+      "export_20261101": {
+        "output_sha256": "f4bf63636e32d7e707180ca025d5c2a1ea394e43fff01af907bef297833c4a77",
+        "output_bytes": 12770,
+        "versioned_url": "/assets/portfolio/studio-ara-proiezioni.webp?v=20261101-quote-senza-estensioni"
+      },
+      "portfolio_revision": "2026-12-23. Removed working annotations in the WebP copy. All pixels outside the reviewed annotation areas match the November export."
     },
     {
       "key": "studio-ara-sezione-verticale",
@@ -221,9 +239,9 @@
       "width": 1230,
       "height": 806,
       "old_url": "/assets/portfolio/studio-ara-sezione-verticale.webp",
-      "versioned_url": "/assets/portfolio/studio-ara-sezione-verticale.webp?v=20261101-quote-senza-estensioni",
-      "output_sha256": "4f4dfeb305596b555857d8f2c81091717e4bb29e253cf66c132de57501574a25",
-      "output_bytes": 16000,
+      "versioned_url": "/assets/portfolio/studio-ara-sezione-verticale.webp?v=20261223-portfolio",
+      "output_sha256": "625d32ec7c4e078f21aaf15e40ede937b8d2180980cdf826604e3246aaa7367e",
+      "output_bytes": 12616,
       "dimensions_corrected": 4,
       "extension_lines_removed": 8,
       "source_drawing_operations": 99,
@@ -240,7 +258,13 @@
         48,
         49
       ],
-      "changed_pixel_count": 1996
+      "changed_pixel_count": 1996,
+      "export_20261101": {
+        "output_sha256": "4f4dfeb305596b555857d8f2c81091717e4bb29e253cf66c132de57501574a25",
+        "output_bytes": 16000,
+        "versioned_url": "/assets/portfolio/studio-ara-sezione-verticale.webp?v=20261101-quote-senza-estensioni"
+      },
+      "portfolio_revision": "2026-12-23. Removed working annotations in the WebP copy. All pixels outside the reviewed annotation areas match the November export."
     },
     {
       "key": "studio-ara-sezione-orizzontale",
@@ -252,9 +276,9 @@
       "width": 958,
       "height": 946,
       "old_url": "/assets/portfolio/studio-ara-sezione-orizzontale.webp",
-      "versioned_url": "/assets/portfolio/studio-ara-sezione-orizzontale.webp?v=20261101-quote-senza-estensioni",
-      "output_sha256": "fc6197ee737c104f8216f3cffbf0728f24e24ff85fbac90607c85950e26e1aa5",
-      "output_bytes": 10810,
+      "versioned_url": "/assets/portfolio/studio-ara-sezione-orizzontale.webp?v=20261223-portfolio",
+      "output_sha256": "e37b0207da9749443259f90fd580228273e8eac2b9ddd71f5ef3c6eb8a4da558",
+      "output_bytes": 9436,
       "dimensions_corrected": 6,
       "extension_lines_removed": 12,
       "source_drawing_operations": 92,
@@ -275,7 +299,13 @@
         60,
         61
       ],
-      "changed_pixel_count": 4306
+      "changed_pixel_count": 4306,
+      "export_20261101": {
+        "output_sha256": "fc6197ee737c104f8216f3cffbf0728f24e24ff85fbac90607c85950e26e1aa5",
+        "output_bytes": 10810,
+        "versioned_url": "/assets/portfolio/studio-ara-sezione-orizzontale.webp?v=20261101-quote-senza-estensioni"
+      },
+      "portfolio_revision": "2026-12-23. Removed working annotations in the WebP copy. All pixels outside the reviewed annotation areas match the November export."
     },
     {
       "key": "studio-obelisco",
