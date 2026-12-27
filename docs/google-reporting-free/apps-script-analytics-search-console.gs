@@ -103,7 +103,8 @@ function collectServiceIndexing_(cfg) {
   const paths=['/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/render-planimetrie-commerciali/',
     '/', '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/',
     '/servizi/', '/en/ag-cad-tools/', '/portfolio/scansioni/', '/portfolio/ifc/', '/portfolio/restituzione-nuvola/',
-    '/portfolio/schizzi/', '/portfolio/sezioni-storiche/', '/portfolio/riqualificazione/', '/portfolio/commerciali/'];
+    '/portfolio/schizzi/', '/portfolio/sezioni-storiche/', '/portfolio/riqualificazione/', '/portfolio/commerciali/',
+    '/portfolio/pantheon/', '/portfolio/torre-di-pisa/', '/portfolio/campus-ottobrunn/', '/portfolio/planimetrie-docfa/'];
   const rows=paths.map(path=>{
     const url='https://'+cfg.SITE_DOMAIN+path;
     const data=gscFetch_('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect','post',{inspectionUrl:url,siteUrl:site,languageCode:'it-IT'});
@@ -427,7 +428,8 @@ function collectEntrances_(startDate, endDate, dates, cfg, history) {
   const known = new Set(['/','/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/render-planimetrie-commerciali/',
     '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/',
     '/servizi/', '/en/ag-cad-tools/', '/portfolio/scansioni/', '/portfolio/ifc/', '/portfolio/restituzione-nuvola/',
-    '/portfolio/schizzi/', '/portfolio/sezioni-storiche/', '/portfolio/riqualificazione/', '/portfolio/commerciali/']);
+    '/portfolio/schizzi/', '/portfolio/sezioni-storiche/', '/portfolio/riqualificazione/', '/portfolio/commerciali/',
+    '/portfolio/pantheon/', '/portfolio/torre-di-pisa/', '/portfolio/campus-ottobrunn/', '/portfolio/planimetrie-docfa/']);
   const summary = new Map();
   for (const r of data.rows || []) {
     const date=ga4DateIso_(r.dimensionValues[0].value);
