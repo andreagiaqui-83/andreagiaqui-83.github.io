@@ -61,3 +61,10 @@ html:has(#res-viewer[open]){overflow:hidden}
  #res-viewer .res-tools{gap:4px;padding-inline:4px}
  .res-case .docfa-actions a.btn{width:100%;padding-inline:8px}
 }
+
+.res-request{background:#eaf4f1;padding:clamp(18px,3vw,36px);margin:28px 0 16px;border-radius:12px}
+.res-case .res-request h4{margin:0;text-transform:none;letter-spacing:normal;font-size:clamp(1.32rem,2.3vw,1.82rem);line-height:1.2;color:var(--ink)}
+.res-case .res-request p{margin:10px 0 18px;font-size:1rem;line-height:1.55;color:#294a55}
+.res-request .res-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.res-request .res-choices .btn{width:100%;white-space:normal;display:flex;align-items:center;justify-content:center;height:100%;font-size:1rem;min-height:48px;padding:13px 10px}
+@media(max-width:850px){.res-request .res-choices{grid-template-columns:1fr;gap:9px}}

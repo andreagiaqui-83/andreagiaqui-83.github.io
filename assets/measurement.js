@@ -116,12 +116,23 @@
     document.dispatchEvent(new CustomEvent('ag:consentchange',{detail:{...choice}}));
   }
   const allowedEvents = new Set(['quote_phone_click','quote_email_click','quote_whatsapp_click','plugin_pc_link_copy','plugin_zip_click','plugin_offline_guide_click','plugin_web_guide_click','page_view','cta_click','contact_click','review_read_click','review_write_click','form_view','form_start','form_complete','form_submit_attempt','form_error','generate_lead','service_quote_success','plugin_installer_download','scroll_depth']);
+  const reportActions = new Set([
+    'home_dwg','home_revit','home_nuvole','estimate_dwg_hero','estimate_revit_hero','estimate_nuvole_hero',
+    'case_dwg_preview','case_revit_preview','estimate_dwg_case','estimate_revit_case',
+    'estimate_residenze_dwg','estimate_residenze_revit','estimate_residenze_3d',
+    'case_campus','estimate_scan_cad','estimate_scan_bim','estimate_campus',
+    'estimate_campus_cad','estimate_campus_bim','estimate_torre','estimate_pantheon'
+  ]);
   function track(name,values={}) {
     if (testSession || !allowedEvents.has(name)) return;
     if (name === 'service_quote_success' && !['services','preventivo'].includes(document.body.dataset.pageType)) return;
     const safe={page_type:document.body.dataset.pageType || 'site',page_location:cleanLocation(),page_referrer:referrerOrigin()};
     // Never pass form values, full URLs, names, email, telephone, or free text to Google.
     for (const field of ['cta_id','contact_method','form_id','error_type']) if (/^[a-z0-9_-]{1,60}$/.test(values[field]||'')) safe[field]=values[field];
+    // Native GA4 contentId breaks down existing actions without a second event.
+    // Forward only the fixed public action codes. Never use URL or form text.
+    if (name === 'cta_click' && reportActions.has(safe.cta_id)) safe.content_id = safe.cta_id;
+    if (name === 'form_complete' && /^contatto_(?:dwg|cad3d|revit|scan_cad|scan_bim|nuvole|docfa|meccanica|render|computo|servizi|studio|lezioni)$/.test(safe.form_id)) safe.content_id = safe.form_id;
     // Only the known public installer basename/version, never arbitrary filenames or URLs.
     if (name === 'plugin_installer_download') {
       const installer = /^AG_CAD_Tools_(\d+(?:\.\d+){1,3})_Setup\.exe$/.exec(values.file_name || '');

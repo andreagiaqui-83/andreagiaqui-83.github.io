@@ -76,3 +76,17 @@
  .ag-proof figcaption { font-size:.79rem }
  .ag-proof > span { padding:12px }
 }
+
+.svc p.ag-sample{margin:22px 0 0;padding-left:16px;border-left:3px solid #67bbad;max-width:51ch;color:var(--txt);font-size:1rem;line-height:1.55}
+.ag-survey{display:grid;grid-template-columns:minmax(0, .94fr) minmax(0, 1.06fr);gap:6%;align-items:center;padding-block:clamp(44px,6vw,84px);border-bottom:1px solid var(--rule);scroll-margin-top:2rem}
+.ag-survey h2{margin:.4em 0 .6em;font-size:clamp(1.7rem,3vw,2.7rem);line-height:1.14}
+.ag-survey p{max-width:57ch;color:var(--txt);margin:0 0 1em;line-height:1.63}
+.ag-survey .textlink{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.ag-facade{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:white}
+.ag-facade figure{margin:0}
+.ag-facade figcaption{display:flex;justify-content:space-between;align-items:center;gap:.5em;flex-wrap:wrap;font-size:clamp(.85rem,1.1vw,.98rem);font-weight:700;color:var(--ink);background:var(--soft);padding:10px 16px}
+.ag-facade figcaption span{font-weight:500;font-size:.92em}
+.ag-facade img{display:block;width:100%;height:auto}
+.ag-survey .ag-credit{font-size:.8rem;margin:10px 0 0;line-height:1.5}
+.ag-survey .ag-credit a{text-decoration:underline;text-underline-offset:2px;color:var(--teal)}
+@media(max-width:850px){.ag-survey{grid-template-columns:1fr;gap:24px}.ag-survey .textlink{margin:0}.ag-survey p{max-width:none}}

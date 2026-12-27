@@ -2,8 +2,8 @@
   {
     "url": "https://andreagiaquinto.it/",
     "file": "index.html",
-    "lastmod": "2026-12-21",
-    "contentHash": "9943d0bf45a99de79b9349c1206afe0cfdaffdb38d5204563444c1acd75c00a2",
+    "lastmod": "2026-12-27",
+    "contentHash": "898aa5043b91779c82f1fd96c9678f4a36aad7ad36c12dfe922df0603fee6799",
     "contentHashVersion": 2
   },
   {
@@ -45,7 +45,7 @@
     "url": "https://andreagiaquinto.it/portfolio/",
     "file": "portfolio/index.html",
     "lastmod": "2026-12-27",
-    "contentHash": "29697151f90256333d7fc6f7ace256ba61354314569b47ebce0976d17c02ca8d",
+    "contentHash": "3b32fcbf3ddc26c74c0ef0ef75de8cb084aa75ea7052272e6954074e28f98cae",
     "contentHashVersion": 2
   },
   {
@@ -58,22 +58,22 @@
   {
     "url": "https://andreagiaquinto.it/pdf-in-dwg/",
     "file": "pdf-in-dwg/index.html",
-    "lastmod": "2026-12-23",
-    "contentHash": "b4386802102d3c301c600ea285ffd916177d973eac7f858eecab54bc83b4d960",
+    "lastmod": "2026-12-27",
+    "contentHash": "d2fe6474438d4867de7e0ec51e585e0ec53c5da759bac896e6df8614e660cf83",
     "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/pdf-in-revit-bim/",
     "file": "pdf-in-revit-bim/index.html",
-    "lastmod": "2026-12-23",
-    "contentHash": "70b32077f8acc651252f2c8c8a8275ef91fdf395238e93f86aabfc76050e535a",
+    "lastmod": "2026-12-27",
+    "contentHash": "fc1ddeb11f07c21661577fabd5e606a1e0474bb946983763bf7b36692564ffae",
     "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/nuvole-di-punti-cad-bim/",
     "file": "nuvole-di-punti-cad-bim/index.html",
     "lastmod": "2026-12-27",
-    "contentHash": "d4302ade3cd1b4c6424289ac5b82a39570843a16e189b0194af980b6be9b0947",
+    "contentHash": "86fef6a763e30bd1fbd7c130ce2391171cf953153391e01619de617fdea3598e",
     "contentHashVersion": 2
   },
   {
