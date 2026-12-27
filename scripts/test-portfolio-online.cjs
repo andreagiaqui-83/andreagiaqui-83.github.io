@@ -27,7 +27,7 @@ test('Portfolio is online only and publishes presentation images, never source C
 test('Portfolio reorganisation preserves the four archive dividers and every existing case image',()=>{
  const d=new JSDOM(fs.readFileSync('portfolio/index.html','utf8')).window.document;
  const hash=require('node:crypto').createHash;
- assert.equal(d.querySelectorAll('.archive .ag-section>.ag-divider').length,4);assert.equal(d.querySelectorAll('.showcase .tile').length,11);
+ assert.equal(d.querySelectorAll('.archive .ag-section>.ag-divider').length,4);assert.equal(d.querySelectorAll('.showcase .tile').length,12);
  const existing=["base-cad","casa-copertura","casa-piano-primo","casa-piano-terra","casa-prospetto-est","casa-prospetto-nord","casa-prospetto-ovest","casa-prospetto-sud","casa-sezione-a","casa-sezione-b","commerciale-ampio-2d","commerciale-ampio-3d","commerciale-compatto-2d","commerciale-compatto-3d","dwg-editor","dwg-scansione","energia-abaco-serramenti","energia-documento-planimetrico","energia-modello-stato-fatto","energia-modello-stato-progetto","energia-piano-terra-confronto","energia-piano-tipo-confronto","energia-piante-catastali","energia-prospetti-principali","energia-render-stato-fatto","energia-render-stato-progetto","energia-render-stato-progetto","modello-ifc-revit","nuvola-planimetria","nuvola-sezione","render-alternativo","render-esterno","render-sezioni","scansione-annotata","scansione-base","scansione-piante","scansione-prospetti","scansione-sezioni","schizzo-primo","schizzo-terra","stato-comparativo","stato-fatto","stato-progetto","storico-sezione-ab-cad","storico-sezione-ab-fonte","storico-sezione-ab-render","storico-sezione-cd-cad","storico-sezione-cd-fonte","storico-sezione-cd-render","studio-ara-proiezioni","studio-ara-sezione-orizzontale","studio-ara-sezione-verticale","studio-base-pianta","studio-base-profilo","studio-obelisco","studio-pianta","studio-sezione-aperture","studio-solidi-parallelepipedo","studio-solidi-piramide-esagonale","studio-solidi-piramide-obliqua"];
  const current=[...d.querySelectorAll('.ag-case [data-zoom],.ag-exercise [data-zoom]')].map(e=>e.dataset.zoom);
  for(const id of new Set(existing)) assert.equal(current.filter(x=>x===id).length,existing.filter(x=>x===id).length,id);
@@ -448,4 +448,35 @@ test('Reviewed portfolio drawings do not revert to copies with working notes',()
    assert.ok(!annotated.has(digest),'Ripristinata una copia con note al disegno in '+file);
   }
  }
+});
+
+test('Ottobrunn publishes exterior views only and locates each opening on its schedule',()=>{
+ const dom=new JSDOM(fs.readFileSync('portfolio/index.html','utf8'),{url:'https://andreagiaquinto.it/portfolio/#campus-germania',runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window,d=w.document,root=d.querySelector('#campus-germania'),get=k=>d.getElementById('otn-'+k);
+ w.HTMLElement.prototype.scrollIntoView=function(){};
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+ w.HTMLDialogElement.prototype.close=function(){this.open=false;this.onclose()};
+ for(const name of ['portfolio','campus'])w.eval(fs.readFileSync('assets/portfolio/'+name+'.js','utf8'));
+ assert.ok(root.closest('details').open);
+ assert.match(root.textContent,/solo l’esterno/);
+ const kept=['d7','d8','d10','d11','d6','iso','retro','tetto','corte','b7','b8','b10','b11','b6','b13','b14','b15','b16','b17'];
+ assert.deepEqual([...root.querySelectorAll('.otn-card')].map(e=>e.dataset.open),kept);
+ const views=[...kept,'render','m1','m2','m3','m4','m5','m6','n7','n10','n6','n8','c7','c10','c6','c8'];
+ const paths=[...views.flatMap(k=>[k,k+'-sm']),...Array.from({length:24},(_,i)=>'g'+i),'copertina','copertina-sm'];
+ assert.deepEqual(fs.readdirSync('assets/portfolio/campus').sort(),paths.map(k=>k+'.webp').sort());
+ for(const e of root.querySelectorAll('[data-sel],[data-side],[data-set]'))e.click();
+ for(let i=0;i<get('schedule').options.length;i++){
+  get('schedule').selectedIndex=i;get('schedule').onchange();
+  assert.doesNotMatch(root.textContent,/\b(piano|piani|sezion[ei]|spaccato|intern[io])\b/i);
+  assert.ok(get('alist').rows.length>0);
+ }
+ assert.equal(get('ap').options.length,205);
+ for(let i=1;i<=205;i++){
+  const code='AP'+String(i).padStart(3,'0');
+  get('ap').value=code;get('ap').onchange();get('locate').click();
+  assert.equal(get('big').dataset.key,i<=105?'b16':'b17');
+  assert.ok(get('vtitle').textContent.startsWith(code));
+  get('closebtn').click();
+ }
+ w.close()
 });
