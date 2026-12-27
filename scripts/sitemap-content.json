@@ -31,7 +31,7 @@
     "url": "https://andreagiaquinto.it/ag-cad-tools/",
     "file": "ag-cad-tools/index.html",
     "lastmod": "2026-12-27",
-    "contentHash": "f0e0e7b353be0253207e99a36ed3376f8bda178c1106be005f827e2be20ca2e8",
+    "contentHash": "5245457547ef4e07a2cddac3dda788aff9b8f093ffe1fe6d161476578f92b816",
     "contentHashVersion": 2
   },
   {
@@ -45,7 +45,7 @@
     "url": "https://andreagiaquinto.it/portfolio/",
     "file": "portfolio/index.html",
     "lastmod": "2026-12-27",
-    "contentHash": "3b32fcbf3ddc26c74c0ef0ef75de8cb084aa75ea7052272e6954074e28f98cae",
+    "contentHash": "3570cdebb7ad7cfdf188b7e9171245b6428e059658478d6be6746e21fcabac46",
     "contentHashVersion": 2
   },
   {
@@ -59,21 +59,21 @@
     "url": "https://andreagiaquinto.it/pdf-in-dwg/",
     "file": "pdf-in-dwg/index.html",
     "lastmod": "2026-12-27",
-    "contentHash": "d2fe6474438d4867de7e0ec51e585e0ec53c5da759bac896e6df8614e660cf83",
+    "contentHash": "e992e2338a0687f2f3f75ce443dcb6a2c3c0cd4146e3dd65221d08e8861256d6",
     "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/pdf-in-revit-bim/",
     "file": "pdf-in-revit-bim/index.html",
     "lastmod": "2026-12-27",
-    "contentHash": "fc1ddeb11f07c21661577fabd5e606a1e0474bb946983763bf7b36692564ffae",
+    "contentHash": "a1b5ebe13b9e7922abed7b850ac4568465ada1f7a7803fa57dac31df470f5610",
     "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/nuvole-di-punti-cad-bim/",
     "file": "nuvole-di-punti-cad-bim/index.html",
     "lastmod": "2026-12-27",
-    "contentHash": "86fef6a763e30bd1fbd7c130ce2391171cf953153391e01619de617fdea3598e",
+    "contentHash": "bdbc998c685880a4bc3916cacfea76dd68ccdb93df71dcfa3beb3e431046347b",
     "contentHashVersion": 2
   },
   {
@@ -135,8 +135,36 @@
   {
     "url": "https://andreagiaquinto.it/portfolio/commerciali/",
     "file": "portfolio/commerciali/index.html",
-    "lastmod": "2026-12-20",
-    "contentHash": "be07bb802eb80447d988379297fe3ca86b6dd06d0deab8303c05b8c827d9c5f0",
+    "lastmod": "2026-12-27",
+    "contentHash": "e5e60d4ddee6b150b3763e2878a44184ec1cba60eb263d6615a4bdcdb38e0f50",
+    "contentHashVersion": 2
+  },
+  {
+    "url": "https://andreagiaquinto.it/portfolio/pantheon/",
+    "file": "portfolio/pantheon/index.html",
+    "lastmod": "2026-12-27",
+    "contentHash": "f0ca95b210e906e20e5f7b5bed85eeae58aef32a642205d14e2cb692f45451ac",
+    "contentHashVersion": 2
+  },
+  {
+    "url": "https://andreagiaquinto.it/portfolio/torre-di-pisa/",
+    "file": "portfolio/torre-di-pisa/index.html",
+    "lastmod": "2026-12-27",
+    "contentHash": "0a4e63331c23a6c72bbb2c7f3e62b493b9dbeb8c5b59d46a247782163da2037a",
+    "contentHashVersion": 2
+  },
+  {
+    "url": "https://andreagiaquinto.it/portfolio/campus-ottobrunn/",
+    "file": "portfolio/campus-ottobrunn/index.html",
+    "lastmod": "2026-12-27",
+    "contentHash": "803ed041b9c1f00040e1c84a6f6c477da69c5e4670d00865e5e98ca1830baa91",
+    "contentHashVersion": 2
+  },
+  {
+    "url": "https://andreagiaquinto.it/portfolio/planimetrie-docfa/",
+    "file": "portfolio/planimetrie-docfa/index.html",
+    "lastmod": "2026-12-27",
+    "contentHash": "e0c1fbc0d94e24c1f6fa7a4935bc015a629541dd9f894c608726ef0a6407e3a9",
     "contentHashVersion": 2
   },
   {

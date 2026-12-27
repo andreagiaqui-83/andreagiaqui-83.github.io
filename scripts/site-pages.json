@@ -148,6 +148,26 @@
     "studio": "it"
   },
   {
+    "file": "portfolio/pantheon/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "portfolio/torre-di-pisa/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "portfolio/campus-ottobrunn/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
+    "file": "portfolio/planimetrie-docfa/index.html",
+    "kind": "landing",
+    "studio": "it"
+  },
+  {
     "file": "en/ag-cad-tools/index.html",
     "kind": "landing",
     "studio": "en"
