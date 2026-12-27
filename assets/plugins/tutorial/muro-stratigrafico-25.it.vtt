@@ -1,0 +1,113 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.933
+[Musica strumentale]
+Muro stratigrafico in AutoCAD
+
+2
+00:00:02.950 --> 00:00:07.383
+Nella scheda AG CAD Tools
+seleziona Crea muri.
+
+3
+00:00:07.400 --> 00:00:10.553
+Sulla riga di comando scegli Strati.
+
+4
+00:00:10.570 --> 00:00:12.553
+Indica il primo punto del muro.
+
+5
+00:00:12.570 --> 00:00:13.853
+Vai verso destra.
+
+6
+00:00:13.870 --> 00:00:16.763
+Attiva Orto.
+
+7
+00:00:16.780 --> 00:00:20.653
+Il disegno è in metri.
+Digita 3 e premi Invio.
+
+8
+00:00:20.670 --> 00:00:23.843
+Imposta 4 strati e premi Invio.
+
+9
+00:00:23.860 --> 00:00:27.003
+Inserisci ogni spessore in metri
+a partire dal bordo precedente.
+
+10
+00:00:27.020 --> 00:00:32.083
+Primo strato, 2 cm.
+Digita 0.02 e premi Invio.
+
+11
+00:00:32.100 --> 00:00:34.363
+20 cm, secondo strato.
+0.2 e Invio.
+
+12
+00:00:34.380 --> 00:00:36.413
+Terzo strato, 10 cm.
+0.1 e Invio.
+
+13
+00:00:36.430 --> 00:00:38.863
+Quarto strato, 3 cm.
+0.03 e Invio.
+
+14
+00:00:38.880 --> 00:00:40.323
+Conferma Sinistra con Invio.
+
+15
+00:00:40.340 --> 00:00:41.533
+5 linee e 4 retini SOLID.
+
+16
+00:00:41.550 --> 00:00:43.103
+Seleziona il retino da 20 cm.
+
+17
+00:00:43.120 --> 00:00:47.983
+Nell’Editor tratteggio scegli ANSI37.
+
+18
+00:00:48.000 --> 00:00:51.883
+Imposta la scala del motivo a 0.01
+e premi Invio.
+
+19
+00:00:51.900 --> 00:00:53.783
+Verifica il tratteggio incrociato.
+
+20
+00:00:53.800 --> 00:00:56.153
+Seleziona il retino da 10 cm.
+
+21
+00:00:56.170 --> 00:00:58.253
+Scegli il motivo diagonale ANSI31.
+
+22
+00:00:58.270 --> 00:01:02.753
+Imposta di nuovo la scala a 0.01
+e premi Invio.
+
+23
+00:01:02.770 --> 00:01:04.813
+Verifica il tratteggio diagonale.
+
+24
+00:01:04.830 --> 00:01:06.233
+Spessore totale di 35 cm.
+
+25
+00:01:06.250 --> 00:01:09.483
+Guida e download
+andreagiaquinto.it/ag-cad-tools/
+
