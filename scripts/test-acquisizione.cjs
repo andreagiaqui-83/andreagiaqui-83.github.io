@@ -116,3 +116,49 @@ test('Direct contact visitors can choose a CAD or BIM service and correct it bef
   assert.equal(hint.hidden,true);
   w.close();
 });
+
+test('Project actions lead straight to the matching quote and carry fixed, consented reporting IDs',()=>{
+  const tracking=read('assets/measurement.js');
+  const sheets=read('docs/google-reporting-free/apps-script-analytics-search-console.gs');
+  const codes=new Map([
+    ['estimate_residenze_dwg','pdf-dwg'],['estimate_residenze_revit','pdf-revit'],['estimate_residenze_3d','3d'],
+    ['estimate_campus_cad','scan-cad'],['estimate_campus_bim','scan-bim'],['estimate_campus','nuvole'],
+    ['estimate_torre','nuvole'],['estimate_pantheon','nuvole'],['estimate_dwg_hero','pdf-dwg'],
+    ['estimate_revit_hero','pdf-revit'],['estimate_nuvole_hero','nuvole'],['estimate_scan_cad','scan-cad'],
+    ['estimate_scan_bim','scan-bim'],['estimate_dwg_case','pdf-dwg'],['estimate_revit_case','pdf-revit']
+  ]);
+  const ids=new Set();
+  for(const path of ['/','/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/portfolio/']){
+    const w=open(read(path.slice(1)+'index.html'),path);
+    w.AG_MEASUREMENT={ga4Id:'G-TESTFIXTURE',conversionMode:'ga4_import',consentVersion:2};
+    w.localStorage.setItem('ag_cookie_preferences',JSON.stringify({analytics:true,marketing:false,version:2,expires:Date.now()+100000}));
+    w.eval(tracking);
+    w.document.addEventListener('click',e=>e.preventDefault());
+    for(const a of w.document.querySelectorAll('a[data-cta]')){
+      const id=a.dataset.cta;
+      const start=w.dataLayer.length;
+      a.click();
+      const items=w.dataLayer.slice(start).filter(x=>x[0]==='event'&&x[1]==='cta_click');
+      assert.equal(items.length,1,id);
+      const content=items[0][2].content_id;
+      if(!content)continue;
+      assert.equal(content,id);
+      assert.ok(!ids.has(id),id);
+      assert.ok(sheets.includes(id+':'),id);
+      ids.add(id);
+      if(codes.has(id))assert.equal(a.getAttribute('href'),'/preventivo/?servizio='+codes.get(id)+'#richiesta');
+    }
+    w.close();
+  }
+  assert.deepEqual(ids,new Set([...codes.keys(),'home_dwg','home_revit','home_nuvole','case_campus','case_dwg_preview','case_revit_preview']));
+  for(const params of ['','?ag_test=1']){
+    const w=open(formPage,'/contatti/'+params);
+    w.AG_MEASUREMENT={ga4Id:'G-TESTFIXTURE',conversionMode:'ga4_import',consentVersion:2};
+    w.localStorage.setItem('ag_cookie_preferences',JSON.stringify({analytics:true,marketing:false,version:2,expires:Date.now()+100000}));
+    w.eval(tracking);
+    for(const form_id of ['contatto_dwg','contatto_revit','contatto_lezioni','example_free_text'])w.AGTracking.track('form_complete',{form_id});
+    const events=w.dataLayer.filter(x=>x[0]==='event'&&x[1]==='form_complete');
+    assert.deepEqual(Array.from(events,e=>e[2].content_id),params?[]:['contatto_dwg','contatto_revit','contatto_lezioni',undefined]);
+    w.close();
+  }
+});

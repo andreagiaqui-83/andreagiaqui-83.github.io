@@ -175,3 +175,95 @@ test('Lesson confirmations on Contacts count once in the site total. Campaign br
   assert.deepEqual(terms[1],calls[i-1].request.dimensionFilter);
  }
 });
+
+const detailRow=(page,event,id,count=1)=>({
+ dimensionValues:[page,event,id].map(value=>({value})),metricValues:[{value:String(count)}]
+});
+function cadSummary(events,response,{date='2026-12-27',status='OK'}={}){
+ const {ctx,calls,writes}=setup(response),rows=[];
+ ctx.getConfig_=()=>cfg;
+ ctx.rowsForDate_=(sheet)=>sheet==='GA4_Site_Status'?[[date,status,'status']]:events.map(event=>[date,...event,0]);
+ ctx.addSiteMeasurementSummary_(rows,'now',date);
+ assert.equal(writes.length,0);
+ return {rows,calls,metric:m=>rows.find(r=>r[3]===m)?.[4]};
+}
+test('CAD report reconciles actual contact groups and leaves historic quote and lesson goals separate',()=>{
+ const events=[['/contatti/','form_complete',7],['/contatti/index.html','form_complete',1],
+  ['/contatti/','generate_lead',2],['/lezioni-autocad/','generate_lead',4],
+  ['/preventivo/','service_quote_success',3],['/preventivo/','quote_phone_click',2],
+  ['/preventivo/','contact_click',2],['/preventivo/','cta_click',2],['/portfolio/','cta_click',3]];
+ const {rows,calls,metric}=cadSummary(events,{rows:[
+  detailRow('/contatti/','form_complete','contatto_dwg',2),
+  detailRow('/contatti/index.html','form_complete','contatto_revit',1),
+  detailRow('/contatti/','form_complete','contatto_scan_bim',1),
+  detailRow('/contatti/','form_complete','contatto_studio',2),
+  detailRow('/contatti/','form_complete','contatto_lezioni',2),
+  detailRow('/portfolio/','cta_click','estimate_campus_bim',1),
+  detailRow('/portfolio/index.html','cta_click','estimate_campus_bim',2),
+  detailRow('/preventivo/','cta_click','quote_phone',2),
+  detailRow('/preventivo/','contact_click','preventivo_phone',2)
+ ]});
+ assert.equal(calls.length,1);
+ const req=JSON.parse(JSON.stringify(calls[0].request));
+ assert.deepEqual(req.dimensions.map(d=>d.name),['pagePath','eventName','contentId']);
+ assert.deepEqual(req.metrics,[{name:'eventCount'}]);
+ assert.deepEqual(req.dateRanges,[{startDate:'2026-12-27',endDate:'2026-12-27'}]);
+ const lists=Object.fromEntries(req.dimensionFilter.andGroup.expressions.map(({filter})=>[filter.fieldName,filter.inListFilter.values]));
+ assert.deepEqual(lists.hostName,[cfg.SITE_DOMAIN,'www.'+cfg.SITE_DOMAIN]);
+ assert.deepEqual(lists.eventName,['cta_click','form_complete']);
+ assert.ok(lists.pagePath.includes('/contatti/index.html')&&lists.contentId.includes('estimate_campus_bim'));
+ assert.equal(metric('Servizi'),4);assert.equal(metric('Collaborazioni con studi'),2);
+ assert.equal(metric('DWG'),2);assert.equal(metric('Revit'),1);assert.equal(metric('Scan to BIM'),1);
+ assert.equal(metric('Richieste lezioni · generate_lead'),6);
+ assert.equal(metric('Preventivi confermati · service_quote_success'),3);
+ assert.equal(metric('Telefono'),2);assert.equal(metric('Campus · BIM'),3);
+ assert.equal(rows.filter(r=>r[2]==='CAD e BIM · pulsanti').length,1);
+ assert.equal(rows.filter(r=>r[2]==='Contatti · dettaglio servizi').reduce((a,r)=>a+r[4],0),4);
+});
+test('CAD breakdown needs a complete, consistent read and never exposes arbitrary Analytics IDs',()=>{
+ const events=[['/contatti/','form_complete',2],['/contatti/','generate_lead',1],['/portfolio/','cta_click',1]];
+ const valid=[detailRow('/contatti/','form_complete','contatto_dwg'),detailRow('/contatti/','form_complete','contatto_lezioni')];
+ for(const response of [
+  {rows:[]},new Error('contentId unavailable private@example.org'),{rowCount:3,rows:valid},
+  {metadata:{subjectToThresholding:true},rows:valid},{rows:[valid[0]]},
+  {rows:[valid[0],valid[0]]},{rows:[valid[0],detailRow('/contatti/','form_complete','(not set)')]},
+  {rows:[valid[0],detailRow('/contatti/','form_complete','contatto_lezioni','')]},
+  {rows:[valid[0],detailRow('/contatti/','form_complete','=IMPORTXML("private@example.org")'),
+   detailRow('/portfolio/','cta_click','toString'),detailRow('/portfolio/','cta_click','estimate_dwg_hero'),
+   detailRow('/portfolio/','cta_click','estimate_residenze_dwg',2)]}
+ ]){
+  const {rows,metric}=cadSummary(events,response);
+  assert.equal(metric('Servizi e collaborazioni'),'n.d.');
+  assert.equal(metric('Clic per pulsante'),'n.d.');
+  assert.equal(metric('Richieste lezioni · generate_lead'),1);
+  assert.doesNotMatch(JSON.stringify(rows),/private@|IMPORTXML|toString|estimate_dwg_hero/);
+ }
+ const conflict=cadSummary([['/contatti/','form_complete',1],['/contatti/','generate_lead',2]],{rows:[valid[1]]});
+ assert.equal(conflict.metric('Servizi e collaborazioni'),'n.d.');
+ const limited=cadSummary(events,{rows:valid},{status:'LIMITATO'});
+ assert.equal(limited.calls.length,0);assert.equal(limited.metric('Servizi e collaborazioni'),'n.d.');
+ const empty=cadSummary([],{rows:[]});
+ assert.equal(empty.calls.length,0);assert.equal(empty.metric('Servizi e collaborazioni'),'n.d.');
+ const prior=cadSummary(events,{rows:valid},{date:'2026-12-26'});
+ assert.equal(prior.calls.length,0);assert.equal(prior.metric('Servizi'),undefined);
+});
+test('A measured zero requires reconciliation. Clicks do not imply a form submission',()=>{
+ const service=cadSummary([['/contatti/','form_complete',1]],{rows:[detailRow('/contatti/','form_complete','contatto_scan_cad')]});
+ assert.equal(service.metric('Servizi'),1);assert.equal(service.metric('Collaborazioni con studi'),0);
+ const lessons=cadSummary([['/contatti/','form_complete',1],['/contatti/','generate_lead',1]],{rows:[detailRow('/contatti/','form_complete','contatto_lezioni')]});
+ assert.equal(lessons.metric('Servizi'),0);assert.equal(lessons.metric('Collaborazioni con studi'),0);
+ const pages={
+  '/':['home_dwg','home_revit','home_nuvole'],
+  '/portfolio/':['estimate_residenze_dwg','estimate_residenze_revit','estimate_residenze_3d','estimate_campus','estimate_campus_cad','estimate_campus_bim','estimate_torre','estimate_pantheon'],
+  '/pdf-in-dwg/':['estimate_dwg_hero','estimate_dwg_case','case_dwg_preview'],
+  '/pdf-in-revit-bim/':['estimate_revit_hero','estimate_revit_case','case_revit_preview'],
+  '/nuvole-di-punti-cad-bim/':['estimate_nuvole_hero','estimate_scan_cad','estimate_scan_bim','case_campus']
+ };
+ const events=Object.entries(pages).map(([p,ids])=>[p,'cta_click',ids.length]);
+ const details=Object.entries(pages).flatMap(([p,ids])=>ids.map(id=>detailRow(p,'cta_click',id)));
+ const cta=cadSummary(events,{rows:details});
+ assert.equal(cta.metric('Servizi e collaborazioni'),'n.d.');
+ const buttons=cta.rows.filter(r=>r[2]==='CAD e BIM · pulsanti');
+ assert.equal(new Set(buttons.map(r=>r[3])).size,21);
+ assert.ok(buttons.every(r=>r[4]===1));
+});

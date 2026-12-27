@@ -285,6 +285,80 @@ function addSiteMeasurementSummary_(rows, generatedAt, date) {
         'Clic con consenso Analytics dal 5 dicembre 2026; non recensioni inviate né persone uniche. ' + state[2]);
     }
   }
+  if (date >= '2026-12-27') addCadBimSummary_(rows, generatedAt, date, events, state[1]);
+}
+
+// Keep the daily event collector, historical goals and import into Ads independent.
+function addCadBimSummary_(rows, generatedAt, date, events, status) {
+  const add = (section, metric, value, note) => addReportRow_(rows, generatedAt, date, section, metric, value, note);
+  const path = value => String(value || '').replace(/index\.html$/, '');
+  const buttons = {
+    '/': {home_dwg:'Home · DWG', home_revit:'Home · Revit', home_nuvole:'Home · Nuvole di punti'},
+    '/pdf-in-dwg/': {estimate_dwg_hero:'DWG · Preventivo iniziale', estimate_dwg_case:'DWG · Preventivo dopo il confronto', case_dwg_preview:'DWG · Apri il caso'},
+    '/pdf-in-revit-bim/': {estimate_revit_hero:'Revit · Preventivo iniziale', estimate_revit_case:'Revit · Preventivo dopo il confronto', case_revit_preview:'Revit · Apri il caso'},
+    '/nuvole-di-punti-cad-bim/': {estimate_nuvole_hero:'Nuvole · Preventivo iniziale', estimate_scan_cad:'Nuvole · Scan to CAD', estimate_scan_bim:'Nuvole · Scan to BIM', case_campus:'Nuvole · Apri il campus'},
+    '/portfolio/': {
+      estimate_residenze_dwg:'Residenze · DWG', estimate_residenze_revit:'Residenze · Revit', estimate_residenze_3d:'Residenze · AutoCAD 3D',
+      estimate_campus:'Campus · Nuvole', estimate_campus_cad:'Campus · CAD', estimate_campus_bim:'Campus · BIM',
+      estimate_torre:'Torre di Pisa · Nuvole', estimate_pantheon:'Pantheon · Nuvole'
+    }
+  };
+  const forms = {
+    contatto_dwg:'DWG', contatto_revit:'Revit', contatto_cad3d:'AutoCAD 3D', contatto_nuvole:'Nuvole di punti',
+    contatto_scan_cad:'Scan to CAD', contatto_scan_bim:'Scan to BIM', contatto_docfa:'DOCFA', contatto_meccanica:'Meccanica',
+    contatto_computo:'Computi', contatto_render:'Render e planimetrie', contatto_servizi:'Altri servizi',
+    contatto_studio:'Collaborazioni con studi', contatto_lezioni:'Lezioni'
+  };
+  const observed = (page, name) => {
+    const values = events.filter(r => path(r[1]) === page && r[2] === name).map(r => Number(r[3]));
+    return values.every(v => Number.isSafeInteger(v) && v > 0) ? values.reduce((a,b) => a+b, 0) : NaN;
+  };
+  const completed = observed('/contatti/', 'form_complete'), lessons = observed('/contatti/', 'generate_lead');
+  const pages = Object.keys(buttons).concat('/contatti/');
+  const counts = new Map(), clicks = new Map(), byPage = new Map();
+  let issue = status !== 'OK' ? 'Raccolta eventi limitata.' : '';
+  if (!issue && (completed || Object.keys(buttons).some(p => observed(p, 'cta_click')))) {
+    try {
+      const cfg = getConfig_();
+      const list = (fieldName, values) => ({filter:{fieldName, inListFilter:{values, caseSensitive:true}}});
+      const filter = {andGroup:{expressions:[siteHostFilter_(cfg), list('eventName',['cta_click','form_complete']),
+        list('pagePath',pages.concat(pages.map(p => p+'index.html'))),
+        list('contentId', Object.keys(forms).concat(...Object.values(buttons).map(group => Object.keys(group))))]}};
+      const before = reportWarnings_.length;
+      const data = ga4Run_(['pagePath','eventName','contentId'], ['eventCount'], date, date, filter, cfg);
+      if (reportWarnings_.length !== before) throw new Error('Dati limitati');
+      for (const r of data.rows || []) {
+        const [p, name, id] = r.dimensionValues.map(d => d.value), page = path(p), n = Number(r.metricValues[0].value);
+        if (!Number.isSafeInteger(n) || n <= 0) throw new Error('Conteggio non valido');
+        if (name === 'form_complete' && page === '/contatti/' && Object.keys(forms).includes(id)) {
+          counts.set(id, (counts.get(id) || 0) + n);
+        } else if (name === 'cta_click' && pages.includes(page) && Object.keys(buttons[page] || {}).includes(id)) {
+          const label = buttons[page][id];
+          clicks.set(label, (clicks.get(label) || 0) + n);
+          byPage.set(page, (byPage.get(page) || 0) + n);
+        }
+      }
+    } catch (_) {
+      issue = 'Dettaglio GA4 indisponibile o incompleto. Verificare contentId.';
+    }
+  }
+  const known = Array.from(counts.values()).reduce((a,b) => a+b, 0);
+  const studio = counts.get('contatto_studio') || 0;
+  // Only infer a missing category when the complete breakdown reconciles with the event totals.
+  if (!issue && completed > 0 && known === completed && (counts.get('contatto_lezioni') || 0) === lessons) {
+    const note = 'Solo conferme del modulo Contatti con consenso. Le lezioni sono conteggiate a parte.';
+    add('Contatti · conferme', 'Servizi', completed - lessons - studio, note);
+    add('Contatti · conferme', forms.contatto_studio, studio, note);
+    for (const [id,n] of counts) if (id !== 'contatto_studio' && id !== 'contatto_lezioni') {
+      add('Contatti · dettaglio servizi', forms[id], n, 'Parte delle conferme Servizi. Non sommare al totale.');
+    }
+  } else {
+    add('Contatti · conferme', 'Servizi e collaborazioni', 'n.d.', issue || (completed === 0 && lessons === 0 ?
+      'Nessuna riga di conferma sul modulo Contatti.' : 'Conferme incomplete o discordanti. Verificare form_complete, generate_lead e contentId su Contatti.'));
+  }
+  for (const [page,n] of byPage) if (!(n <= observed(page,'cta_click'))) issue = 'Clic discordanti con la raccolta per pagina.';
+  if (issue || !clicks.size) add('CAD e BIM · pulsanti', 'Clic per pulsante', 'n.d.', issue || 'Nessuna riga con un pulsante CAD o BIM riconosciuto.');
+  else for (const [label,n] of clicks) add('CAD e BIM · pulsanti', label, n, 'Clic sul pulsante. Non sommare ai recapiti o alle richieste confermate.');
 }
 
 
