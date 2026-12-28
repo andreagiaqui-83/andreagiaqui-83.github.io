@@ -34,13 +34,20 @@ for(const[engine,type]of Object.entries({chromium,webkit,firefox}).filter(([name
  if(await reject.isVisible())await reject.click();
  assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('.site-footer').count(),1);
  if(await page.locator('.sg-header .topquote').count()){
-  assert.equal(await page.locator('.site-footer .networks a').count(),5);
+  assert.equal(await page.locator('.site-footer .networks a').count(),7);
   assert.equal(await page.locator('.site-footer a[href="/privacy/"]').count(),1);
  }else{assert.equal(await page.locator('.sf-nav a').count(),7); }
+ for(const [label,href] of [['Instagram','https://www.instagram.com/andreagiaquinto.cad/'],['TikTok','https://www.tiktok.com/@agcadbim']]){
+  const profile=page.locator('.site-footer a[href="'+href+'"]');
+  assert.equal(await profile.count(),1,url+' '+label);
+  assert.ok((await profile.innerText()).includes(label));
+  assert.equal(await profile.getAttribute('target'),'_blank');
+  assert.equal(await profile.getAttribute('rel'),'noopener noreferrer');
+ }
  const identity=page.locator('.site-footer .ag-identity');
  assert.deepEqual(await identity.locator('p').allTextContents(),['Disegnatore CAD e BIM Autocad e Revit','Online in tutta Italia']);
  assert.deepEqual(await identity.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['mailto:andrea.giaqui@gmail.com','tel:+393337240544']);
- if(url==='/')assert.equal(await page.locator('.startcopy .networks').count(),0);
+ if(url==='/')assert.equal(await page.locator('.startcopy .networks, .startcopy a[href*="instagram.com"], .startcopy a[href*="tiktok.com"]').count(),0);
  for(const link of await page.locator('.site-footer a,.site-footer button').all()){await link.scrollIntoViewIfNeeded();const b=await link.boundingBox();assert.ok(b&&b.height>=43&&b.x>=-1&&b.x+b.width<=width+1,engine+' '+url+' '+width+' footer control');}
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),engine+' '+width+' '+url+' overflow');
  if(width===320||width===1440){await page.addScriptTag({path:path.join(process.cwd(),'node_modules/axe-core/axe.min.js')});const violations=await page.evaluate(async lesson=>(await axe.run(lesson?document:document.querySelector('.site-footer'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)})),lesson);assert.deepEqual(violations,[],engine+' '+url+' '+width);}
