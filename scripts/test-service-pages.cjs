@@ -27,10 +27,13 @@ test('Each service has distinct metadata, matching visible FAQs and valid contex
   assert.ok(scan[0].closest('.ag-job'));
   assert.equal(scan[0].getAttribute('href'),contact('scan-bim'));
  }
- const choices=quote.filter(a=>a.closest('.examplestrip .ag-job'));
- assert.deepEqual(choices.map(a=>a.getAttribute('href')),slug==='nuvole-di-punti-cad-bim'?
-  ['/preventivo/?servizio=scan-cad#richiesta','/preventivo/?servizio=scan-bim#richiesta']:[]);
- const standard=quote.filter(a=>!scan.includes(a)&&!choices.includes(a));
+ if(slug==='nuvole-di-punti-cad-bim'){
+  const choices=direct.filter(a=>a.closest('.examplestrip .ag-job'));
+  assert.deepEqual(choices.map(a=>[a.dataset.cta,a.getAttribute('href')]),[
+   ['estimate_scan_cad',contact('scan-cad')],['estimate_scan_bim',contact('scan-bim')]
+  ]);
+ }
+ const standard=quote;
  if(['pdf-in-dwg','pdf-in-revit-bim'].includes(slug)){
   const preview=d.querySelector('.svc a.ag-proof');
   assert.equal(preview.getAttribute('href'),slug==='pdf-in-dwg'?'/portfolio/scansioni/':'/portfolio/ifc/');

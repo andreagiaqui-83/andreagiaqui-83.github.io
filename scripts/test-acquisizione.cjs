@@ -57,7 +57,7 @@ test('Unknown values are never reflected, switching topics updates the route',()
 test('Contact measurement requires consent, a service topic and matching confirmation. Retries do not create duplicate leads', async()=>{
   for(const [kind,key,consent,category] of [
     ['servizi','pdf-revit',true,'revit'],['servizi','pdf-dwg',true,'dwg'],
-    ['servizi','scan-bim',true,'scan_bim'],['collaborazione','studio',true,'studio'],
+    ['servizi','scan-cad',true,'scan_cad'],['servizi','scan-bim',true,'scan_bim'],['collaborazione','studio',true,'studio'],
     ['servizi','pdf-revit',false,null],['ag-cad-tools','plugin',true,null],
     ['lezioni','lezioni',true,'lezioni'],['lezioni','lezioni',false,null],['informazioni','pdf-dwg',true,null]
   ]){
@@ -73,6 +73,10 @@ test('Contact measurement requires consent, a service topic and matching confirm
     const f=w.document.querySelector('#contact-form');
     const fields=f.elements;
     assert.equal(fields.topic.value,kind);
+    const submitText=()=>f.querySelector('[type=submit]').textContent;
+    const label=kind==='servizi'?'Invia la richiesta di preventivo':'Invia il messaggio';
+    assert.equal(submitText(),label);
+    if(kind==='servizi')assert.equal(fields.topic.selectedOptions[0].dataset.service,key);
     fields.name.value='Test Utente';fields.email.value='test@example.org';
     fields.message.value='Richiesta di prova per il progetto';fields.privacy.checked=true;
     fields.name.dispatchEvent(new w.Event('input',{bubbles:true}));
@@ -95,6 +99,12 @@ test('Contact measurement requires consent, a service topic and matching confirm
       expected.push(['generate_lead','contatto_lezioni','form_id,lead_id']);
     }
     assert.deepEqual(events,expected);
+    if(key==='scan-cad'||key==='scan-bim'){
+      assert.ok(calls[0].message.startsWith(key==='scan-cad'?'Scan to CAD 2D':'Scan to BIM'));
+    }
+    assert.match(submitText(),/inviato/);
+    w.document.querySelector('#contact-new').click();
+    assert.equal(submitText(),label);
     w.close();
   }
 });
@@ -110,10 +120,13 @@ test('Direct contact visitors can choose a CAD or BIM service and correct it bef
     select.dispatchEvent(new w.Event('change'));
     assert.equal(select.value,'servizi');
     assert.match(hint.textContent,pattern);
+    assert.match(f.querySelector('[type=submit]').textContent,/preventivo/);
   }
   select.value='informazioni';
   select.dispatchEvent(new w.Event('change'));
   assert.equal(hint.hidden,true);
+  assert.equal(f.querySelector('[type=submit]').textContent,'Invia il messaggio');
+  assert.equal(w.document.querySelector('#faq .answer a').getAttribute('href'),'#contact-form');
   w.close();
 });
 
@@ -148,7 +161,8 @@ test('Project actions lead straight to the matching quote and carry fixed, conse
       assert.ok(sheets.includes(id+':'),id);
       ids.add(id);
       if(codes.has(id)){
-        const direct=['/pdf-in-dwg/','/pdf-in-revit-bim/','/portfolio/living-bim-texas/','/render-planimetrie-commerciali/'].includes(path);
+        const direct=['/pdf-in-dwg/','/pdf-in-revit-bim/','/portfolio/living-bim-texas/','/render-planimetrie-commerciali/'].includes(path)||
+          (path==='/nuvole-di-punti-cad-bim/'&&['estimate_scan_cad','estimate_scan_bim'].includes(id));
         assert.equal(a.getAttribute('href'),direct?'/contatti/?argomento=servizi&servizio='+codes.get(id)+'#contact-form':'/preventivo/?servizio='+codes.get(id)+'#richiesta');
       }
       if(id.startsWith('case_texas'))assert.equal(a.getAttribute('href'),'/portfolio/living-bim-texas/');
