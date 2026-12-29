@@ -40,7 +40,7 @@
   const heading=document.getElementById('contact-heading');
   const reference=document.getElementById('reference-hint');
   const placeholder=f.elements.message.placeholder;
-  const defaultHeading=heading.textContent, defaultReference=reference.textContent;
+  const defaultHeading=heading.textContent, defaultReference=reference.textContent, defaultSubmit=b.textContent;
   // The endpoint has a single 'servizi' topic. Carry the specific service in the message.
   const key=params.get('servizio');
   let chosen=null;
@@ -60,12 +60,16 @@
       hint.textContent=title?title+' · '+prompt:'';
     }
     const lesson=type==='lezioni', plugin=select.value==='ag-cad-tools';
-    heading.textContent=lesson?'Richiedi i primi 30 minuti gratuiti':defaultHeading;
+    const quote=select.value==='servizi';
+    heading.textContent=quote?'Richiedi un preventivo gratuito':lesson?'Richiedi i primi 30 minuti gratuiti':defaultHeading;
+    if(!busy&&!sent)b.textContent=quote?'Invia la richiesta di preventivo':defaultSubmit;
     reference.textContent=plugin?'Puoi indicare la pagina originale della routine o un esempio. Non inserire link riservati.':defaultReference;
     if(title)f.elements.message.setAttribute('aria-describedby',hint.id);
     else f.elements.message.removeAttribute('aria-describedby');
     f.elements.message.placeholder=lesson?'Per esempio, devo stampare una pianta in scala per un esame.':
       plugin?'Descrivi la tua richiesta. Per un AutoLISP esistente indica anche autore e licenza.':
+      type==='scan_cad'?'Es. Ho un rilievo E57 di due piani. Mi servono le piante e due sezioni in DWG entro fine mese.':
+      type==='scan_bim'?'Es. Ho una nuvola E57. Mi serve un modello in Revit 2025 con muri, solai e finestre entro fine mese.':
       title?'Descrivi il tuo progetto…':type?prompt:placeholder;
   }
   function init(){
@@ -132,6 +136,6 @@
   });
   again.addEventListener('click',()=>{
     sent=false;started=false;id=crypto.randomUUID();again.hidden=true;init();
-    b.textContent='Invia il messaggio';s.textContent='';f.elements.name.focus();
+    s.textContent='';f.elements.name.focus();
   });
 })();
