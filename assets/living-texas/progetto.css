@@ -180,3 +180,4 @@ html:not(.sg-js) #texas .txslice{display:flex;aspect-ratio:auto;flex-wrap:wrap}
 html:not(.sg-js) #texas .txslice img{position:static;height:auto;clip-path:none}
 
 .sg-js #cadgrid .txgrid:not(:first-child):not([hidden]){margin-top:0}
+html:not(.sg-js) #texas #before{clip-path:none}

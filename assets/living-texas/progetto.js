@@ -51,7 +51,7 @@ cad.forEach(([title,desc],i)=>{
 tabs.firstElementChild.click();
 q('.txswitch button').forEach(t=>t.onclick=()=>{
  const cover=$('cover'),k=cover.dataset.open==='atrio'?'esterno':'atrio';
- cover.dataset.open=k;cover.setAttribute('aria-label','Ingrandisci '+names[k][1]);const coverImg=cover.querySelector('img');coverImg.srcset=root+k+'-small.webp 540w, '+root+k+'-card.webp 960w';coverImg.src=root+k+'-card.webp';cover.querySelector('img').alt=names[k][1];
+ cover.dataset.open=k;cover.href=assets[k];cover.setAttribute('aria-label','Ingrandisci '+names[k][1]);const coverImg=cover.querySelector('img');coverImg.srcset=root+k+'-small.webp 540w, '+root+k+'-card.webp 960w';coverImg.src=root+k+'-card.webp';cover.querySelector('img').alt=names[k][1];
  $('cvlabel').innerHTML=k==='atrio'?'<b>01 / 02</b> Render dell’atrio':'<b>02 / 02</b> Render esterno'
 });
 $('divide').oninput=e=>$('cmp').style.setProperty('--div',e.target.value+'%');
@@ -117,7 +117,7 @@ $('texas').addEventListener('click',e=>{const b=e.target.closest('[data-open]');
 $('gx').onclick=()=>closeImage();dlg.oncancel=e=>{e.preventDefault();closeImage()};
 $('gprev').onclick=()=>step(-1);$('gnext').onclick=()=>step(1);
 $('minus').onclick=()=>zoom(factor/1.45);$('plus').onclick=()=>zoom(factor*1.45);$('reset').onclick=fit;
-window.addEventListener('keydown',e=>{if(!dlg.open){if(e.key==='Escape')closeNav();return}
+window.addEventListener('keydown',e=>{if(!dlg.open)return;
  let fn={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),'+':()=>zoom(factor*1.45),'-':()=>zoom(factor/1.45),'0':fit}[e.key];if(fn){e.preventDefault();fn()}});
 function sync(){let h=location.hash.slice(1);if(h.startsWith('tavola-')&&Object.hasOwn(names,h.slice(7)))openImage(h.slice(7),true);else closeImage(false)}
 window.addEventListener('hashchange',sync);sync();

@@ -104,7 +104,7 @@ function collectServiceIndexing_(cfg) {
     '/', '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/',
     '/servizi/', '/en/ag-cad-tools/', '/portfolio/scansioni/', '/portfolio/ifc/', '/portfolio/restituzione-nuvola/',
     '/portfolio/schizzi/', '/portfolio/sezioni-storiche/', '/portfolio/riqualificazione/', '/portfolio/commerciali/',
-    '/portfolio/pantheon/', '/portfolio/torre-di-pisa/', '/portfolio/campus-ottobrunn/', '/portfolio/planimetrie-docfa/'];
+    '/portfolio/pantheon/', '/portfolio/torre-di-pisa/', '/portfolio/campus-ottobrunn/', '/portfolio/living-bim-texas/', '/portfolio/planimetrie-docfa/'];
   const rows=paths.map(path=>{
     const url='https://'+cfg.SITE_DOMAIN+path;
     const data=gscFetch_('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect','post',{inspectionUrl:url,siteUrl:site,languageCode:'it-IT'});
@@ -297,11 +297,14 @@ function addCadBimSummary_(rows, generatedAt, date, events, status) {
     '/': {home_dwg:'Home · DWG', home_revit:'Home · Revit', home_nuvole:'Home · Nuvole di punti'},
     '/pdf-in-dwg/': {estimate_dwg_hero:'DWG · Preventivo iniziale', estimate_dwg_case:'DWG · Preventivo dopo il confronto', case_dwg_preview:'DWG · Apri il caso'},
     '/pdf-in-revit-bim/': {estimate_revit_hero:'Revit · Preventivo iniziale', estimate_revit_case:'Revit · Preventivo dopo il confronto', case_revit_preview:'Revit · Apri il caso'},
-    '/nuvole-di-punti-cad-bim/': {estimate_nuvole_hero:'Nuvole · Preventivo iniziale', estimate_scan_cad:'Nuvole · Scan to CAD', estimate_scan_bim:'Nuvole · Scan to BIM', case_campus:'Nuvole · Apri il campus'},
+    '/nuvole-di-punti-cad-bim/': {estimate_nuvole_hero:'Nuvole · Preventivo iniziale', estimate_scan_cad:'Nuvole · Scan to CAD', estimate_scan_bim:'Nuvole · Scan to BIM', case_campus:'Nuvole · Apri il campus', case_texas:'Nuvole · Living BIM Texas'},
+    '/portfolio/living-bim-texas/': {estimate_texas_cad:'Texas · CAD', estimate_texas_bim:'Texas · BIM'},
+    '/render-planimetrie-commerciali/': {estimate_render_gallery:'Render · Preventivo dalla galleria'},
     '/portfolio/': {
       estimate_residenze_dwg:'Residenze · DWG', estimate_residenze_revit:'Residenze · Revit', estimate_residenze_3d:'Residenze · AutoCAD 3D',
       estimate_campus:'Campus · Nuvole', estimate_campus_cad:'Campus · CAD', estimate_campus_bim:'Campus · BIM',
-      estimate_torre:'Torre di Pisa · Nuvole', estimate_pantheon:'Pantheon · Nuvole'
+      estimate_torre:'Torre di Pisa · Nuvole', estimate_pantheon:'Pantheon · Nuvole',
+      case_texas_tile:'Portfolio · Texas dalla selezione', case_texas_archive:'Portfolio · Texas dall’archivio'
     }
   };
   const forms = {
@@ -429,7 +432,7 @@ function collectEntrances_(startDate, endDate, dates, cfg, history) {
     '/lezioni-autocad/', '/preventivo/', '/ag-cad-tools/', '/contatti/', '/portfolio/', '/disegnatore-online/', '/privacy/',
     '/servizi/', '/en/ag-cad-tools/', '/portfolio/scansioni/', '/portfolio/ifc/', '/portfolio/restituzione-nuvola/',
     '/portfolio/schizzi/', '/portfolio/sezioni-storiche/', '/portfolio/riqualificazione/', '/portfolio/commerciali/',
-    '/portfolio/pantheon/', '/portfolio/torre-di-pisa/', '/portfolio/campus-ottobrunn/', '/portfolio/planimetrie-docfa/']);
+    '/portfolio/pantheon/', '/portfolio/torre-di-pisa/', '/portfolio/campus-ottobrunn/', '/portfolio/living-bim-texas/', '/portfolio/planimetrie-docfa/']);
   const summary = new Map();
   for (const r of data.rows || []) {
     const date=ga4DateIso_(r.dimensionValues[0].value);

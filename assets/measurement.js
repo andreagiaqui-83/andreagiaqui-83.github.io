@@ -122,7 +122,7 @@
     'estimate_residenze_dwg','estimate_residenze_revit','estimate_residenze_3d',
     'case_campus','estimate_scan_cad','estimate_scan_bim','estimate_campus',
     'estimate_campus_cad','estimate_campus_bim','estimate_torre','estimate_pantheon',
-    'case_texas','estimate_texas_cad','estimate_texas_bim','estimate_render_gallery'
+    'case_texas','case_texas_tile','case_texas_archive','estimate_texas_cad','estimate_texas_bim','estimate_render_gallery'
   ]);
   function track(name,values={}) {
     if (testSession || !allowedEvents.has(name)) return;

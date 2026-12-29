@@ -112,7 +112,7 @@ test('Thresholding remains visible in collector status; truncated data is reject
 test('Index inspection keeps the stored verdict and canonical, and never submits URLs for indexing',()=>{
  const {ctx,writes}=setup({}),calls=[];ctx.ensureSiteSheet_=()=>{};ctx.dateOffset_=()=> '2026-12-03';ctx.detectSearchConsoleSite_=()=> 'https://andreagiaquinto.it/';
  ctx.gscFetch_=(url,method,body)=>{calls.push({url,method,body});return {inspectionResult:{indexStatusResult:{verdict:'NEUTRAL',coverageState:'Discovered - currently not indexed',googleCanonical:'https://andreagiaquinto.it/pdf-in-dwg/'}}};};
- ctx.collectServiceIndexing_(cfg);assert.equal(calls.length,25);assert.ok(calls.every(c=>c.url.endsWith('/urlInspection/index:inspect')));assert.equal(writes[0].rows.length,25);assert.deepEqual(writes[0].rows.map(r=>r[1]).join(' ').split(' ').sort(),JSON.parse(fs.readFileSync('scripts/sitemap-content.json')).map(r=>r.url).sort());assert.equal(writes[0].rows[0][3],'NEUTRAL');assert.equal(writes[0].rows[0][5],'');
+ ctx.collectServiceIndexing_(cfg);assert.equal(calls.length,26);assert.ok(calls.every(c=>c.url.endsWith('/urlInspection/index:inspect')));assert.equal(writes[0].rows.length,26);assert.deepEqual(writes[0].rows.map(r=>r[1]).join(' ').split(' ').sort(),JSON.parse(fs.readFileSync('scripts/sitemap-content.json')).map(r=>r.url).sort());assert.equal(writes[0].rows[0][3],'NEUTRAL');assert.equal(writes[0].rows[0][5],'');
  ctx.gscFetch_=()=>({});assert.throws(()=>ctx.collectServiceIndexing_(cfg),/senza stato/);assert.equal(writes.length,1);
 });
 
@@ -254,16 +254,18 @@ test('A measured zero requires reconciliation. Clicks do not imply a form submis
  assert.equal(lessons.metric('Servizi'),0);assert.equal(lessons.metric('Collaborazioni con studi'),0);
  const pages={
   '/':['home_dwg','home_revit','home_nuvole'],
-  '/portfolio/':['estimate_residenze_dwg','estimate_residenze_revit','estimate_residenze_3d','estimate_campus','estimate_campus_cad','estimate_campus_bim','estimate_torre','estimate_pantheon'],
+  '/portfolio/':['estimate_residenze_dwg','estimate_residenze_revit','estimate_residenze_3d','estimate_campus','estimate_campus_cad','estimate_campus_bim','estimate_torre','estimate_pantheon','case_texas_tile','case_texas_archive'],
   '/pdf-in-dwg/':['estimate_dwg_hero','estimate_dwg_case','case_dwg_preview'],
   '/pdf-in-revit-bim/':['estimate_revit_hero','estimate_revit_case','case_revit_preview'],
-  '/nuvole-di-punti-cad-bim/':['estimate_nuvole_hero','estimate_scan_cad','estimate_scan_bim','case_campus']
+  '/nuvole-di-punti-cad-bim/':['estimate_nuvole_hero','estimate_scan_cad','estimate_scan_bim','case_campus','case_texas'],
+  '/portfolio/living-bim-texas/':['estimate_texas_cad','estimate_texas_bim'],
+  '/render-planimetrie-commerciali/':['estimate_render_gallery']
  };
  const events=Object.entries(pages).map(([p,ids])=>[p,'cta_click',ids.length]);
  const details=Object.entries(pages).flatMap(([p,ids])=>ids.map(id=>detailRow(p,'cta_click',id)));
  const cta=cadSummary(events,{rows:details});
  assert.equal(cta.metric('Servizi e collaborazioni'),'n.d.');
  const buttons=cta.rows.filter(r=>r[2]==='CAD e BIM · pulsanti');
- assert.equal(new Set(buttons.map(r=>r[3])).size,21);
+ assert.equal(new Set(buttons.map(r=>r[3])).size,27);
  assert.ok(buttons.every(r=>r[4]===1));
 });
