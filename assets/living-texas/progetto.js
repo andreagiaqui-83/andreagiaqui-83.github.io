@@ -6,7 +6,6 @@ const names={
  p1:['P.01','Livello 1 · Aule e atrio'],p2:['P.02','Livello 2 · Galleria'],p3:['P.03','Livello 3 · Sale e distribuzione'],
  aa:['A–A','Sezione longitudinale'],bb:['B–B','Sezione trasversale'],
  nord:['P.07','Fronte nord'],sud:['P.07','Fronte sud'],west:['P.08','Testata ovest'],east:['P.08','Testata est'],
- l4:['P.06','Solaio L4 dal modello IFC'],
  long:['A–A','Atrio e rampe'],trasv:['B–B','Aula e sala riunioni'],ovest:['3D','Settore ovest'],l1:['3D','Primo livello senza controsoffitti']
 };
 const labels={atr:'Sezione della scala',aule:'Pianta delle aule'};
@@ -16,7 +15,7 @@ const root='/assets/living-texas/';
 const spins=Array.from({length:24},(_,i)=>'spin'+i);
 spins.forEach((s,i)=>names[s]=['IFC','Settore ovest · '+i*15+'°']);
 for (const k of Object.keys(names)) assets[k]=root+(k.startsWith('spin')?k.slice(4).padStart(2,'0'):k)+'.webp';
-const galleryGroups=[['atrio','esterno'],['ptatr','dxatr','ptaule','dxaule'],['p1','p2','p3','aa','bb','nord','sud','west','east','l4'],['long','trasv','ovest','l1'],spins];
+const galleryGroups=[['atrio','esterno'],['ptatr','dxatr','ptaule','dxaule'],['p1','p2','p3','aa','bb','nord','sud','west','east'],['long','trasv','ovest','l1'],spins];
 const cad=[
   [
     "Piante",
@@ -29,10 +28,6 @@ const cad=[
   [
     "Prospetti",
     "Ho usato le quote dei solai del modello IFC e i tratti di facciata visibili dall’interno. Per le parti esterne prive di rilievo ho stimato le proporzioni dai riferimenti fotografici."
-  ],
-  [
-    "Solaio L4",
-    "L’impronta del solaio sopra il terzo livello proviene dal modello IFC. Mostra il bordo e i vani di passaggio. I dati disponibili non descrivono la distribuzione del piano superiore."
   ]
 ];
 const tabs=$('cadtabs');
