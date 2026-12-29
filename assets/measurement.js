@@ -121,7 +121,8 @@
     'case_dwg_preview','case_revit_preview','estimate_dwg_case','estimate_revit_case',
     'estimate_residenze_dwg','estimate_residenze_revit','estimate_residenze_3d',
     'case_campus','estimate_scan_cad','estimate_scan_bim','estimate_campus',
-    'estimate_campus_cad','estimate_campus_bim','estimate_torre','estimate_pantheon'
+    'estimate_campus_cad','estimate_campus_bim','estimate_torre','estimate_pantheon',
+    'case_texas','estimate_texas_cad','estimate_texas_bim','estimate_render_gallery'
   ]);
   function track(name,values={}) {
     if (testSession || !allowedEvents.has(name)) return;
