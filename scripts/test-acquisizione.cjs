@@ -125,10 +125,11 @@ test('Project actions lead straight to the matching quote and carry fixed, conse
     ['estimate_campus_cad','scan-cad'],['estimate_campus_bim','scan-bim'],['estimate_campus','nuvole'],
     ['estimate_torre','nuvole'],['estimate_pantheon','nuvole'],['estimate_dwg_hero','pdf-dwg'],
     ['estimate_revit_hero','pdf-revit'],['estimate_nuvole_hero','nuvole'],['estimate_scan_cad','scan-cad'],
-    ['estimate_scan_bim','scan-bim'],['estimate_dwg_case','pdf-dwg'],['estimate_revit_case','pdf-revit']
+    ['estimate_scan_bim','scan-bim'],['estimate_dwg_case','pdf-dwg'],['estimate_revit_case','pdf-revit'],
+    ['estimate_texas_cad','scan-cad'],['estimate_texas_bim','scan-bim'],['estimate_render_gallery','render']
   ]);
   const ids=new Set();
-  for(const path of ['/','/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/portfolio/']){
+  for(const path of ['/','/pdf-in-dwg/','/pdf-in-revit-bim/','/nuvole-di-punti-cad-bim/','/portfolio/','/portfolio/living-bim-texas/','/render-planimetrie-commerciali/']){
     const w=open(read(path.slice(1)+'index.html'),path);
     w.AG_MEASUREMENT={ga4Id:'G-TESTFIXTURE',conversionMode:'ga4_import',consentVersion:2};
     w.localStorage.setItem('ag_cookie_preferences',JSON.stringify({analytics:true,marketing:false,version:2,expires:Date.now()+100000}));
@@ -146,11 +147,15 @@ test('Project actions lead straight to the matching quote and carry fixed, conse
       assert.ok(!ids.has(id),id);
       assert.ok(sheets.includes(id+':'),id);
       ids.add(id);
-      if(codes.has(id))assert.equal(a.getAttribute('href'),'/preventivo/?servizio='+codes.get(id)+'#richiesta');
+      if(codes.has(id)){
+        const direct=['/pdf-in-dwg/','/pdf-in-revit-bim/','/portfolio/living-bim-texas/','/render-planimetrie-commerciali/'].includes(path);
+        assert.equal(a.getAttribute('href'),direct?'/contatti/?argomento=servizi&servizio='+codes.get(id)+'#contact-form':'/preventivo/?servizio='+codes.get(id)+'#richiesta');
+      }
+      if(id.startsWith('case_texas'))assert.equal(a.getAttribute('href'),'/portfolio/living-bim-texas/');
     }
     w.close();
   }
-  assert.deepEqual(ids,new Set([...codes.keys(),'home_dwg','home_revit','home_nuvole','case_campus','case_dwg_preview','case_revit_preview']));
+  assert.deepEqual(ids,new Set([...codes.keys(),'home_dwg','home_revit','home_nuvole','case_campus','case_texas','case_texas_tile','case_texas_archive','case_dwg_preview','case_revit_preview']));
   for(const params of ['','?ag_test=1']){
     const w=open(formPage,'/contatti/'+params);
     w.AG_MEASUREMENT={ga4Id:'G-TESTFIXTURE',conversionMode:'ga4_import',consentVersion:2};

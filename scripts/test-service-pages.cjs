@@ -19,11 +19,13 @@ test('Each service has distinct metadata, matching visible FAQs and valid contex
  for(const im of d.querySelectorAll('main img')){const imagePath=new URL(im.getAttribute('src'),'https://andreagiaquinto.it').pathname.slice(1);assert.ok(fs.existsSync(imagePath),slug+' '+imagePath);assert.ok(im.hasAttribute('width')&&im.hasAttribute('height')&&im.alt);}
  const quote=[...d.querySelectorAll('main a[href^="/preventivo/"]')];
  const service=['pdf-dwg','pdf-revit','nuvole','immobili'][slugs.indexOf(slug)];
- const scan=quote.filter(a=>a.dataset.cta==='estimate_scan-bim');
+ const direct=[...d.querySelectorAll('main a[href^="/contatti/?"]')];
+ const contact=key=>'/contatti/?argomento=servizi&servizio='+key+'#contact-form';
+ const scan=direct.filter(a=>a.dataset.cta==='estimate_scan-bim');
  assert.equal(scan.length,slug==='pdf-in-revit-bim'?1:0);
  if(scan.length){
   assert.ok(scan[0].closest('.ag-job'));
-  assert.equal(scan[0].href,'/preventivo/?servizio=scan-bim#richiesta');
+  assert.equal(scan[0].getAttribute('href'),contact('scan-bim'));
  }
  const choices=quote.filter(a=>a.closest('.examplestrip .ag-job'));
  assert.deepEqual(choices.map(a=>a.getAttribute('href')),slug==='nuvole-di-punti-cad-bim'?
@@ -33,9 +35,18 @@ test('Each service has distinct metadata, matching visible FAQs and valid contex
   const preview=d.querySelector('.svc a.ag-proof');
   assert.equal(preview.getAttribute('href'),slug==='pdf-in-dwg'?'/portfolio/scansioni/':'/portfolio/ifc/');
   assert.equal(preview.querySelectorAll('img[loading=eager]').length,2);
-  assert.ok(d.querySelector('.examplestrip a[href^="/preventivo/"]'));
+  assert.equal(d.querySelector('.examplestrip a[data-cta^="estimate_"]').getAttribute('href'),contact(service));
+  assert.equal(direct.length,4);
+  for(const a of direct)assert.equal(a.getAttribute('href'),contact(scan.includes(a)?'scan-bim':service));
+  assert.equal(standard.length,1);
+  assert.equal(standard[0].textContent.trim(),'Tariffe e contatti diretti');
+ }else{
+  assert.ok(standard.length>=2);
+  if(slug==='render-planimetrie-commerciali'){
+   assert.equal(d.querySelectorAll('#galleria-render img').length,11);
+   assert.equal(d.querySelector('#galleria-render [data-cta="estimate_render_gallery"]').getAttribute('href'),contact('render'));
+  }
  }
- assert.ok(standard.length>=2);
  assert.ok(standard.every(a=>a.href==='/preventivo/?servizio='+service+'#richiesta'));
  if(slug==='pdf-in-dwg')assert.ok(d.querySelector('a[href="/portfolio/scansioni/"]'));
  for(const dest of ['/disegnatore-online/#metodo-di-lavoro','/contatti/','mailto:andrea.giaqui@gmail.com'])assert.ok(d.querySelector(`main a[href="${dest}"]`));

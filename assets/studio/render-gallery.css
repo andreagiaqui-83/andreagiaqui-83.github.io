@@ -1,0 +1,50 @@
+/* Galleria del servizio Render. I pulsanti usano il visualizzatore comune di studio.js. */
+.render-set{border-bottom:1px solid var(--rule)}
+.render-heading{display:flex;justify-content:space-between;align-items:end;gap:12px 30px;flex-wrap:wrap;margin-bottom:30px}
+.render-heading p{margin:12px 0 0}
+.render-wall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.94fr);gap:26px 22px}
+.render-wall+.render-wall{margin-top:26px}
+.render-wall figure{margin:0;min-width:0}
+.render-wall .view{aspect-ratio:1.55;border:0}
+.render-wall .view img{object-fit:cover}
+.render-wall .render-tall{grid-column:3;grid-row:1/3;display:flex;flex-direction:column}
+.render-wall .render-tall .view{flex:1;aspect-ratio:auto}
+.render-wall .render-tall img{position:absolute;inset:0;object-fit:contain;background:var(--soft)}
+.render-wall figcaption{font-size:.92rem;line-height:1.45;margin-top:10px;color:var(--txt)}
+.render-wall figcaption a{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:1.07rem;font-weight:700;width:fit-content;max-width:100%}
+.render-wall figcaption svg{color:var(--teal);width:16px;height:16px}
+.render-wall figcaption a:is(:hover,:focus-visible){color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.render-wall .view:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.render-pairs{grid-auto-flow:column;grid-template-rows:repeat(2,auto)}
+.render-pairs .view{aspect-ratio:1.72}
+.render-pairs .cut .view{aspect-ratio:2}
+.render-pairs .cut img{object-fit:contain}
+@media(min-width:761px){
+ .render-pairs{grid-template-columns:1.5fr 1.777fr 2fr}
+ .render-pairs .house .view{aspect-ratio:1.5}
+ .render-pairs .retrofit .view{aspect-ratio:1.777}
+}
+@media(min-width:761px) and (max-width:980px){
+ .render-wall:not(.render-pairs){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:980px){
+ .render-wall{gap:20px 14px}
+ .render-wall+.render-wall{margin-top:20px}
+ .render-wall figcaption{font-size:.85rem}
+ .render-wall figcaption a{font-size:.97rem}
+}
+@media(max-width:760px){
+ .render-heading{margin-bottom:20px}
+ .render-wall{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:20px 12px}
+ .render-wall .render-tall{grid-column:2;grid-row:2/4}
+ .render-wall .magnify{width:28px;height:28px;right:6px;top:6px}
+ .render-wall .magnify svg{width:14px;height:14px}
+ .render-wall figcaption{margin-top:7px;line-height:1.35}
+ .render-wall figcaption a{gap:3px}
+ .render-wall .house .view{aspect-ratio:1.5}
+}
+@media(max-width:480px){
+ .render-wall figcaption a{font-size:.89rem}
+ .render-wall figcaption{font-size:.81rem}
+ .render-wall .cut{grid-column:1/-1}
+}

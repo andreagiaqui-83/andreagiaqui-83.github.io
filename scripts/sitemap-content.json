@@ -44,8 +44,8 @@
   {
     "url": "https://andreagiaquinto.it/portfolio/",
     "file": "portfolio/index.html",
-    "lastmod": "2026-12-27",
-    "contentHash": "3570cdebb7ad7cfdf188b7e9171245b6428e059658478d6be6746e21fcabac46",
+    "lastmod": "2026-12-29",
+    "contentHash": "497dfd8ffba36915f8656d5adf4fc2085bec2642f4790dd27436a4a3c53030ba",
     "contentHashVersion": 2
   },
   {
@@ -58,29 +58,29 @@
   {
     "url": "https://andreagiaquinto.it/pdf-in-dwg/",
     "file": "pdf-in-dwg/index.html",
-    "lastmod": "2026-12-28",
-    "contentHash": "25bf821005e02d6f372dbe346aa1faba084ead6ec3f0abb95ef0a2f3a0feeff7",
+    "lastmod": "2026-12-29",
+    "contentHash": "94d057bb2ea655ee8c45c189068aa80b3f860a02f2404436ad52a313adb22fd0",
     "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/pdf-in-revit-bim/",
     "file": "pdf-in-revit-bim/index.html",
-    "lastmod": "2026-12-28",
-    "contentHash": "167ed07821251845c39d3b340b10f21e38907b106324983ebbc74a30574386d3",
+    "lastmod": "2026-12-29",
+    "contentHash": "280b11d3a3a91fb6e0812eaae5847b37af21e00c68cfcaf8b160b4635e2a1b43",
     "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/nuvole-di-punti-cad-bim/",
     "file": "nuvole-di-punti-cad-bim/index.html",
-    "lastmod": "2026-12-28",
-    "contentHash": "0519d23c9daf28af8f075c937318ba3f23ff6a59b457bc374420333361cc991b",
+    "lastmod": "2026-12-29",
+    "contentHash": "e6c51dd313ebbe22e672ee51dfe2564939e70b1cf8e27c4ebb3064ce6d457716",
     "contentHashVersion": 2
   },
   {
     "url": "https://andreagiaquinto.it/render-planimetrie-commerciali/",
     "file": "render-planimetrie-commerciali/index.html",
-    "lastmod": "2026-12-28",
-    "contentHash": "f346396db85599bd026c76885033dc0bf379d24df8cf4537cc2f05e7a92bea23",
+    "lastmod": "2026-12-29",
+    "contentHash": "6d33b33c21f1a7ab065eb207be61e1d3588d89362d9d51bd1d169e508ae0a990",
     "contentHashVersion": 2
   },
   {
@@ -158,6 +158,13 @@
     "file": "portfolio/campus-ottobrunn/index.html",
     "lastmod": "2026-12-28",
     "contentHash": "640df83f9a0f6acf16a270911fb0eb55c069908cbb013e1ddbd9160982217c98",
+    "contentHashVersion": 2
+  },
+  {
+    "url": "https://andreagiaquinto.it/portfolio/living-bim-texas/",
+    "file": "portfolio/living-bim-texas/index.html",
+    "lastmod": "2026-12-29",
+    "contentHash": "f84f150416cbdbf1fdd6c67a779ea8de087a5cca33c6d43aadd7ddb2cc146ca4",
     "contentHashVersion": 2
   },
   {
