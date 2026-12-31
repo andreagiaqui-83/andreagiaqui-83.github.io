@@ -117,6 +117,7 @@
   }
   const allowedEvents = new Set(['quote_phone_click','quote_email_click','quote_whatsapp_click','plugin_pc_link_copy','plugin_zip_click','plugin_offline_guide_click','plugin_web_guide_click','page_view','cta_click','contact_click','review_read_click','review_write_click','form_view','form_start','form_complete','form_submit_attempt','form_error','generate_lead','service_quote_success','plugin_installer_download','scroll_depth']);
   const reportActions = new Set([
+    'contact_addplus',
     'home_dwg','home_revit','home_nuvole','estimate_dwg_hero','estimate_revit_hero','estimate_nuvole_hero',
     'case_dwg_preview','case_revit_preview','estimate_dwg_case','estimate_revit_case',
     'estimate_residenze_dwg','estimate_residenze_revit','estimate_residenze_3d',

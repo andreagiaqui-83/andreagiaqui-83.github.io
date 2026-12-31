@@ -294,6 +294,7 @@ function addCadBimSummary_(rows, generatedAt, date, events, status) {
   const add = (section, metric, value, note) => addReportRow_(rows, generatedAt, date, section, metric, value, note);
   const path = value => String(value || '').replace(/index\.html$/, '');
   const buttons = {
+    '/contatti/': {contact_addplus:'Contatti · Biglietto digitale AddPlus'},
     '/': {home_dwg:'Home · DWG', home_revit:'Home · Revit', home_nuvole:'Home · Nuvole di punti'},
     '/pdf-in-dwg/': {estimate_dwg_hero:'DWG · Preventivo iniziale', estimate_dwg_case:'DWG · Preventivo dopo il confronto', case_dwg_preview:'DWG · Apri il caso'},
     '/pdf-in-revit-bim/': {estimate_revit_hero:'Revit · Preventivo iniziale', estimate_revit_case:'Revit · Preventivo dopo il confronto', case_revit_preview:'Revit · Apri il caso'},
@@ -318,7 +319,7 @@ function addCadBimSummary_(rows, generatedAt, date, events, status) {
     return values.every(v => Number.isSafeInteger(v) && v > 0) ? values.reduce((a,b) => a+b, 0) : NaN;
   };
   const completed = observed('/contatti/', 'form_complete'), lessons = observed('/contatti/', 'generate_lead');
-  const pages = Object.keys(buttons).concat('/contatti/');
+  const pages = Object.keys(buttons);
   const counts = new Map(), clicks = new Map(), byPage = new Map();
   let issue = status !== 'OK' ? 'Raccolta eventi limitata.' : '';
   if (!issue && (completed || Object.keys(buttons).some(p => observed(p, 'cta_click')))) {
