@@ -1,0 +1,41 @@
+/* The whole card is a single link, including the original AddPlus QR. */
+.contact .digital-card {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin-top:16px;
+  padding:16px;
+  border-radius:9px;
+  color:white;
+  background:var(--ink);
+  line-height:1.4;
+}
+.digital-card .card-copy {flex:1;min-width:0}
+.digital-card strong {display:block;font-size:1.17rem;line-height:1.25}
+.digital-card small {display:block;margin:7px 0 12px;color:#e3efef;font-size:.88rem}
+.digital-card .card-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px 13px;
+  border-radius:6px;
+  background:var(--aqua);
+  color:var(--ink);
+  font-weight:700;
+  font-size:.9rem;
+  min-height:44px;
+}
+.digital-card:hover .card-action, .digital-card:focus-visible .card-action {background:white}
+.digital-card:focus-visible {outline:3px solid var(--teal);outline-offset:3px}
+.digital-card img {width:153px;max-width:45%;height:auto;border-radius:6px;image-rendering:pixelated}
+.contact .panel {container-type:inline-size}
+@container (max-width: 375px) {
+  .contact .digital-card {gap:10px;padding:14px}
+  .digital-card img {width:102px}
+  .digital-card .card-action {padding:9px 10px}
+}
+@container (max-width: 305px) {
+  .contact .digital-card {flex-direction:column;text-align:center;gap:14px}
+  .digital-card img {max-width:100%;width:153px}
+}

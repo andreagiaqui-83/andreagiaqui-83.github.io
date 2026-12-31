@@ -181,3 +181,32 @@ test('Project actions lead straight to the matching quote and carry fixed, conse
     w.close();
   }
 });
+
+test('Contatti · AddPlus usa un collegamento statico e registra un solo clic con consenso',()=>{
+  const tracking=read('assets/measurement.js');
+  const reports=read('docs/google-reporting-free/apps-script-analytics-search-console.gs');
+  for(const [analytics,query,expected] of [[false,'',0],[true,'?ag_test=1',0],[true,'?argomento=lezioni',1]]){
+    const w=open(formPage,'/contatti/'+query);
+    const card=w.document.querySelector('a#biglietto-digitale');
+    assert.equal(card.href,'https://qrcode.addplus.it/user/view/LTE2MzZiNzcwOjFhMWQwMzU0Yjk4Oi03ZmVi');
+    assert.equal(card.dataset.cta,'contact_addplus');
+    assert.ok(card.relList.contains('noopener')&&card.relList.contains('noreferrer'));
+    assert.equal(card.querySelector('img').getAttribute('src'),'/assets/contatti/qr-biglietto-andrea.png');
+    assert.equal(w.document.querySelectorAll('iframe[src*="addplus"],script[src*="addplus"],img[src*="addplus.it"]').length,0);
+    assert.ok(reports.includes("'/contatti/': {contact_addplus:"));
+    w.AG_MEASUREMENT={ga4Id:'G-TESTFIXTURE',conversionMode:'ga4_import',consentVersion:2};
+    w.localStorage.setItem('ag_cookie_preferences',JSON.stringify({analytics,marketing:false,version:2,expires:Date.now()+100000}));
+    w.eval(tracking);
+    w.document.addEventListener('click',e=>e.preventDefault());
+    const start=(w.dataLayer||[]).length;
+    card.querySelector('img').click();
+    const events=(w.dataLayer||[]).slice(start).filter(x=>x[0]==='event');
+    assert.equal(events.length,expected);
+    if(expected){
+      assert.equal(events[0][1],'cta_click');
+      assert.equal(events[0][2].content_id,'contact_addplus');
+      assert.doesNotMatch(JSON.stringify(events[0][2]),/addplus\.it|argomento=|@/);
+    }
+    w.close();
+  }
+});
