@@ -111,7 +111,16 @@ test('The site uses the AG signature, the mobile wordmark and both localized pro
   if(page.studio==='it')assert.ok(d.querySelector('.sg-brand source[media][srcset$="andrea-compatto.svg"]'));
   if(page.studio&&page.file.endsWith('ag-cad-tools/index.html')){
    assert.ok(d.querySelector('h1 img[src="/assets/brand/ag-cad-tools.svg"]'));
-   assert.ok(d.querySelector('#download + .product-invite a[href="/disegnatore-online/"]'));
+   const invite=d.querySelector('#download + .product-invite');
+   assert.ok(invite,page.file);
+   const action=invite.querySelector('a[data-cta="plugin_studio"]');
+   assert.equal(action?.getAttribute('href'),page.studio==='it'?'/servizi/':'/disegnatore-online/',page.file);
+   if(page.studio==='it'){
+    assert.match(action.textContent,/^Scopri i servizi professionali/);
+    for(const href of ['/pdf-in-dwg/','/pdf-in-revit-bim/']){
+     assert.ok(invite.querySelector('a[href="'+href+'"]'),href);
+    }
+   }
   }
   win.close();
  }
